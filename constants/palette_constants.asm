@@ -278,6 +278,9 @@ IF GEN_2_GRAPHICS
 	; const PAL_GLISCOR
 	; const PAL_GALLADE               ; $A2
 	; const PAL_ROTOM
+	; const PAL_FROAKIE
+	; const PAL_FROGADIER
+	; const PAL_GRENINJA
 	; const PAL_TYRUNT
 	; const PAL_TYRANTRUM
 	; const PAL_AMAURA

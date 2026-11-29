@@ -209,6 +209,9 @@
 	const MUDKIP
 	const MARSHTOMP
 	const SWAMPERT
+	const FROAKIE
+	const FROGADIER
+	const GRENINJA
 
 DEF NUM_POKEMON_INDEXES EQU const_value - 1
 

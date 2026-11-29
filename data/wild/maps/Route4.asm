@@ -3,10 +3,10 @@ Route4WildMons:
 	db  8, ODDISH
 	db  9, VULPIX
 	db  9, MACHOP
-	db 10, RATTATA
+	db 10, FROAKIE
 	db  8, SANDSHREW
 	db 10, SANDSHREW
-	db 10, RATTATA
+	db 10, FROAKIE
 	db 12, MACHOP
 	db 11, VULPIX
 	db 12, ODDISH

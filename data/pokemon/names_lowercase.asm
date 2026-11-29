@@ -202,4 +202,7 @@ MonsterNamesLowercase::
 	db "Mudkip@@@@"
 	db "Marshtomp@"
 	db "Swampert@@"
+	db "Froakie@@@"
+	db "Frogadier@"
+	db "Greninja@@"
 	assert_table_length NUM_POKEMON_INDEXES

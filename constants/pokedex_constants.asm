@@ -189,6 +189,9 @@
 	const DEX_GLISCOR     ; $A7
 	const DEX_GALLADE               ; $A7
 	const DEX_ROTOM                ; $A7
+	const DEX_FROAKIE              ; $A7
+	const DEX_FROGADIER            ; $A7
+	const DEX_GRENINJA             ; $A7
 	const DEX_TYRUNT                ; $A8
 	const DEX_TYRANTRUM            ; $A9
 	const DEX_AMAURA               ; $AA

@@ -213,6 +213,9 @@ EvosMovesPointerTable:
 	dw MudkipEvosMoves
 	dw MarshtompEvosMoves
 	dw SwampertEvosMoves
+	dw FroakieEvosMoves
+	dw FrogadierEvosMoves
+	dw GreninjaEvosMoves
 	assert_table_length NUM_POKEMON_INDEXES
 
 RhydonEvosMoves:
@@ -3299,3 +3302,61 @@ SwampertEvosMoves:
 	db 45, HYDRO_PUMP
 	db 50, EARTHQUAKE
 	db 0
+
+FroakieEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 16, FROGADIER
+	db 0
+; Learnset ZA
+	db 6, WATER_GUN
+	db 8, QUICK_ATTACK
+	db 10, LICK
+	db 12, DOUBLE_KICK
+	db 14, BUBBLEBEAM
+	db 18, SMOKESCREEN
+	db 35, SUBSTITUTE
+	db 38, SHADOW_CLAW
+	db 43, BOUNCE
+	db 51, DOUBLE_TEAM
+	db 57, HYDRO_PUMP
+	db 0
+
+FrogadierEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 36, GRENINJA
+	db 0
+; Learnset ZA
+	db 6, WATER_GUN
+	db 8, QUICK_ATTACK
+	db 10, LICK
+	db 12, DOUBLE_KICK
+	db 14, BUBBLEBEAM
+	db 18, SMOKESCREEN
+	db 23, AERIAL_ACE
+	db 28, HEADBUTT
+	db 35, SUBSTITUTE
+	db 38, SHADOW_CLAW
+	db 43, BOUNCE
+	db 51, DOUBLE_TEAM
+	db 57, HYDRO_PUMP
+	db 0
+
+GreninjaEvosMoves:
+; Evolutions
+	db 0
+; Learnset ZA
+	db 6, WATER_GUN
+	db 8, QUICK_ATTACK
+	db 10, LICK
+	db 12, DOUBLE_KICK
+	db 14, BUBBLEBEAM
+	db 18, SMOKESCREEN
+	db 23, AERIAL_ACE
+	db 28, HEADBUTT
+	db 36, SUBSTITUTE
+	db 38, SHADOW_CLAW
+	db 43, BOUNCE
+	db 51, DOUBLE_TEAM
+	db 57, HYDRO_PUMP
+	db 0
+

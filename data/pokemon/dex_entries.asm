@@ -201,6 +201,9 @@ PokedexEntryPointers:
 	dw MudkipDexEntry
 	dw MarshtompDexEntry
 	dw SwampertDexEntry
+	dw FroakieDexEntry
+	dw FrogadierDexEntry
+	dw GreninjaDexEntry
 	assert_table_length NUM_POKEMON_INDEXES
 
 ; string: species name
@@ -1578,6 +1581,24 @@ SwampertDexEntry:
 	db 4,11
 	dw 1806
 	;text_far _SwampertDexEntry
+	text_end
+
+FroakieDexEntry:
+	db "BubbleFrog@"
+	db 1,0
+	dw 154
+	text_end
+
+FrogadierDexEntry:
+	db "BubbleFrog@"
+	db 2,0
+	dw 240
+	text_end
+
+GreninjaDexEntry:
+	db "Ninja@"
+	db 4,11
+	dw 882
 	text_end
 
 CrobatDexEntry:

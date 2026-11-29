@@ -214,7 +214,12 @@ MarshtompPicFront::    INCBIN "gfx/pokemon/gsfront/marshtomp.pic"
 MarshtompPicBack::     INCBIN "gfx/pokemon/gsback/marshtompb.pic"
 SwampertPicFront::     INCBIN "gfx/pokemon/gsfront/swampert.pic"
 SwampertPicBack::      INCBIN "gfx/pokemon/gsback/swampertb.pic"
-
+FroakiePicFront::       INCBIN "gfx/pokemon/gsfront/froakie.pic"
+FroakiePicBack::        INCBIN "gfx/pokemon/gsback/froakieb.pic"
+FrogadierPicFront::    INCBIN "gfx/pokemon/gsfront/frogadier.pic"
+FrogadierPicBack::     INCBIN "gfx/pokemon/gsback/frogadierb.pic"
+GreninjaPicFront::     INCBIN "gfx/pokemon/gsfront/greninja.pic"
+GreninjaPicBack::      INCBIN "gfx/pokemon/gsback/greninjab.pic"
 
 SECTION "Pics 5", ROMX
 

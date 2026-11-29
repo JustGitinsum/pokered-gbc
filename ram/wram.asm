@@ -1149,8 +1149,6 @@ wGymCityName:: ds 17
 
 wGymLeaderName:: ds NAME_LENGTH
 
-	ds 16 ; PureRGBnote: CHANGED: used to be wItemList but now the item list for marts is expanded in size and reuses a bigger space in wMovesString
-
 wListPointer:: dw
 
 ; used to store pointers, but never read

@@ -201,4 +201,7 @@ MonsterNames::
 	db "MUDKIP@@@@"
 	db "MARSHTOMP@"
 	db "SWAMPERT@@"
+	db "FROAKIE@@@"
+	db "FROGADIER@"
+	db "GRENINJA@@"
 	assert_table_length NUM_POKEMON_INDEXES
