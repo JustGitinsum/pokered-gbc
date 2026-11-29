@@ -204,4 +204,5 @@ PokedexOrder:
 	db DEX_FROAKIE
 	db DEX_FROGADIER
 	db DEX_GRENINJA
+	db DEX_KLEAVOR
 	assert_table_length NUM_POKEMON_INDEXES

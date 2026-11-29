@@ -216,6 +216,7 @@ EvosMovesPointerTable:
 	dw FroakieEvosMoves
 	dw FrogadierEvosMoves
 	dw GreninjaEvosMoves
+	dw KleavorEvosMoves
 	assert_table_length NUM_POKEMON_INDEXES
 
 RhydonEvosMoves:
@@ -613,16 +614,17 @@ GastlyEvosMoves:
 ScytherEvosMoves:
 ; Evolutions
 	db EVOLVE_ITEM, METAL_COAT, 1, SCIZOR
+	db EVOLVE_ITEM, MOON_STONE, 1, KLEAVOR
 	db 0
 ; Learnset
 	db 12, WING_ATTACK
 	db 16, DOUBLE_TEAM
 	db 24, SLASH
 	db 28, FOCUS_ENERGY
-	db 32, AGILITY
+	db 32, X_SCISSOR
 	db 36, AIR_SLASH
-	db 40, X_SCISSOR
-	db 44, SWORDS_DANCE
+	db 42, SWORDS_DANCE
+	db 46, LUNGE
 	db 0
 
 StaryuEvosMoves:
@@ -1057,12 +1059,15 @@ ScizorEvosMoves:
 ; Learnset
 	db 12, WING_ATTACK
 	db 16, DOUBLE_TEAM
+	db 18, STEEL_WING
 	db 24, SLASH
 	db 28, FOCUS_ENERGY
-	db 32, AGILITY
+	db 32, X_SCISSOR
 	db 36, AIR_SLASH
-	db 40, X_SCISSOR
-	db 44, SWORDS_DANCE
+	db 40, HARDEN
+	db 42, SWORDS_DANCE
+	db 46, LUNGE
+	db 48, IRON_HEAD
 	db 0
 
 MankeyEvosMoves:
@@ -3360,3 +3365,17 @@ GreninjaEvosMoves:
 	db 57, HYDRO_PUMP
 	db 0
 
+KleavorEvosMoves:
+; Evolutions
+	db 0
+; Learnset ZA
+	db 12, WING_ATTACK
+	db 16, DOUBLE_TEAM
+	db 24, SLASH
+	db 28, FOCUS_ENERGY
+	db 32, X_SCISSOR
+	db 36, AIR_SLASH
+	db 42, SWORDS_DANCE
+	db 46, LUNGE
+	db 50, ROCK_SLIDE
+	db 0

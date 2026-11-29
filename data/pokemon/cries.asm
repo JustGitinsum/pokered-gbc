@@ -210,6 +210,7 @@ CryData::
 	mon_cry SFX_CRY_0E, $FF, $FF ; Froakie
 	mon_cry SFX_CRY_0E, $77, $60 ; Frogadier
 	mon_cry SFX_CRY_0E, $00, $FF ; Greninja
+	mon_cry SFX_CRY_14, $00, $80 ; Kleavor
 
 
 	assert_table_length NUM_POKEMON_INDEXES

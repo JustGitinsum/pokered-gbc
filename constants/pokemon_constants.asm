@@ -212,6 +212,7 @@
 	const FROAKIE
 	const FROGADIER
 	const GRENINJA
+	const KLEAVOR              
 
 DEF NUM_POKEMON_INDEXES EQU const_value - 1
 

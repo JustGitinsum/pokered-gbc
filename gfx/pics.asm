@@ -220,6 +220,8 @@ FrogadierPicFront::    INCBIN "gfx/pokemon/gsfront/frogadier.pic"
 FrogadierPicBack::     INCBIN "gfx/pokemon/gsback/frogadierb.pic"
 GreninjaPicFront::     INCBIN "gfx/pokemon/gsfront/greninja.pic"
 GreninjaPicBack::      INCBIN "gfx/pokemon/gsback/greninjab.pic"
+KleavorPicFront::      INCBIN "gfx/pokemon/gsfront/kleavor.pic"
+KleavorPicBack::       INCBIN "gfx/pokemon/gsback/kleavorb.pic"
 
 SECTION "Pics 5", ROMX
 

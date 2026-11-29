@@ -205,4 +205,5 @@ MonsterNamesLowercase::
 	db "Froakie@@@"
 	db "Frogadier@"
 	db "Greninja@@"
+	db "Kleavor@@@"
 	assert_table_length NUM_POKEMON_INDEXES

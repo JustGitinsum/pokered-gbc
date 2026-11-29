@@ -18,6 +18,7 @@ FlyingMonSprites:
 	mon_sprite CHARIZARD, CharizardSprite,      SPR_PAL_ORANGE
 	mon_sprite GYARADOS,  GyaradosFlySprite,    SPR_PAL_BLUE
 	mon_sprite SCYTHER,    ScytherFlySprite,    SPR_PAL_GREEN
+	mon_sprite KLEAVOR,   ScytherFlySprite,    SPR_PAL_BROWN
 	mon_sprite SCIZOR,     ScizorFlySprite,     SPR_PAL_ORANGE
 	mon_sprite CROBAT,     CrobatFlySprite,     SPR_PAL_PURPLE
 	mon_sprite BEEDRILL,   BeedrillFlySprite,   SPR_PAL_ORANGE

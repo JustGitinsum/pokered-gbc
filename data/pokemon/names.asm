@@ -204,4 +204,5 @@ MonsterNames::
 	db "FROAKIE@@@"
 	db "FROGADIER@"
 	db "GRENINJA@@"
+	db "KLEAVOR@@@"
 	assert_table_length NUM_POKEMON_INDEXES

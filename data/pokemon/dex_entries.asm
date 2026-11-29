@@ -204,6 +204,7 @@ PokedexEntryPointers:
 	dw FroakieDexEntry
 	dw FrogadierDexEntry
 	dw GreninjaDexEntry
+	dw KleavorDexEntry
 	assert_table_length NUM_POKEMON_INDEXES
 
 ; string: species name
@@ -1606,6 +1607,13 @@ CrobatDexEntry:
 	db 5,11
 	dw 1650
 	; ;text_far _CrobatDexEntry
+	text_end
+
+KleavorDexEntry:
+	db "Axe@"
+	db 5,11
+	dw 1962
+	; ;text_far _KleavorDexEntry
 	text_end
 
 AnnihilapeDexEntry:

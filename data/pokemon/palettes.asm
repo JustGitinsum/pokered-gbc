@@ -197,6 +197,7 @@ IF GEN_2_GRAPHICS
 	db PAL_ARTICUNO             ;AURORUS
 	db PAL_PIKACHU              ;MIMIKYU
 	db PAL_SIRFETCHD
+	db PAL_TAUROS               ;KLEAVOR
 	db PAL_ZOROARK              ;ZORUA
 	db PAL_ZOROARK
 	db PAL_RAPIDASH				;CHARCADET
