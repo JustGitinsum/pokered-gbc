@@ -58,6 +58,44 @@ _ConnectCableText::
 	line "cable like so!"
 	prompt
 
+_ReceptionistQuestionText::
+	text "How can I help"
+	line "you?"
+	done
+
+_WonderTradePromptText::
+	text "Trade for a random"
+	line "#MON?"
+	done
+
+_WonderTradeUnavailableText::
+	text "Wonder Trade is"
+	line "not available"
+	cont "right now."
+
+	para "Check back later."
+	done
+
+_WonderTradeConfirmText::
+	text "Trade @"
+	text_ram wInGameTradeGiveMonName
+	; text_ram returns to the command parser, not the inline string parser.
+	text_start
+	line "for a #MON?"
+	done
+
+_WonderTradeProcessingText::
+	text "Wonder Trade is"
+	line "processing..."
+	prompt
+
+_WonderTradeReceivedText::
+	text "You received"
+	line "@"
+	text_ram wInGameTradeReceiveMonName
+	text "!"
+	done
+
 _TradedForText::
 	text "<PLAYER> traded"
 	line "@"

@@ -94,6 +94,22 @@ InGameTrade_GetMonName:
 	ld bc, NAME_LENGTH
 	jp CopyData
 
+WonderTrade_GetOfferedMonName:
+	; farcall clobbers A; load the species only after entering this bank.
+	ld a, [wInGameTradeGiveMonSpecies]
+	ld de, wInGameTradeGiveMonName
+	jp InGameTrade_GetMonName
+
+WonderTrade_GetReceivedMonNames:
+	ld a, [wInGameTradeReceiveMonSpecies]
+	ld de, wInGameTradeReceiveMonName
+	call InGameTrade_GetMonName
+	; DE now points to the adjacent nickname; reuse the fetched species name.
+	ASSERT wInGameTradeReceiveMonName + NAME_LENGTH == wInGameTradeMonNick
+	ld hl, wNameBuffer
+	ld bc, NAME_LENGTH
+	jp CopyData
+
 INCLUDE "data/events/trades.asm"
 
 InGameTrade_DoTrade:
@@ -219,7 +235,8 @@ InGameTrade_CopyDataToReceivedMon:
 	ld hl, wPartyMonOT
 	ld bc, NAME_LENGTH
 	call InGameTrade_GetReceivedMonPointer
-	ld hl, InGameTrade_TrainerString
+	; Unlike wLinkEnemyTrainerName, this survives the animation's name swaps.
+	ld hl, wTradedEnemyMonOT
 	ld bc, NAME_LENGTH
 	call CopyData
 	ld hl, wPartyMon1OTID

@@ -1,6 +1,4 @@
 CableClubNPC::
-	ld hl, CableClubNPCWelcomeText
-	call PrintText
 	CheckEvent EVENT_GOT_POKEDEX
 	jp nz, .receivedPokedex
 ; if the player hasn't received the pokedex
@@ -123,10 +121,6 @@ CableClubNPC::
 
 CableClubNPCAreaReservedFor2FriendsLinkedByCableText:
 	text_far _CableClubNPCAreaReservedFor2FriendsLinkedByCableText
-	text_end
-
-CableClubNPCWelcomeText:
-	text_far _CableClubNPCWelcomeText
 	text_end
 
 CableClubNPCPleaseApplyHereHaveToSaveText:

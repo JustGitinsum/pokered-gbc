@@ -40,6 +40,7 @@ SaffronGymSabrinaPostBattle:
 	ld a, [wIsInBattle]
 	cp $ff
 	jp z, SaffronGymResetScripts
+	ResetEvent EVENT_WONDER_TRADE_USED
 	ld a, PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 

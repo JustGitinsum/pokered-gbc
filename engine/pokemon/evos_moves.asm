@@ -679,4 +679,61 @@ PrepareRelearnableMoveList:: ;joenote - custom function by Mateo for move relear
 	ret
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+DEF WONDER_TRADE_SPECIAL_EVOLUTION_LEVEL EQU 40
+
+; Return Z if the candidate is available at wCurEnemyLevel, NZ otherwise.
+; Scan both sides of every evolution so earlier stages also leave the pool.
+WonderTrade_CheckEvolutionLevel:
+	ld a, [wInGameTradeReceiveMonSpecies]
+	ld b, a
+	ld de, EvosMovesPointerTable
+	ld c, 1
+.nextSpecies
+	ld a, [de]
+	inc de
+	ld l, a
+	ld a, [de]
+	inc de
+	ld h, a
+	push de
+.nextEvolution
+	ld a, [hli]
+	and a
+	jr z, .nextPointer
+	cp EVOLVE_LEVEL
+	jr z, .levelEvolution
+	cp EVOLVE_TRADE
+	jr z, .specialEvolution
+	inc hl ; item or move
+.specialEvolution
+	inc hl ; minimum level in the evolution data
+	ld d, WONDER_TRADE_SPECIAL_EVOLUTION_LEVEL
+	jr .checkEvolution
+.levelEvolution
+	ld a, [hli]
+	ld d, a
+.checkEvolution
+	ld a, [wCurEnemyLevel]
+	cp d
+	ld a, [hli] ; target species; LD preserves the threshold comparison flags
+	jr c, .belowThreshold
+	ld a, c ; at/above the threshold, reject the predecessor instead
+.belowThreshold
+	cp b
+	jr z, .ineligible
+	jr .nextEvolution
+.nextPointer
+	pop de
+	inc c
+	ld a, c
+	cp NUM_POKEMON_INDEXES + 1
+	jr nz, .nextSpecies
+	xor a
+	ret
+.ineligible
+	pop de
+	; A equals the nonzero candidate, so clear Z without loading another value.
+	and a
+	ret
+
 INCLUDE "data/pokemon/evos_moves.asm"

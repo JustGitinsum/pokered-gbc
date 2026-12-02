@@ -59,6 +59,7 @@ VermilionGymLTSurgeAfterBattleScript:
 	ld a, [wIsInBattle]
 	cp $ff ; did we lose?
 	jp z, VermilionGymResetScripts
+	ResetEvent EVENT_WONDER_TRADE_USED
 	ld a, PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 

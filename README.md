@@ -1,5 +1,28 @@
 # pokered-gbc
 
+Pokemon Center link receptionists offer a choice of multiplayer or offline
+Wonder Trade. Multiplayer retains the usual Cable Club requirements.
+Received Pokemon match the offered Pokemon's level. Level evolutions use
+their normal evolution thresholds; item and trade evolutions use level 40,
+as do move-based evolutions. Earlier stages leave the pool when their next
+evolution becomes available.
+Below level 40, Articuno, Moltres, Zapdos, Mew, Mewtwo, and Latios each have
+a 1% chance per trade; at level 40 and above they join the normal species pool.
+Wonder Trade randomly chooses an OT name from `WonderTradeOTNames` in
+`engine/events/wonder_trade.asm`, with a random trainer ID. Regular NPC trades
+still use TRAINER as their OT name.
+OT names use `WONDER_TRADE_OT_NAME_LENGTH`-byte records, including the `@`
+terminator; keep each record padded to that width. The runtime expands them
+to the normal party-name width.
+One Wonder Trade is available after receiving the Pokedex and after each Gym
+Leader or Champion victory, including repeat League wins. The Pokedex is
+required even if a victory would otherwise unlock a trade. Completing a trade
+uses the opportunity; cancelling does not. Unused opportunities do not accumulate.
+Wonder Trades replace the offered Pokemon, consume the opportunity, and save
+before the animation reveals the result, regardless of the Auto Save option.
+This limit is saved, and the receptionist only says to check back later
+while Wonder Trade is unavailable.
+
 The Town Map uses the D-pad to move the cursor freely, one map tile at a time.
 The header names the town, landmark, or route under the cursor and is blank
 over unnamed terrain. The player marker stays at the current location.

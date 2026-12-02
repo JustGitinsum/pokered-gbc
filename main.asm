@@ -408,6 +408,7 @@ INCLUDE "engine/movie/splash.asm"
 INCLUDE "engine/movie/hall_of_fame.asm"
 INCLUDE "engine/menus/item_descriptions.asm"
 INCLUDE "engine/events/pokecenter.asm"
+INCLUDE "engine/events/wonder_trade.asm"
 
 SECTION "Item Icons", ROMX
 

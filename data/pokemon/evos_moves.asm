@@ -3,8 +3,7 @@
 ;    * db EVOLVE_LEVEL, level, species
 ;    * db EVOLVE_ITEM, used item, min level (1), species
 ;    * db EVOLVE_TRADE, min level (1), species
-;	 * db EVOLVE_MOVE, MOVE, min level (1)
-;	 * dw species
+;    * db EVOLVE_MOVE, move, min level (1), species
 ; - db 0 ; no more evolutions
 ; - Learnset (in increasing level order):
 ;    * db level, move
@@ -2008,8 +2007,7 @@ DodrioEvosMoves:
 
 PrimeapeEvosMoves:
 ; Evolutions
-;	db EVOLVE_MOVE, PHANTOMFORCE, 1
-;	dw ANILAPE
+;	db EVOLVE_MOVE, PHANTOMFORCE, 1, ANNIHILAPE
 	db EVOLVE_ITEM, DUSK_STONE, 1, ANNIHILAPE
 	db 0
 ; Learnset

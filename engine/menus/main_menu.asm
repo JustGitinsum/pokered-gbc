@@ -111,6 +111,8 @@ MainMenu:
 	ld [wPlayerDirection], a
 	ld c, 10
 	call DelayFrames
+	; Older trade saves may contain link data in the wild encounter buffer.
+	farcall LoadWildData
 	ld a, [wNumHoFTeams]
 	and a
 	jp z, SpecialEnterMap

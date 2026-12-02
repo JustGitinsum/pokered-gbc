@@ -803,6 +803,12 @@ DEF INDIGO_PLATEAU_EVENTS_END EQU const_value - 1
 	const_skip 4 ; event bit must match object 1 modulo 8
 	const EVENT_BEAT_SOUTHERN_ISLAND_LATIOS
 
+; Wonder Trade
+	; Reuse a reserved bit without growing NUM_EVENTS or shifting saved data.
+	; Gym victory scripts reset it before falling through to TM rewards.
+	const_next $9F0
+	const EVENT_WONDER_TRADE_USED
+
 ; End of events
 	const_next $A00
 DEF NUM_EVENTS EQU const_value

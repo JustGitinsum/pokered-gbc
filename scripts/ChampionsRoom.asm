@@ -100,6 +100,7 @@ ChampionsRoomRivalDefeatedScript:
 	ld [wIsTrainerBattle], a
 	call UpdateSprites
 	SetEvent EVENT_BEAT_CHAMPION_RIVAL
+	ResetEvent EVENT_WONDER_TRADE_USED
 	ld a, PAD_CTRL_PAD
 	ld [wJoyIgnore], a
 	ld a, TEXT_CHAMPIONSROOM_RIVAL
