@@ -1,273 +1,657 @@
-TrainerDataPointers:
-	table_width 2
-	dw YoungsterData
-	dw BugCatcherData
-	dw LassData
-	dw SailorData
-	dw JrTrainerMData
-	dw JrTrainerFData
-	dw PokemaniacData
-	dw SuperNerdData
-	dw HikerData
-	dw BikerData
-	dw BurglarData
-	dw EngineerData
-	dw UnusedJugglerData
-	dw FisherData
-	dw SwimmerData
-	dw CueBallData
-	dw GamblerData
-	dw BeautyData
-	dw PsychicData
-	dw RockerData
-	dw JugglerData
-	dw TamerData
-	dw BirdKeeperData
-	dw BlackbeltData
-	dw Rival1Data
-	dw ProfOakData
-	dw ChiefData
-	dw ScientistData
-	dw GiovanniData
-	dw RocketData
-	dw CooltrainerMData
-	dw CooltrainerFData
-	dw BrunoData
-	dw BrockData
-	dw MistyData
-	dw LtSurgeData
-	dw ErikaData
-	dw KogaData
-	dw BlaineData
-	dw SabrinaData
-	dw GentlemanData
-	dw Rival2Data
-	dw Rival3Data
-	dw LoreleiData
-	dw ChannelerData
-	dw AgathaData
-	dw LanceData
-	assert_table_length NUM_TRAINERS
+; Example trainer party with custom moves, DVs, and stat experience:
+;	trainer_group
+;	def_trainer 1
+;	tr_mon 50, RATTATA
+;		tr_moves TACKLE, QUICK_ATTACK, HYPER_FANG, GROWL
+;		tr_dvs 15, 15, 15, 15 ; Attack, Defense, Speed, Special
+;		tr_stat_exp 0, 0, 0, 0, 65535, 0 ; HP, Atk, Def, Spd, Sp. Atk, Sp. Def
+;	end_trainer
 
-; if first byte != $FF, then
-	; first byte is level (of all pokemon on this team)
-	; all the next bytes are pokemon species
-	; null-terminated
-; if first byte == $FF, then
-	; first byte is $FF (obviously)
-	; every next two bytes are a level and species
-	; null-terminated
+INCLUDE "data/trainers/macros.asm"
 
 YoungsterData:
+	trainer_group
 ; Route 3
-	db 11, RATTATA, TREECKO, 0
-	db 14, SPEAROW, 0
+	def_trainer 1
+	tr_mon 11, RATTATA
+	tr_mon 11, TREECKO
+	end_trainer
+	def_trainer 2
+	tr_mon 14, SPEAROW
+	end_trainer
 ; Mt. Moon 1F
-	db 10, FROAKIE, RATTATA, ZUBAT, 0
+	def_trainer 3
+	tr_mon 10, FROAKIE
+	tr_mon 10, RATTATA
+	tr_mon 10, ZUBAT
+	end_trainer
 ; Route 24
-	db 14, RATTATA, EKANS, GLIGAR, 0
+	def_trainer 4
+	tr_mon 14, RATTATA
+	tr_mon 14, EKANS
+	tr_mon 14, GLIGAR
+	end_trainer
 ; Route 25
-	db 15, RATTATA, SPEAROW, 0
-	db 17, SLOWPOKE, 0
-	db 14, EKANS, SANDSHREW, 0
+	def_trainer 5
+	tr_mon 15, RATTATA
+	tr_mon 15, SPEAROW
+	end_trainer
+	def_trainer 6
+	tr_mon 17, SLOWPOKE
+	end_trainer
+	def_trainer 7
+	tr_mon 14, EKANS
+	tr_mon 14, SANDSHREW
+	end_trainer
 ; SS Anne 1F Rooms
-	db 21, NIDORAN_M, 0
+	def_trainer 8
+	tr_mon 21, NIDORAN_M
+	end_trainer
 ; Route 11
-	db 21, EKANS, 0
-	db 19, SANDSHREW, GLIGAR, 0
-	db 17, FROGADIER, RATTATA, RATICATE, 0
-	db 18, NIDORAN_M, NIDORINO, 0
+	def_trainer 9
+	tr_mon 21, EKANS
+	end_trainer
+	def_trainer 10
+	tr_mon 19, SANDSHREW
+	tr_mon 19, GLIGAR
+	end_trainer
+	def_trainer 11
+	tr_mon 17, FROGADIER
+	tr_mon 17, RATTATA
+	tr_mon 17, RATICATE
+	end_trainer
+	def_trainer 12
+	tr_mon 18, NIDORAN_M
+	tr_mon 18, NIDORINO
+	end_trainer
 ; Unused
-	db 17, SPEAROW, RATTATA, RATTATA, SPEAROW, 0
+	def_trainer 13
+	tr_mon 17, SPEAROW
+	tr_mon 17, RATTATA
+	tr_mon 17, RATTATA
+	tr_mon 17, SPEAROW
+	end_trainer
 
 BugCatcherData:
+	trainer_group
 ; Viridian Forest
-	db 6, WEEDLE, CATERPIE, 0
-	db 7, WEEDLE, KAKUNA, WEEDLE, 0
-	db 9, WEEDLE, 0
+	def_trainer 1
+	tr_mon 6, WEEDLE
+	tr_mon 6, CATERPIE
+	end_trainer
+	def_trainer 2
+	tr_mon 7, WEEDLE
+	tr_mon 7, KAKUNA
+	tr_mon 7, WEEDLE
+	end_trainer
+	def_trainer 3
+	tr_mon 9, WEEDLE
+	end_trainer
 ; Route 3
-	db 10, CATERPIE, WEEDLE, CATERPIE, 0
-	db 9, WEEDLE, KAKUNA, CATERPIE, METAPOD, 0
-	db 11, CATERPIE, METAPOD, 0
+	def_trainer 4
+	tr_mon 10, CATERPIE
+	tr_mon 10, WEEDLE
+	tr_mon 10, CATERPIE
+	end_trainer
+	def_trainer 5
+	tr_mon 9, WEEDLE
+	tr_mon 9, KAKUNA
+	tr_mon 9, CATERPIE
+	tr_mon 9, METAPOD
+	end_trainer
+	def_trainer 6
+	tr_mon 11, CATERPIE
+	tr_mon 11, METAPOD
+	end_trainer
 ; Mt. Moon 1F
-	db 11, WEEDLE, KAKUNA, 0
-	db 10, CATERPIE, METAPOD, CATERPIE, 0
+	def_trainer 7
+	tr_mon 11, WEEDLE
+	tr_mon 11, KAKUNA
+	end_trainer
+	def_trainer 8
+	tr_mon 10, CATERPIE
+	tr_mon 10, METAPOD
+	tr_mon 10, CATERPIE
+	end_trainer
 ; Route 24
-	db 14, CATERPIE, WEEDLE, 0
+	def_trainer 9
+	tr_mon 14, CATERPIE
+	tr_mon 14, WEEDLE
+	end_trainer
 ; Route 6
-	db 16, WEEDLE, CATERPIE, WEEDLE, 0
-	db 20, BUTTERFREE, 0
+	def_trainer 10
+	tr_mon 16, WEEDLE
+	tr_mon 16, CATERPIE
+	tr_mon 16, WEEDLE
+	end_trainer
+	def_trainer 11
+	tr_mon 20, BUTTERFREE
+	end_trainer
 ; Unused
-	db 18, METAPOD, CATERPIE, VENONAT, 0
+	def_trainer 12
+	tr_mon 18, METAPOD
+	tr_mon 18, CATERPIE
+	tr_mon 18, VENONAT
+	end_trainer
 ; Route 9
-	db 19, BEEDRILL, BEEDRILL, 0
-	db 20, CATERPIE, WEEDLE, VENONAT, 0
+	def_trainer 13
+	tr_mon 19, BEEDRILL
+	tr_mon 19, BEEDRILL
+	end_trainer
+	def_trainer 14
+	tr_mon 20, CATERPIE
+	tr_mon 20, WEEDLE
+	tr_mon 20, VENONAT
+	end_trainer
 
 LassData:
+	trainer_group
 ; Route 3
-	db 9, PIDGEY, TORCHIC, 0
-	db 10, RALTS, MAREEP, 0
-	db 14, JIGGLYPUFF, 0
+	def_trainer 1
+	tr_mon 9, PIDGEY
+	tr_mon 9, TORCHIC
+	end_trainer
+	def_trainer 2
+	tr_mon 10, RALTS
+	tr_mon 10, MAREEP
+	end_trainer
+	def_trainer 3
+	tr_mon 14, JIGGLYPUFF
+	end_trainer
 ; Route 4
-	db 31, PARAS, PARAS, PARASECT, 0
+	def_trainer 4
+	tr_mon 31, PARAS
+	tr_mon 31, PARAS
+	tr_mon 31, PARASECT
+	end_trainer
 ; Mt. Moon 1F
-	db 11, ODDISH, BELLSPROUT, 0
-	db 14, CLEFAIRY, 0
+	def_trainer 5
+	tr_mon 11, ODDISH
+	tr_mon 11, BELLSPROUT
+	end_trainer
+	def_trainer 6
+	tr_mon 14, CLEFAIRY
+	end_trainer
 ; Route 24
-	db 16, MAREEP, NIDORAN_F, 0
-	db 14, TORCHIC, NIDORAN_F, 0
+	def_trainer 7
+	tr_mon 16, MAREEP
+	tr_mon 16, NIDORAN_F
+	end_trainer
+	def_trainer 8
+	tr_mon 14, TORCHIC
+	tr_mon 14, NIDORAN_F
+	end_trainer
 ; Route 25
-	db 15, NIDORAN_M, NIDORAN_F, 0
-	db 13, TREECKO, TORCHIC, MUDKIP, 0
+	def_trainer 9
+	tr_mon 15, NIDORAN_M
+	tr_mon 15, NIDORAN_F
+	end_trainer
+	def_trainer 10
+	tr_mon 13, TREECKO
+	tr_mon 13, TORCHIC
+	tr_mon 13, MUDKIP
+	end_trainer
 ; SS Anne 1F Rooms
-	db 18, PIDGEY, FLAAFFY, 0
+	def_trainer 11
+	tr_mon 18, PIDGEY
+	tr_mon 18, FLAAFFY
+	end_trainer
 ; SS Anne 2F Rooms
-	db 18, RATTATA, PIKACHU, 0
+	def_trainer 12
+	tr_mon 18, RATTATA
+	tr_mon 18, PIKACHU
+	end_trainer
 ; Route 8
-	db 23, NIDORAN_F, NIDORINA, 0
-	db 24, MEOWTH, MEOWTH, FLAAFFY, 0
-	db 19, PIDGEY, RATTATA, NIDORAN_M, MEOWTH, PIKACHU, 0
-	db 22, CLEFAIRY, CLEFAIRY, 0
+	def_trainer 13
+	tr_mon 23, NIDORAN_F
+	tr_mon 23, NIDORINA
+	end_trainer
+	def_trainer 14
+	tr_mon 24, MEOWTH
+	tr_mon 24, MEOWTH
+	tr_mon 24, FLAAFFY
+	end_trainer
+	def_trainer 15
+	tr_mon 19, PIDGEY
+	tr_mon 19, RATTATA
+	tr_mon 19, NIDORAN_M
+	tr_mon 19, MEOWTH
+	tr_mon 19, PIKACHU
+	end_trainer
+	def_trainer 16
+	tr_mon 22, CLEFAIRY
+	tr_mon 22, CLEFAIRY
+	end_trainer
 ; Celadon Gym
-	db 23, BELLSPROUT, WEEPINBELL, 0
-	db 23, ODDISH, GLOOM, 0
+	def_trainer 17
+	tr_mon 23, BELLSPROUT
+	tr_mon 23, WEEPINBELL
+	end_trainer
+	def_trainer 18
+	tr_mon 23, ODDISH
+	tr_mon 23, GLOOM
+	end_trainer
 
 SailorData:
+	trainer_group
 ; SS Anne Stern
-	db 18, MACHOP, SHELLDER, 0
-	db 17, MACHOP, TENTACOOL, 0
+	def_trainer 1
+	tr_mon 18, MACHOP
+	tr_mon 18, SHELLDER
+	end_trainer
+	def_trainer 2
+	tr_mon 17, MACHOP
+	tr_mon 17, TENTACOOL
+	end_trainer
 ; SS Anne B1F Rooms
-	db 21, SHELLDER, 0
-	db 17, HORSEA, SHELLDER, TENTACOOL, 0
-	db 18, TENTACOOL, STARYU, 0
-	db 17, HORSEA, HORSEA, HORSEA, 0
-	db 20, MACHOP, 0
+	def_trainer 3
+	tr_mon 21, SHELLDER
+	end_trainer
+	def_trainer 4
+	tr_mon 17, HORSEA
+	tr_mon 17, SHELLDER
+	tr_mon 17, TENTACOOL
+	end_trainer
+	def_trainer 5
+	tr_mon 18, TENTACOOL
+	tr_mon 18, STARYU
+	end_trainer
+	def_trainer 6
+	tr_mon 17, HORSEA
+	tr_mon 17, HORSEA
+	tr_mon 17, HORSEA
+	end_trainer
+	def_trainer 7
+	tr_mon 20, MACHOP
+	end_trainer
 ; Vermilion Gym
-	db 21, PIKACHU, PIKACHU, 0
+	def_trainer 8
+	tr_mon 21, PIKACHU
+	tr_mon 21, PIKACHU
+	end_trainer
 
 JrTrainerMData:
+	trainer_group
 ; Pewter Gym
-	db 11, DIGLETT, SANDSHREW, 0
+	def_trainer 1
+	tr_mon 11, DIGLETT
+	tr_mon 11, SANDSHREW
+	end_trainer
 ; Route 24/Route 25
-	db 14, CHARCADET, RIOLU, 0
+	def_trainer 2
+	tr_mon 14, CHARCADET
+	tr_mon 14, RIOLU
+	end_trainer
 ; Route 24
-	db 18, SQUIRTLE, 0
+	def_trainer 3
+	tr_mon 18, SQUIRTLE
+	end_trainer
 ; Route 6
-	db 20, KIRLIA, 0
-	db 16, MUDKIP, RATICATE, 0
+	def_trainer 4
+	tr_mon 20, KIRLIA
+	end_trainer
+	def_trainer 5
+	tr_mon 16, MUDKIP
+	tr_mon 16, RATICATE
+	end_trainer
 ; Unused
-	db 18, DIGLETT, DIGLETT, SANDSHREW, 0
+	def_trainer 6
+	tr_mon 18, DIGLETT
+	tr_mon 18, DIGLETT
+	tr_mon 18, SANDSHREW
+	end_trainer
 ; Route 9
-	db 21, GROWLITHE, CHARMANDER, 0
-	db 19, RATTATA, DIGLETT, EKANS, GIBLE, 0
+	def_trainer 7
+	tr_mon 21, GROWLITHE
+	tr_mon 21, CHARMANDER
+	end_trainer
+	def_trainer 8
+	tr_mon 19, RATTATA
+	tr_mon 19, DIGLETT
+	tr_mon 19, EKANS
+	tr_mon 19, GIBLE
+	end_trainer
 ; Route 12
-	db 29, NIDORAN_M, NIDORINO, 0
+	def_trainer 9
+	tr_mon 29, NIDORAN_M
+	tr_mon 29, NIDORINO
+	end_trainer
 
 JrTrainerFData:
+	trainer_group
 ; Cerulean Gym
-	db 19, GOLDEEN, 0
+	def_trainer 1
+	tr_mon 19, GOLDEEN
+	end_trainer
 ; Route 6
-	db 16, RATTATA, PIKACHU, 0
-	db 16, PIDGEY, PIDGEY, PIDGEY, 0
+	def_trainer 2
+	tr_mon 16, RATTATA
+	tr_mon 16, PIKACHU
+	end_trainer
+	def_trainer 3
+	tr_mon 16, PIDGEY
+	tr_mon 16, PIDGEY
+	tr_mon 16, PIDGEY
+	end_trainer
 ; Unused
-	db 22, BULBASAUR, 0
+	def_trainer 4
+	tr_mon 22, BULBASAUR
+	end_trainer
 ; Route 9
-	db 18, ODDISH, BELLSPROUT, ODDISH, BELLSPROUT, 0
-	db 23, MEOWTH, 0
+	def_trainer 5
+	tr_mon 18, ODDISH
+	tr_mon 18, BELLSPROUT
+	tr_mon 18, ODDISH
+	tr_mon 18, BELLSPROUT
+	end_trainer
+	def_trainer 6
+	tr_mon 23, MEOWTH
+	end_trainer
 ; Route 10
-	db 20, PIKACHU, CLEFAIRY, 0
-	db 21, PIDGEY, PIDGEOTTO, 0
+	def_trainer 7
+	tr_mon 20, PIKACHU
+	tr_mon 20, CLEFAIRY
+	end_trainer
+	def_trainer 8
+	tr_mon 21, PIDGEY
+	tr_mon 21, PIDGEOTTO
+	end_trainer
 ; Rock Tunnel B1F
-	db 21, JIGGLYPUFF, PIDGEY, MEOWTH, 0
-	db 22, ODDISH, BULBASAUR, 0
+	def_trainer 9
+	tr_mon 21, JIGGLYPUFF
+	tr_mon 21, PIDGEY
+	tr_mon 21, MEOWTH
+	end_trainer
+	def_trainer 10
+	tr_mon 22, ODDISH
+	tr_mon 22, BULBASAUR
+	end_trainer
 ; Celadon Gym
-	db 24, GROVYLE, IVYSAUR, 0
+	def_trainer 11
+	tr_mon 24, GROVYLE
+	tr_mon 24, IVYSAUR
+	end_trainer
 ; Route 13
-	db 24, PIDGEY, MEOWTH, RATTATA, PIKACHU, MEOWTH, 0
-	db 30, POLIWAG, POLIWAG, 0
-	db 27, PIDGEY, MEOWTH, PIDGEY, PIDGEOTTO, 0
-	db 28, GOLDEEN, POLIWAG, HORSEA, 0
+	def_trainer 12
+	tr_mon 24, PIDGEY
+	tr_mon 24, MEOWTH
+	tr_mon 24, RATTATA
+	tr_mon 24, PIKACHU
+	tr_mon 24, MEOWTH
+	end_trainer
+	def_trainer 13
+	tr_mon 30, POLIWAG
+	tr_mon 30, POLIWAG
+	end_trainer
+	def_trainer 14
+	tr_mon 27, PIDGEY
+	tr_mon 27, MEOWTH
+	tr_mon 27, PIDGEY
+	tr_mon 27, PIDGEOTTO
+	end_trainer
+	def_trainer 15
+	tr_mon 28, GOLDEEN
+	tr_mon 28, POLIWAG
+	tr_mon 28, HORSEA
+	end_trainer
 ; Route 20
-	db 31, GOLDEEN, SEAKING, 0
+	def_trainer 16
+	tr_mon 31, GOLDEEN
+	tr_mon 31, SEAKING
+	end_trainer
 ; Rock Tunnel 1F
-	db 22, BELLSPROUT, CLEFAIRY, 0
-	db 20, MEOWTH, ODDISH, PIDGEY, 0
-	db 19, PIDGEY, RATTATA, RATTATA, BELLSPROUT, 0
+	def_trainer 17
+	tr_mon 22, BELLSPROUT
+	tr_mon 22, CLEFAIRY
+	end_trainer
+	def_trainer 18
+	tr_mon 20, MEOWTH
+	tr_mon 20, ODDISH
+	tr_mon 20, PIDGEY
+	end_trainer
+	def_trainer 19
+	tr_mon 19, PIDGEY
+	tr_mon 19, RATTATA
+	tr_mon 19, RATTATA
+	tr_mon 19, BELLSPROUT
+	end_trainer
 ; Route 15
-	db 28, GLOOM, ODDISH, ODDISH, 0
-	db 29, PIKACHU, RAICHU, 0
-	db 33, CLEFAIRY, 0
-	db 29, BELLSPROUT, ODDISH, TANGELA, 0
+	def_trainer 20
+	tr_mon 28, GLOOM
+	tr_mon 28, ODDISH
+	tr_mon 28, ODDISH
+	end_trainer
+	def_trainer 21
+	tr_mon 29, PIKACHU
+	tr_mon 29, RAICHU
+	end_trainer
+	def_trainer 22
+	tr_mon 33, CLEFAIRY
+	end_trainer
+	def_trainer 23
+	tr_mon 29, BELLSPROUT
+	tr_mon 29, ODDISH
+	tr_mon 29, TANGELA
+	end_trainer
 ; Route 20
-	db 30, TENTACOOL, HORSEA, SEEL, 0
+	def_trainer 24
+	tr_mon 30, TENTACOOL
+	tr_mon 30, HORSEA
+	tr_mon 30, SEEL
+	end_trainer
 
 PokemaniacData:
+	trainer_group
 ; Route 10
-	db 30, RHYHORN, LICKITUNG, 0
-	db 20, CUBONE, RIOLU, 0
+	def_trainer 1
+	tr_mon 30, RHYHORN
+	tr_mon 30, LICKITUNG
+	end_trainer
+	def_trainer 2
+	tr_mon 20, CUBONE
+	tr_mon 20, RIOLU
+	end_trainer
 ; Rock Tunnel B1F
-	db 20, SLOWPOKE, SLOWPOKE, SLOWPOKE, 0
-	db 22, CHARMANDER, CUBONE, 0
-	db 25, SLOWPOKE, 0
+	def_trainer 3
+	tr_mon 20, SLOWPOKE
+	tr_mon 20, SLOWPOKE
+	tr_mon 20, SLOWPOKE
+	end_trainer
+	def_trainer 4
+	tr_mon 22, CHARMANDER
+	tr_mon 22, CUBONE
+	end_trainer
+	def_trainer 5
+	tr_mon 25, SLOWPOKE
+	end_trainer
 ; Victory Road 2F
-	db 40, CHARMELEON, LAPRAS, LICKITUNG, 0
+	def_trainer 6
+	tr_mon 40, CHARMELEON
+	tr_mon 40, LAPRAS
+	tr_mon 40, LICKITUNG
+	end_trainer
 ; Rock Tunnel 1F
-	db 23, CUBONE, SLOWPOKE, 0
+	def_trainer 7
+	tr_mon 23, CUBONE
+	tr_mon 23, SLOWPOKE
+	end_trainer
 
 SuperNerdData:
+	trainer_group
 ; Mt. Moon 1F
-	db 11, MAGNEMITE, VOLTORB, 0
+	def_trainer 1
+	tr_mon 11, MAGNEMITE
+	tr_mon 11, VOLTORB
+	end_trainer
 ; Mt. Moon B2F
-	db 12, GRIMER, VOLTORB, KOFFING, 0
+	def_trainer 2
+	tr_mon 12, GRIMER
+	tr_mon 12, VOLTORB
+	tr_mon 12, KOFFING
+	end_trainer
 ; Route 8
-	db 20, VOLTORB, KOFFING, VOLTORB, MAGNEMITE, 0
-	db 22, GRIMER, MUK, GRIMER, 0
-	db 26, KOFFING, 0
+	def_trainer 3
+	tr_mon 20, VOLTORB
+	tr_mon 20, KOFFING
+	tr_mon 20, VOLTORB
+	tr_mon 20, MAGNEMITE
+	end_trainer
+	def_trainer 4
+	tr_mon 22, GRIMER
+	tr_mon 22, MUK
+	tr_mon 22, GRIMER
+	end_trainer
+	def_trainer 5
+	tr_mon 26, KOFFING
+	end_trainer
 ; Unused
-	db 22, KOFFING, MAGNEMITE, WEEZING, 0
-	db 20, MAGNEMITE, MAGNEMITE, KOFFING, MAGNEMITE, 0
-	db 24, MAGNEMITE, VOLTORB, 0
+	def_trainer 6
+	tr_mon 22, KOFFING
+	tr_mon 22, MAGNEMITE
+	tr_mon 22, WEEZING
+	end_trainer
+	def_trainer 7
+	tr_mon 20, MAGNEMITE
+	tr_mon 20, MAGNEMITE
+	tr_mon 20, KOFFING
+	tr_mon 20, MAGNEMITE
+	end_trainer
+	def_trainer 8
+	tr_mon 24, MAGNEMITE
+	tr_mon 24, VOLTORB
+	end_trainer
 ; Cinnabar Gym
-	db 36, VULPIX, VULPIX, NINETALES, 0
-	db 34, PONYTA, CHARMANDER, VULPIX, GROWLITHE, 0
-	db 41, RAPIDASH, 0
-	db 37, GROWLITHE, VULPIX, 0
+	def_trainer 9
+	tr_mon 36, VULPIX
+	tr_mon 36, VULPIX
+	tr_mon 36, NINETALES
+	end_trainer
+	def_trainer 10
+	tr_mon 34, PONYTA
+	tr_mon 34, CHARMANDER
+	tr_mon 34, VULPIX
+	tr_mon 34, GROWLITHE
+	end_trainer
+	def_trainer 11
+	tr_mon 41, RAPIDASH
+	end_trainer
+	def_trainer 12
+	tr_mon 37, GROWLITHE
+	tr_mon 37, VULPIX
+	end_trainer
 
 HikerData:
+	trainer_group
 ; Mt. Moon 1F
-	db 10, GEODUDE, GEODUDE, ONIX, 0
+	def_trainer 1
+	tr_mon 10, GEODUDE
+	tr_mon 10, GEODUDE
+	tr_mon 10, ONIX
+	end_trainer
 ; Route 25
-	db 15, MACHOP, GEODUDE, 0
-	db 13, GEODUDE, GEODUDE, MACHOP, GEODUDE, 0
-	db 17, ONIX, 0
+	def_trainer 2
+	tr_mon 15, MACHOP
+	tr_mon 15, GEODUDE
+	end_trainer
+	def_trainer 3
+	tr_mon 13, GEODUDE
+	tr_mon 13, GEODUDE
+	tr_mon 13, MACHOP
+	tr_mon 13, GEODUDE
+	end_trainer
+	def_trainer 4
+	tr_mon 17, ONIX
+	end_trainer
 ; Route 9
-	db 21, GEODUDE, SKARMORY, 0
-	db 20, GEODUDE, MACHOP, GEODUDE, 0
+	def_trainer 5
+	tr_mon 21, GEODUDE
+	tr_mon 21, SKARMORY
+	end_trainer
+	def_trainer 6
+	tr_mon 20, GEODUDE
+	tr_mon 20, MACHOP
+	tr_mon 20, GEODUDE
+	end_trainer
 ; Route 10
-	db 21, GEODUDE, ONIX, 0
-	db 19, SKARMORY, GRAVELER, 0
+	def_trainer 7
+	tr_mon 21, GEODUDE
+	tr_mon 21, ONIX
+	end_trainer
+	def_trainer 8
+	tr_mon 19, SKARMORY
+	tr_mon 19, GRAVELER
+	end_trainer
 ; Rock Tunnel B1F
-	db 21, GEODUDE, GEODUDE, GRAVELER, 0
-	db 25, GEODUDE, 0
+	def_trainer 9
+	tr_mon 21, GEODUDE
+	tr_mon 21, GEODUDE
+	tr_mon 21, GRAVELER
+	end_trainer
+	def_trainer 10
+	tr_mon 25, GEODUDE
+	end_trainer
 ; Route 9/Rock Tunnel B1F
-	db 20, MACHOP, ONIX, 0
+	def_trainer 11
+	tr_mon 20, MACHOP
+	tr_mon 20, ONIX
+	end_trainer
 ; Rock Tunnel 1F
-	db 19, GEODUDE, MACHOP, GEODUDE, GEODUDE, 0
-	db 20, ONIX, ONIX, GEODUDE, 0
-	db 21, GEODUDE, GRAVELER, 0
+	def_trainer 12
+	tr_mon 19, GEODUDE
+	tr_mon 19, MACHOP
+	tr_mon 19, GEODUDE
+	tr_mon 19, GEODUDE
+	end_trainer
+	def_trainer 13
+	tr_mon 20, ONIX
+	tr_mon 20, ONIX
+	tr_mon 20, GEODUDE
+	end_trainer
+	def_trainer 14
+	tr_mon 21, GEODUDE
+	tr_mon 21, GRAVELER
+	end_trainer
 
 BikerData:
+	trainer_group
 ; Route 13
-	db 28, KOFFING, KOFFING, KOFFING, 0
+	def_trainer 1
+	tr_mon 28, KOFFING
+	tr_mon 28, KOFFING
+	tr_mon 28, KOFFING
+	end_trainer
 ; Route 14
-	db 29, KOFFING, GRIMER, 0
+	def_trainer 2
+	tr_mon 29, KOFFING
+	tr_mon 29, GRIMER
+	end_trainer
 ; Route 15
-	db 25, KOFFING, KOFFING, WEEZING, KOFFING, GRIMER, 0
-	db 28, KOFFING, GRIMER, WEEZING, 0
+	def_trainer 3
+	tr_mon 25, KOFFING
+	tr_mon 25, KOFFING
+	tr_mon 25, WEEZING
+	tr_mon 25, KOFFING
+	tr_mon 25, GRIMER
+	end_trainer
+	def_trainer 4
+	tr_mon 28, KOFFING
+	tr_mon 28, GRIMER
+	tr_mon 28, WEEZING
+	end_trainer
 ; Route 16
-	db 29, GRIMER, KOFFING, 0
-	db 33, WEEZING, 0
-	db 26, GRIMER, GRIMER, GRIMER, GRIMER, 0
+	def_trainer 5
+	tr_mon 29, GRIMER
+	tr_mon 29, KOFFING
+	end_trainer
+	def_trainer 6
+	tr_mon 33, WEEZING
+	end_trainer
+	def_trainer 7
+	tr_mon 26, GRIMER
+	tr_mon 26, GRIMER
+	tr_mon 26, GRIMER
+	tr_mon 26, GRIMER
+	end_trainer
 ; Route 17
 	; From https://www.smogon.com/smog/issue27/glitch:
 	; 0E:5FC2 is offset of the ending 0 for this first Biker on Route 17.
@@ -277,515 +661,1644 @@ BikerData:
 	; Finally, PokedexOrder lists 0 as the dex ID for every MissingNo.
 	; The result is that this data gets interpreted as the base stats
 	; for MissingNo: 0, 33, MUK, 0, 29, VOLTORB, VOLTORB, 0, ..., 28, GRIMER, GRIMER.
-	db 28, WEEZING, KOFFING, WEEZING, 0
-	db 33, MUK, 0
-	db 29, VOLTORB, VOLTORB, 0
-	db 29, WEEZING, MUK, 0
-	db 25, KOFFING, WEEZING, KOFFING, KOFFING, WEEZING, 0
+	def_trainer 8
+	tr_mon 28, WEEZING
+	tr_mon 28, KOFFING
+	tr_mon 28, WEEZING
+	end_trainer
+	def_trainer 9
+	tr_mon 33, MUK
+	end_trainer
+	def_trainer 10
+	tr_mon 29, VOLTORB
+	tr_mon 29, VOLTORB
+	end_trainer
+	def_trainer 11
+	tr_mon 29, WEEZING
+	tr_mon 29, MUK
+	end_trainer
+	def_trainer 12
+	tr_mon 25, KOFFING
+	tr_mon 25, WEEZING
+	tr_mon 25, KOFFING
+	tr_mon 25, KOFFING
+	tr_mon 25, WEEZING
+	end_trainer
 ; Route 14
-	db 26, KOFFING, KOFFING, GRIMER, KOFFING, 0
-	db 28, GRIMER, GRIMER, KOFFING, 0
-	db 29, KOFFING, MUK, 0
+	def_trainer 13
+	tr_mon 26, KOFFING
+	tr_mon 26, KOFFING
+	tr_mon 26, GRIMER
+	tr_mon 26, KOFFING
+	end_trainer
+	def_trainer 14
+	tr_mon 28, GRIMER
+	tr_mon 28, GRIMER
+	tr_mon 28, KOFFING
+	end_trainer
+	def_trainer 15
+	tr_mon 29, KOFFING
+	tr_mon 29, MUK
+	end_trainer
 
 BurglarData:
+	trainer_group
 ; Unused
-	db 29, GROWLITHE, VULPIX, 0
-	db 33, GROWLITHE, 0
-	db 28, VULPIX, CHARMANDER, PONYTA, 0
+	def_trainer 1
+	tr_mon 29, GROWLITHE
+	tr_mon 29, VULPIX
+	end_trainer
+	def_trainer 2
+	tr_mon 33, GROWLITHE
+	end_trainer
+	def_trainer 3
+	tr_mon 28, VULPIX
+	tr_mon 28, CHARMANDER
+	tr_mon 28, PONYTA
+	end_trainer
 ; Cinnabar Gym
-	db 36, HOUNDOOM, BLAZIKEN, NINETALES, 0
-	db 41, PONYTA, 0
-	db 37, VULPIX, GROWLITHE, 0
+	def_trainer 4
+	tr_mon 36, HOUNDOOM
+	tr_mon 36, BLAZIKEN
+	tr_mon 36, NINETALES
+	end_trainer
+	def_trainer 5
+	tr_mon 41, PONYTA
+	end_trainer
+	def_trainer 6
+	tr_mon 37, VULPIX
+	tr_mon 37, GROWLITHE
+	end_trainer
 ; Mansion 2F
-	db 34, CHARMANDER, CHARMELEON, 0
+	def_trainer 7
+	tr_mon 34, CHARMANDER
+	tr_mon 34, CHARMELEON
+	end_trainer
 ; Mansion 3F
-	db 38, NINETALES, 0
+	def_trainer 8
+	tr_mon 38, NINETALES
+	end_trainer
 ; Mansion B1F
-	db 34, GROWLITHE, PONYTA, 0
+	def_trainer 9
+	tr_mon 34, GROWLITHE
+	tr_mon 34, PONYTA
+	end_trainer
 
 EngineerData:
+	trainer_group
 ; Unused
-	db 21, VOLTORB, MAGNEMITE, 0
+	def_trainer 1
+	tr_mon 21, VOLTORB
+	tr_mon 21, MAGNEMITE
+	end_trainer
 ; Route 11
-	db 21, MAGNEMITE, 0
-	db 18, MAGNEMITE, MAGNEMITE, MAGNETON, 0
+	def_trainer 2
+	tr_mon 21, MAGNEMITE
+	end_trainer
+	def_trainer 3
+	tr_mon 18, MAGNEMITE
+	tr_mon 18, MAGNEMITE
+	tr_mon 18, MAGNETON
+	end_trainer
 
 UnusedJugglerData:
+	trainer_group
 ; none
 
 FisherData:
+	trainer_group
 ; SS Anne 2F Rooms
-	db 17, GOLDEEN, TENTACOOL, MARSHTOMP, 0
+	def_trainer 1
+	tr_mon 17, GOLDEEN
+	tr_mon 17, TENTACOOL
+	tr_mon 17, MARSHTOMP
+	end_trainer
 ; SS Anne B1F Rooms
-	db 17, TENTACOOL, STARYU, SHELLDER, 0
+	def_trainer 2
+	tr_mon 17, TENTACOOL
+	tr_mon 17, STARYU
+	tr_mon 17, SHELLDER
+	end_trainer
 ; Route 12
-	db 22, GOLDEEN, POLIWAG, GOLDEEN, 0
-	db 24, TENTACOOL, GOLDEEN, 0
-	db 27, MARSHTOMP, 0
-	db 21, POLIWAG, SHELLDER, GOLDEEN, HORSEA, 0
+	def_trainer 3
+	tr_mon 22, GOLDEEN
+	tr_mon 22, POLIWAG
+	tr_mon 22, GOLDEEN
+	end_trainer
+	def_trainer 4
+	tr_mon 24, TENTACOOL
+	tr_mon 24, GOLDEEN
+	end_trainer
+	def_trainer 5
+	tr_mon 27, MARSHTOMP
+	end_trainer
+	def_trainer 6
+	tr_mon 21, POLIWAG
+	tr_mon 21, SHELLDER
+	tr_mon 21, GOLDEEN
+	tr_mon 21, HORSEA
+	end_trainer
 ; Route 21
-	db 28, SEAKING, GOLDEEN, SEAKING, SEAKING, 0
-	db 31, SHELLDER, CLOYSTER, 0
-	db 27, MAGIKARP, MAGIKARP, MAGIKARP, MAGIKARP, MAGIKARP, MAGIKARP, 0
-	db 33, SEAKING, GOLDEEN, 0
+	def_trainer 7
+	tr_mon 28, SEAKING
+	tr_mon 28, GOLDEEN
+	tr_mon 28, SEAKING
+	tr_mon 28, SEAKING
+	end_trainer
+	def_trainer 8
+	tr_mon 31, SHELLDER
+	tr_mon 31, CLOYSTER
+	end_trainer
+	def_trainer 9
+	tr_mon 27, MAGIKARP
+	tr_mon 27, MAGIKARP
+	tr_mon 27, MAGIKARP
+	tr_mon 27, MAGIKARP
+	tr_mon 27, MAGIKARP
+	tr_mon 27, MAGIKARP
+	end_trainer
+	def_trainer 10
+	tr_mon 33, SEAKING
+	tr_mon 33, GOLDEEN
+	end_trainer
 ; Route 12
-	db 24, MAGIKARP, MAGIKARP, 0
+	def_trainer 11
+	tr_mon 24, MAGIKARP
+	tr_mon 24, MAGIKARP
+	end_trainer
 
 SwimmerData:
+	trainer_group
 ; Cerulean Gym
-	db 16, HORSEA, SHELLDER, 0
+	def_trainer 1
+	tr_mon 16, HORSEA
+	tr_mon 16, SHELLDER
+	end_trainer
 ; Route 19
-	db 30, TENTACOOL, SHELLDER, 0
-	db 29, GOLDEEN, HORSEA, STARYU, 0
-	db 30, POLIWAG, POLIWHIRL, 0
-	db 27, HORSEA, TENTACOOL, TENTACOOL, GOLDEEN, 0
-	db 29, GOLDEEN, SHELLDER, SEAKING, 0
-	db 30, HORSEA, HORSEA, 0
-	db 27, TENTACOOL, TENTACOOL, STARYU, HORSEA, TENTACRUEL, 0
+	def_trainer 2
+	tr_mon 30, TENTACOOL
+	tr_mon 30, SHELLDER
+	end_trainer
+	def_trainer 3
+	tr_mon 29, GOLDEEN
+	tr_mon 29, HORSEA
+	tr_mon 29, STARYU
+	end_trainer
+	def_trainer 4
+	tr_mon 30, POLIWAG
+	tr_mon 30, POLIWHIRL
+	end_trainer
+	def_trainer 5
+	tr_mon 27, HORSEA
+	tr_mon 27, TENTACOOL
+	tr_mon 27, TENTACOOL
+	tr_mon 27, GOLDEEN
+	end_trainer
+	def_trainer 6
+	tr_mon 29, GOLDEEN
+	tr_mon 29, SHELLDER
+	tr_mon 29, SEAKING
+	end_trainer
+	def_trainer 7
+	tr_mon 30, HORSEA
+	tr_mon 30, HORSEA
+	end_trainer
+	def_trainer 8
+	tr_mon 27, TENTACOOL
+	tr_mon 27, TENTACOOL
+	tr_mon 27, STARYU
+	tr_mon 27, HORSEA
+	tr_mon 27, TENTACRUEL
+	end_trainer
 ; Route 20
-	db 31, SHELLDER, CLOYSTER, 0
-	db 35, STARYU, 0
-	db 28, HORSEA, HORSEA, SEADRA, HORSEA, 0
+	def_trainer 9
+	tr_mon 31, SHELLDER
+	tr_mon 31, CLOYSTER
+	end_trainer
+	def_trainer 10
+	tr_mon 35, STARYU
+	end_trainer
+	def_trainer 11
+	tr_mon 28, HORSEA
+	tr_mon 28, HORSEA
+	tr_mon 28, SEADRA
+	tr_mon 28, HORSEA
+	end_trainer
 ; Route 21
-	db 33, SEADRA, TENTACRUEL, 0
-	db 37, STARMIE, 0
-	db 33, STARYU, WARTORTLE, 0
-	db 32, POLIWHIRL, TENTACOOL, SEADRA, 0
+	def_trainer 12
+	tr_mon 33, SEADRA
+	tr_mon 33, TENTACRUEL
+	end_trainer
+	def_trainer 13
+	tr_mon 37, STARMIE
+	end_trainer
+	def_trainer 14
+	tr_mon 33, STARYU
+	tr_mon 33, WARTORTLE
+	end_trainer
+	def_trainer 15
+	tr_mon 32, POLIWHIRL
+	tr_mon 32, TENTACOOL
+	tr_mon 32, SEADRA
+	end_trainer
 
 CueBallData:
+	trainer_group
 ; Route 16
-	db 28, MACHOP, MANKEY, MACHOP, 0
-	db 29, MANKEY, MACHOP, 0
-	db 33, MACHOP, 0
+	def_trainer 1
+	tr_mon 28, MACHOP
+	tr_mon 28, MANKEY
+	tr_mon 28, MACHOP
+	end_trainer
+	def_trainer 2
+	tr_mon 29, MANKEY
+	tr_mon 29, MACHOP
+	end_trainer
+	def_trainer 3
+	tr_mon 33, MACHOP
+	end_trainer
 ; Route 17
-	db 29, MANKEY, PRIMEAPE, 0
-	db 29, MACHOP, MACHOKE, 0
-	db 33, KLEAVOR, 0
-	db 26, MANKEY, MANKEY, MACHOKE, MACHOP, 0
-	db 29, PRIMEAPE, MACHOKE, 0
+	def_trainer 4
+	tr_mon 29, MANKEY
+	tr_mon 29, PRIMEAPE
+	end_trainer
+	def_trainer 5
+	tr_mon 29, MACHOP
+	tr_mon 29, MACHOKE
+	end_trainer
+	def_trainer 6
+	tr_mon 33, KLEAVOR
+	end_trainer
+	def_trainer 7
+	tr_mon 26, MANKEY
+	tr_mon 26, MANKEY
+	tr_mon 26, MACHOKE
+	tr_mon 26, MACHOP
+	end_trainer
+	def_trainer 8
+	tr_mon 29, PRIMEAPE
+	tr_mon 29, MACHOKE
+	end_trainer
 ; Route 21
-	db 31, TENTACOOL, TENTACOOL, TENTACRUEL, 0
+	def_trainer 9
+	tr_mon 31, TENTACOOL
+	tr_mon 31, TENTACOOL
+	tr_mon 31, TENTACRUEL
+	end_trainer
 
 GamblerData:
+	trainer_group
 ; Route 11
-	db 18, POLIWAG, HORSEA, 0
-	db 18, BELLSPROUT, ODDISH, 0
-	db 18, VOLTORB, MAGNEMITE, 0
-	db 18, GROWLITHE, VULPIX, 0
+	def_trainer 1
+	tr_mon 18, POLIWAG
+	tr_mon 18, HORSEA
+	end_trainer
+	def_trainer 2
+	tr_mon 18, BELLSPROUT
+	tr_mon 18, ODDISH
+	end_trainer
+	def_trainer 3
+	tr_mon 18, VOLTORB
+	tr_mon 18, MAGNEMITE
+	end_trainer
+	def_trainer 4
+	tr_mon 18, GROWLITHE
+	tr_mon 18, VULPIX
+	end_trainer
 ; Route 8
-	db 22, POLIWAG, POLIWAG, POLIWHIRL, 0
+	def_trainer 5
+	tr_mon 22, POLIWAG
+	tr_mon 22, POLIWAG
+	tr_mon 22, POLIWHIRL
+	end_trainer
 ; Unused
-	db 22, ONIX, GEODUDE, GRAVELER, 0
+	def_trainer 6
+	tr_mon 22, ONIX
+	tr_mon 22, GEODUDE
+	tr_mon 22, GRAVELER
+	end_trainer
 ; Route 8
-	db 24, GROWLITHE, VULPIX, 0
+	def_trainer 7
+	tr_mon 24, GROWLITHE
+	tr_mon 24, VULPIX
+	end_trainer
 
 BeautyData:
+	trainer_group
 ; Celadon Gym
-	db 21, ODDISH, BELLSPROUT, ODDISH, BELLSPROUT, 0
-	db 24, BELLSPROUT, BELLSPROUT, 0
-	db 26, EXEGGCUTE, 0
+	def_trainer 1
+	tr_mon 21, ODDISH
+	tr_mon 21, BELLSPROUT
+	tr_mon 21, ODDISH
+	tr_mon 21, BELLSPROUT
+	end_trainer
+	def_trainer 2
+	tr_mon 24, BELLSPROUT
+	tr_mon 24, BELLSPROUT
+	end_trainer
+	def_trainer 3
+	tr_mon 26, EXEGGCUTE
+	end_trainer
 ; Route 13
-	db 27, FLAAFFY, PIKACHU, RATTATA, 0
-	db 29, CLEFAIRY, MEOWTH, 0
+	def_trainer 4
+	tr_mon 27, FLAAFFY
+	tr_mon 27, PIKACHU
+	tr_mon 27, RATTATA
+	end_trainer
+	def_trainer 5
+	tr_mon 29, CLEFAIRY
+	tr_mon 29, MEOWTH
+	end_trainer
 ; Route 20
-	db 35, SEAKING, 0
-	db 30, SHELLDER, SHELLDER, CLOYSTER, 0
-	db 31, POLIWAG, SEAKING, 0
+	def_trainer 6
+	tr_mon 35, SEAKING
+	end_trainer
+	def_trainer 7
+	tr_mon 30, SHELLDER
+	tr_mon 30, SHELLDER
+	tr_mon 30, CLOYSTER
+	end_trainer
+	def_trainer 8
+	tr_mon 31, POLIWAG
+	tr_mon 31, SEAKING
+	end_trainer
 ; Route 15
-	db 29, PIDGEOTTO, WIGGLYTUFF, 0
-	db 29, BULBASAUR, IVYSAUR, 0
+	def_trainer 9
+	tr_mon 29, PIDGEOTTO
+	tr_mon 29, WIGGLYTUFF
+	end_trainer
+	def_trainer 10
+	tr_mon 29, BULBASAUR
+	tr_mon 29, IVYSAUR
+	end_trainer
 ; Unused
-	db 33, WEEPINBELL, BELLSPROUT, WEEPINBELL, 0
+	def_trainer 11
+	tr_mon 33, WEEPINBELL
+	tr_mon 33, BELLSPROUT
+	tr_mon 33, WEEPINBELL
+	end_trainer
 ; Route 19
-	db 27, POLIWAG, GOLDEEN, SEAKING, GOLDEEN, POLIWAG, 0
-	db 30, GOLDEEN, SEAKING, 0
-	db 29, STARYU, STARYU, STARYU, 0
+	def_trainer 12
+	tr_mon 27, POLIWAG
+	tr_mon 27, GOLDEEN
+	tr_mon 27, SEAKING
+	tr_mon 27, GOLDEEN
+	tr_mon 27, POLIWAG
+	end_trainer
+	def_trainer 13
+	tr_mon 30, GOLDEEN
+	tr_mon 30, SEAKING
+	end_trainer
+	def_trainer 14
+	tr_mon 29, STARYU
+	tr_mon 29, STARYU
+	tr_mon 29, STARYU
+	end_trainer
 ; Route 20
-	db 30, SEADRA, HORSEA, SEADRA, 0
+	def_trainer 15
+	tr_mon 30, SEADRA
+	tr_mon 30, HORSEA
+	tr_mon 30, SEADRA
+	end_trainer
 
 PsychicData:
+	trainer_group
 ; Saffron Gym
-	db 31, KADABRA, SLOWPOKE, MR_MIME, KADABRA, 0
-	db 34, MR_MIME, KADABRA, 0
-	db 33, SLOWPOKE, SLOWPOKE, SLOWBRO, 0
-	db 38, SLOWBRO, 0
+	def_trainer 1
+	tr_mon 31, KADABRA
+	tr_mon 31, SLOWPOKE
+	tr_mon 31, MR_MIME
+	tr_mon 31, KADABRA
+	end_trainer
+	def_trainer 2
+	tr_mon 34, MR_MIME
+	tr_mon 34, KADABRA
+	end_trainer
+	def_trainer 3
+	tr_mon 33, SLOWPOKE
+	tr_mon 33, SLOWPOKE
+	tr_mon 33, SLOWBRO
+	end_trainer
+	def_trainer 4
+	tr_mon 38, SLOWBRO
+	end_trainer
 
 RockerData:
+	trainer_group
 ; Vermilion Gym
-	db 20, VOLTORB, MAGNEMITE, VOLTORB, 0
+	def_trainer 1
+	tr_mon 20, VOLTORB
+	tr_mon 20, MAGNEMITE
+	tr_mon 20, VOLTORB
+	end_trainer
 ; Route 12
-	db 29, VOLTORB, ELECTRODE, 0
+	def_trainer 2
+	tr_mon 29, VOLTORB
+	tr_mon 29, ELECTRODE
+	end_trainer
 
 JugglerData:
+	trainer_group
 ; Silph Co. 5F
-	db 29, KADABRA, MR_MIME, 0
+	def_trainer 1
+	tr_mon 29, KADABRA
+	tr_mon 29, MR_MIME
+	end_trainer
 ; Victory Road 2F
-	db 41, DROWZEE, HYPNO, KADABRA, KADABRA, 0
+	def_trainer 2
+	tr_mon 41, DROWZEE
+	tr_mon 41, HYPNO
+	tr_mon 41, KADABRA
+	tr_mon 41, KADABRA
+	end_trainer
 ; Fuchsia Gym
-	db 31, DROWZEE, DROWZEE, KADABRA, DROWZEE, 0
-	db 34, DROWZEE, HYPNO, 0
+	def_trainer 3
+	tr_mon 31, DROWZEE
+	tr_mon 31, DROWZEE
+	tr_mon 31, KADABRA
+	tr_mon 31, DROWZEE
+	end_trainer
+	def_trainer 4
+	tr_mon 34, DROWZEE
+	tr_mon 34, HYPNO
+	end_trainer
 ; Victory Road 2F
-	db 48, MR_MIME, 0
+	def_trainer 5
+	tr_mon 48, MR_MIME
+	end_trainer
 ; Unused
-	db 33, HYPNO, 0
+	def_trainer 6
+	tr_mon 33, HYPNO
+	end_trainer
 ; Fuchsia Gym
-	db 38, HYPNO, 0
-	db 34, DROWZEE, KADABRA, 0
+	def_trainer 7
+	tr_mon 38, HYPNO
+	end_trainer
+	def_trainer 8
+	tr_mon 34, DROWZEE
+	tr_mon 34, KADABRA
+	end_trainer
 
 TamerData:
+	trainer_group
 ; Fuchsia Gym
-	db 34, SANDSLASH, ARBOK, 0
-	db 33, ARBOK, SANDSLASH, ARBOK, 0
+	def_trainer 1
+	tr_mon 34, SANDSLASH
+	tr_mon 34, ARBOK
+	end_trainer
+	def_trainer 2
+	tr_mon 33, ARBOK
+	tr_mon 33, SANDSLASH
+	tr_mon 33, ARBOK
+	end_trainer
 ; Viridian Gym
-	db 43, RHYHORN, 0
-	db 39, STEELIX, GLISCOR, 0
+	def_trainer 3
+	tr_mon 43, RHYHORN
+	end_trainer
+	def_trainer 4
+	tr_mon 39, STEELIX
+	tr_mon 39, GLISCOR
+	end_trainer
 ; Victory Road 2F
-	db 44, PERSIAN, GOLDUCK, 0
+	def_trainer 5
+	tr_mon 44, PERSIAN
+	tr_mon 44, GOLDUCK
+	end_trainer
 ; Unused
-	db 42, RHYHORN, PRIMEAPE, ARBOK, TAUROS, 0
+	def_trainer 6
+	tr_mon 42, RHYHORN
+	tr_mon 42, PRIMEAPE
+	tr_mon 42, ARBOK
+	tr_mon 42, TAUROS
+	end_trainer
 
 BirdKeeperData:
+	trainer_group
 ; Route 13
-	db 29, PIDGEY, SKARMORY, 0
-	db 25, SPEAROW, PIDGEY, PIDGEY, SPEAROW, SPEAROW, 0
-	db 26, PIDGEY, PIDGEOTTO, SPEAROW, FEAROW, 0
+	def_trainer 1
+	tr_mon 29, PIDGEY
+	tr_mon 29, SKARMORY
+	end_trainer
+	def_trainer 2
+	tr_mon 25, SPEAROW
+	tr_mon 25, PIDGEY
+	tr_mon 25, PIDGEY
+	tr_mon 25, SPEAROW
+	tr_mon 25, SPEAROW
+	end_trainer
+	def_trainer 3
+	tr_mon 26, PIDGEY
+	tr_mon 26, PIDGEOTTO
+	tr_mon 26, SPEAROW
+	tr_mon 26, FEAROW
+	end_trainer
 ; Route 14
-	db 33, FARFETCHD, 0
-	db 29, SPEAROW, FEAROW, 0
+	def_trainer 4
+	tr_mon 33, FARFETCHD
+	end_trainer
+	def_trainer 5
+	tr_mon 29, SPEAROW
+	tr_mon 29, FEAROW
+	end_trainer
 ; Route 15
-	db 26, PIDGEOTTO, FARFETCHD, DODUO, SKARMORY, 0
-	db 28, DODRIO, COMBUSKEN, DODUO, 0
+	def_trainer 6
+	tr_mon 26, PIDGEOTTO
+	tr_mon 26, FARFETCHD
+	tr_mon 26, DODUO
+	tr_mon 26, SKARMORY
+	end_trainer
+	def_trainer 7
+	tr_mon 28, DODRIO
+	tr_mon 28, COMBUSKEN
+	tr_mon 28, DODUO
+	end_trainer
 ; Route 18
-	db 29, COMBUSKEN, SIRFETCHD, 0
-	db 34, DODRIO, 0
-	db 26, SPEAROW, SPEAROW, FEAROW, SPEAROW, 0
+	def_trainer 8
+	tr_mon 29, COMBUSKEN
+	tr_mon 29, SIRFETCHD
+	end_trainer
+	def_trainer 9
+	tr_mon 34, DODRIO
+	end_trainer
+	def_trainer 10
+	tr_mon 26, SPEAROW
+	tr_mon 26, SPEAROW
+	tr_mon 26, FEAROW
+	tr_mon 26, SPEAROW
+	end_trainer
 ; Route 20
-	db 30, FEAROW, FEAROW, PIDGEOTTO, 0
+	def_trainer 11
+	tr_mon 30, FEAROW
+	tr_mon 30, FEAROW
+	tr_mon 30, PIDGEOTTO
+	end_trainer
 ; Unused
-	db 39, PIDGEOTTO, PIDGEOTTO, PIDGEY, PIDGEOTTO, 0
-	db 42, FARFETCHD, BLAZIKEN, 0
+	def_trainer 12
+	tr_mon 39, PIDGEOTTO
+	tr_mon 39, PIDGEOTTO
+	tr_mon 39, PIDGEY
+	tr_mon 39, PIDGEOTTO
+	end_trainer
+	def_trainer 13
+	tr_mon 42, FARFETCHD
+	tr_mon 42, BLAZIKEN
+	end_trainer
 ; Route 14
-	db 28, PIDGEY, DODUO, PIDGEOTTO, 0
-	db 26, PIDGEY, SPEAROW, PIDGEY, FEAROW, 0
-	db 29, PIDGEOTTO, FEAROW, 0
-	db 28, SPEAROW, DODUO, FEAROW, 0
+	def_trainer 14
+	tr_mon 28, PIDGEY
+	tr_mon 28, DODUO
+	tr_mon 28, PIDGEOTTO
+	end_trainer
+	def_trainer 15
+	tr_mon 26, PIDGEY
+	tr_mon 26, SPEAROW
+	tr_mon 26, PIDGEY
+	tr_mon 26, FEAROW
+	end_trainer
+	def_trainer 16
+	tr_mon 29, PIDGEOTTO
+	tr_mon 29, FEAROW
+	end_trainer
+	def_trainer 17
+	tr_mon 28, SPEAROW
+	tr_mon 28, DODUO
+	tr_mon 28, FEAROW
+	end_trainer
 
 BlackbeltData:
+	trainer_group
 ; Fighting Dojo
-	db 37, HITMONLEE, HITMONCHAN, 0
-	db 31, MANKEY, MANKEY, PRIMEAPE, 0
-	db 32, MACHOP, MACHOKE, 0
-	db 36, GALLADE, 0
-	db 31, MACHOP, COMBUSKEN, LUCARIO, 0
+	def_trainer 1
+	tr_mon 37, HITMONLEE
+	tr_mon 37, HITMONCHAN
+	end_trainer
+	def_trainer 2
+	tr_mon 31, MANKEY
+	tr_mon 31, MANKEY
+	tr_mon 31, PRIMEAPE
+	end_trainer
+	def_trainer 3
+	tr_mon 32, MACHOP
+	tr_mon 32, MACHOKE
+	end_trainer
+	def_trainer 4
+	tr_mon 36, GALLADE
+	end_trainer
+	def_trainer 5
+	tr_mon 31, MACHOP
+	tr_mon 31, COMBUSKEN
+	tr_mon 31, LUCARIO
+	end_trainer
 ; Viridian Gym
-	db 40, GABITE, GLISCOR, 0
-	db 43, MACHOKE, 0
-	db 38, MACHOKE, MACHOP, MACHOKE, 0
+	def_trainer 6
+	tr_mon 40, GABITE
+	tr_mon 40, GLISCOR
+	end_trainer
+	def_trainer 7
+	tr_mon 43, MACHOKE
+	end_trainer
+	def_trainer 8
+	tr_mon 38, MACHOKE
+	tr_mon 38, MACHOP
+	tr_mon 38, MACHOKE
+	end_trainer
 ; Victory Road 2F
-	db 43, SIRFETCHD, MACHOP, GRENINJA, 0
+	def_trainer 9
+	tr_mon 43, SIRFETCHD
+	tr_mon 43, MACHOP
+	tr_mon 43, GRENINJA
+	end_trainer
 
 Rival1Data:
-	db 5, SQUIRTLE, 0
-	db 5, BULBASAUR, 0
-	db 5, CHARMANDER, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 5, SQUIRTLE
+	end_trainer
+	def_trainer 2
+	tr_mon 5, BULBASAUR
+	end_trainer
+	def_trainer 3
+	tr_mon 5, CHARMANDER
+	end_trainer
 ; Route 22
-	db $FF, 9, PIDGEY, 8, SQUIRTLE, 0
-	db $FF, 9, PIDGEY, 8, BULBASAUR, 0
-	db $FF, 9, PIDGEY, 8, CHARMANDER, 0
+	def_trainer 4
+	tr_mon 9, PIDGEY
+	tr_mon 8, SQUIRTLE
+	end_trainer
+	def_trainer 5
+	tr_mon 9, PIDGEY
+	tr_mon 8, BULBASAUR
+	end_trainer
+	def_trainer 6
+	tr_mon 9, PIDGEY
+	tr_mon 8, CHARMANDER
+	end_trainer
 ; Cerulean City
-	db $FF, 18, PIDGEOTTO, 15, ABRA, 15, RATTATA, 17, SQUIRTLE, 0
-	db $FF, 18, PIDGEOTTO, 15, ABRA, 15, RATTATA, 17, BULBASAUR, 0
-	db $FF, 18, PIDGEOTTO, 15, ABRA, 15, RATTATA, 17, CHARMANDER, 0
+	def_trainer 7
+	tr_mon 18, PIDGEOTTO
+	tr_mon 15, ABRA
+	tr_mon 15, RATTATA
+	tr_mon 17, SQUIRTLE
+	end_trainer
+	def_trainer 8
+	tr_mon 18, PIDGEOTTO
+	tr_mon 15, ABRA
+	tr_mon 15, RATTATA
+	tr_mon 17, BULBASAUR
+	end_trainer
+	def_trainer 9
+	tr_mon 18, PIDGEOTTO
+	tr_mon 15, ABRA
+	tr_mon 15, RATTATA
+	tr_mon 17, CHARMANDER
+	end_trainer
 
 Rival1MewData:
+	trainer_group
 ; Oak's Lab
-	db 5, MEW, 0
+	def_trainer 1
+	tr_mon 5, MEW
+	end_trainer
 ; Route 22
-	db $FF, 9, PIDGEY, 8, MEW, 0
+	def_trainer 2
+	tr_mon 9, PIDGEY
+	tr_mon 8, MEW
+	end_trainer
 ; Cerulean City
-	db $FF, 18, PIDGEOTTO, 15, GROWLITHE, 15, RATTATA, 17, MEW, 0
+	def_trainer 3
+	tr_mon 18, PIDGEOTTO
+	tr_mon 15, GROWLITHE
+	tr_mon 15, RATTATA
+	tr_mon 17, MEW
+	end_trainer
 
 Rival1MewtwoData:
+	trainer_group
 ; Oak's Lab
-	db 5, MEWTWO, 0
+	def_trainer 1
+	tr_mon 5, MEWTWO
+	end_trainer
 ; Route 22
-	db $FF, 9, PIDGEY, 8, MEWTWO, 0
+	def_trainer 2
+	tr_mon 9, PIDGEY
+	tr_mon 8, MEWTWO
+	end_trainer
 ; Cerulean City
-	db $FF, 18, PIDGEOTTO, 15, GROWLITHE, 15, RATTATA, 17, MEWTWO, 0
+	def_trainer 3
+	tr_mon 18, PIDGEOTTO
+	tr_mon 15, GROWLITHE
+	tr_mon 15, RATTATA
+	tr_mon 17, MEWTWO
+	end_trainer
 
 ProfOakData:
+	trainer_group
 ; Unused
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, BLASTOISE, 70, GYARADOS, 0
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, VENUSAUR, 70, GYARADOS, 0
-	db $FF, 66, TAUROS, 67, EXEGGUTOR, 68, ARCANINE, 69, CHARIZARD, 70, GYARADOS, 0
+	def_trainer 1
+	tr_mon 66, TAUROS
+	tr_mon 67, EXEGGUTOR
+	tr_mon 68, ARCANINE
+	tr_mon 69, BLASTOISE
+	tr_mon 70, GYARADOS
+	end_trainer
+	def_trainer 2
+	tr_mon 66, TAUROS
+	tr_mon 67, EXEGGUTOR
+	tr_mon 68, ARCANINE
+	tr_mon 69, VENUSAUR
+	tr_mon 70, GYARADOS
+	end_trainer
+	def_trainer 3
+	tr_mon 66, TAUROS
+	tr_mon 67, EXEGGUTOR
+	tr_mon 68, ARCANINE
+	tr_mon 69, CHARIZARD
+	tr_mon 70, GYARADOS
+	end_trainer
 
 ChiefData:
+	trainer_group
 ; none
 
 ScientistData:
+	trainer_group
 ; Unused
-	db 34, KOFFING, VOLTORB, 0
+	def_trainer 1
+	tr_mon 34, KOFFING
+	tr_mon 34, VOLTORB
+	end_trainer
 ; Silph Co. 2F
-	db 26, GRIMER, WEEZING, KOFFING, WEEZING, 0
-	db 28, MAGNEMITE, VOLTORB, MAGNETON, 0
+	def_trainer 2
+	tr_mon 26, GRIMER
+	tr_mon 26, WEEZING
+	tr_mon 26, KOFFING
+	tr_mon 26, WEEZING
+	end_trainer
+	def_trainer 3
+	tr_mon 28, MAGNEMITE
+	tr_mon 28, VOLTORB
+	tr_mon 28, MAGNETON
+	end_trainer
 ; Silph Co. 3F/Mansion 1F
-	db 29, ELECTRODE, WEEZING, 0
+	def_trainer 4
+	tr_mon 29, ELECTRODE
+	tr_mon 29, WEEZING
+	end_trainer
 ; Silph Co. 4F
-	db 33, AERODACTYL, 0
+	def_trainer 5
+	tr_mon 33, AERODACTYL
+	end_trainer
 ; Silph Co. 5F
-	db 26, AMAURA, OMANYTE, MAGNETON, WEEZING, 0
+	def_trainer 6
+	tr_mon 26, AMAURA
+	tr_mon 26, OMANYTE
+	tr_mon 26, MAGNETON
+	tr_mon 26, WEEZING
+	end_trainer
 ; Silph Co. 6F
-	db 25, VOLTORB, TYRUNT, MAGNEMITE, KABUTO, MAGNETON, 0
+	def_trainer 7
+	tr_mon 25, VOLTORB
+	tr_mon 25, TYRUNT
+	tr_mon 25, MAGNEMITE
+	tr_mon 25, KABUTO
+	tr_mon 25, MAGNETON
+	end_trainer
 ; Silph Co. 7F
-	db 29, ELECTRODE, MUK, 0
+	def_trainer 8
+	tr_mon 29, ELECTRODE
+	tr_mon 29, MUK
+	end_trainer
 ; Silph Co. 8F
-	db 29, GRIMER, ELECTRODE, 0
+	def_trainer 9
+	tr_mon 29, GRIMER
+	tr_mon 29, ELECTRODE
+	end_trainer
 ; Silph Co. 9F
-	db 28, VOLTORB, KOFFING, MAGNETON, 0
+	def_trainer 10
+	tr_mon 28, VOLTORB
+	tr_mon 28, KOFFING
+	tr_mon 28, MAGNETON
+	end_trainer
 ; Silph Co. 10F
-	db 29, MAGNEMITE, KOFFING, 0
+	def_trainer 11
+	tr_mon 29, MAGNEMITE
+	tr_mon 29, KOFFING
+	end_trainer
 ; Mansion 3F
-	db 33, MAGNETON, SCIZOR, ROTOM, 0
+	def_trainer 12
+	tr_mon 33, MAGNETON
+	tr_mon 33, SCIZOR
+	tr_mon 33, ROTOM
+	end_trainer
 ; Mansion B1F
-	db 34, KABUTOPS, OMASTAR, 0
+	def_trainer 13
+	tr_mon 34, KABUTOPS
+	tr_mon 34, OMASTAR
+	end_trainer
 
 GiovanniData:
+	trainer_group
 ; Rocket Hideout B4F
-	db $FF, 25, ONIX, 24, RHYHORN, 29, KANGASKHAN, 0
+	def_trainer 1
+	tr_mon 25, ONIX
+	tr_mon 24, RHYHORN
+	tr_mon 29, KANGASKHAN
+	end_trainer
 ; Silph Co. 11F
-	db $FF, 37, NIDORINO, 35, KANGASKHAN, 37, RHYHORN, 41, NIDOQUEEN, 0
+	def_trainer 2
+	tr_mon 37, NIDORINO
+	tr_mon 35, KANGASKHAN
+	tr_mon 37, RHYHORN
+	tr_mon 41, NIDOQUEEN
+	end_trainer
 ; Viridian Gym
-	db $FF, 45, STEELIX, 45, SWAMPERT, 42, DUGTRIO, 44, NIDOQUEEN, 45, NIDOKING, 50, RHYDON, 0
+	def_trainer 3
+	tr_mon 45, STEELIX
+	tr_mon 45, SWAMPERT
+	tr_mon 42, DUGTRIO
+	tr_mon 44, NIDOQUEEN
+	tr_mon 45, NIDOKING
+		tr_move 3, EARTHQUAKE
+	tr_mon 50, RHYDON
+	end_trainer
 
 RocketData:
+	trainer_group
 ; Mt. Moon B2F
-	db 13, RATTATA, ZUBAT, 0 ;;;Unused Replaced by Jessie and James
-	db 11, SANDSHREW, RATTATA, ZUBAT, 0
-	db 12, HOUNDOUR, GLIGAR, 0
-	db 16, RATICATE, 0
+	def_trainer 1 ;;;Unused Replaced by Jessie and James
+	tr_mon 13, RATTATA
+	tr_mon 13, ZUBAT
+	end_trainer
+	def_trainer 2
+	tr_mon 11, SANDSHREW
+	tr_mon 11, RATTATA
+	tr_mon 11, ZUBAT
+	end_trainer
+	def_trainer 3
+	tr_mon 12, HOUNDOUR
+	tr_mon 12, GLIGAR
+	end_trainer
+	def_trainer 4
+	tr_mon 16, RATICATE
+	end_trainer
 ; Cerulean City
-	db 17, MACHOP, DROWZEE, 0
+	def_trainer 5
+	tr_mon 17, MACHOP
+	tr_mon 17, DROWZEE
+	end_trainer
 ; Route 24
-	db 15, EKANS, HOUNDOUR, 0
+	def_trainer 6
+	tr_mon 15, EKANS
+	tr_mon 15, HOUNDOUR
+	end_trainer
 ; Game Corner
-	db 20, RATICATE, ZUBAT, 0
+	def_trainer 7
+	tr_mon 20, RATICATE
+	tr_mon 20, ZUBAT
+	end_trainer
 ; Rocket Hideout B1F
-	db 21, DROWZEE, MACHOP, 0
-	db 21, RATICATE, RATICATE, 0
-	db 20, GRIMER, GLIGAR, KOFFING, 0
-	db 19, RATTATA, RATICATE, RATICATE, RATTATA, 0
-	db 22, GRIMER, KOFFING, 0
+	def_trainer 8
+	tr_mon 21, DROWZEE
+	tr_mon 21, MACHOP
+	end_trainer
+	def_trainer 9
+	tr_mon 21, RATICATE
+	tr_mon 21, RATICATE
+	end_trainer
+	def_trainer 10
+	tr_mon 20, GRIMER
+	tr_mon 20, GLIGAR
+	tr_mon 20, KOFFING
+	end_trainer
+	def_trainer 11
+	tr_mon 19, RATTATA
+	tr_mon 19, RATICATE
+	tr_mon 19, RATICATE
+	tr_mon 19, RATTATA
+	end_trainer
+	def_trainer 12
+	tr_mon 22, GRIMER
+	tr_mon 22, KOFFING
+	end_trainer
 ; Rocket Hideout B2F
-	db 17, ZUBAT, KOFFING, GRIMER, ZUBAT, RATICATE, 0
+	def_trainer 13
+	tr_mon 17, ZUBAT
+	tr_mon 17, KOFFING
+	tr_mon 17, GRIMER
+	tr_mon 17, ZUBAT
+	tr_mon 17, RATICATE
+	end_trainer
 ; Rocket Hideout B3F
-	db 20, HOUNDOUR, RATICATE, DROWZEE, 0
-	db 21, MACHOP, MACHOP, 0
+	def_trainer 14
+	tr_mon 20, HOUNDOUR
+	tr_mon 20, RATICATE
+	tr_mon 20, DROWZEE
+	end_trainer
+	def_trainer 15
+	tr_mon 21, MACHOP
+	tr_mon 21, MACHOP
+	end_trainer
 ; Rocket Hideout B4F
-	db 23, SANDSHREW, EKANS, SANDSLASH, 0
-	db 23, EKANS, SANDSHREW, ARBOK, 0
-	db 21, KOFFING, ZUBAT, 0
+	def_trainer 16
+	tr_mon 23, SANDSHREW
+	tr_mon 23, EKANS
+	tr_mon 23, SANDSLASH
+	end_trainer
+	def_trainer 17
+	tr_mon 23, EKANS
+	tr_mon 23, SANDSHREW
+	tr_mon 23, ARBOK
+	end_trainer
+	def_trainer 18
+	tr_mon 21, KOFFING
+	tr_mon 21, ZUBAT
+	end_trainer
 ; Pokémon Tower 7F
-	db 25, ZUBAT, ZUBAT, HOUNDOOM, 0
-	db 26, KOFFING, DROWZEE, 0
-	db 23, ZUBAT, RATTATA, RATICATE, ZUBAT, 0
+	def_trainer 19
+	tr_mon 25, ZUBAT
+	tr_mon 25, ZUBAT
+	tr_mon 25, HOUNDOOM
+	end_trainer
+	def_trainer 20
+	tr_mon 26, KOFFING
+	tr_mon 26, DROWZEE
+	end_trainer
+	def_trainer 21
+	tr_mon 23, ZUBAT
+	tr_mon 23, RATTATA
+	tr_mon 23, RATICATE
+	tr_mon 23, ZUBAT
+	end_trainer
 ; Unused
-	db 26, DROWZEE, KOFFING, 0
+	def_trainer 22
+	tr_mon 26, DROWZEE
+	tr_mon 26, KOFFING
+	end_trainer
 ; Silph Co. 2F
-	db 29, CUBONE, ZUBAT, 0
-	db 25, GOLBAT, ZUBAT, ZUBAT, RATICATE, ZUBAT, 0
+	def_trainer 23
+	tr_mon 29, CUBONE
+	tr_mon 29, ZUBAT
+	end_trainer
+	def_trainer 24
+	tr_mon 25, GOLBAT
+	tr_mon 25, ZUBAT
+	tr_mon 25, ZUBAT
+	tr_mon 25, RATICATE
+	tr_mon 25, ZUBAT
+	end_trainer
 ; Silph Co. 3F
-	db 28, RATICATE, HYPNO, HOUNDOOM, 0
+	def_trainer 25
+	tr_mon 28, RATICATE
+	tr_mon 28, HYPNO
+	tr_mon 28, HOUNDOOM
+	end_trainer
 ; Silph Co. 4F
-	db 29, MACHOP, DROWZEE, 0
-	db 28, EKANS, ZUBAT, CUBONE, 0
+	def_trainer 26
+	tr_mon 29, MACHOP
+	tr_mon 29, DROWZEE
+	end_trainer
+	def_trainer 27
+	tr_mon 28, EKANS
+	tr_mon 28, ZUBAT
+	tr_mon 28, CUBONE
+	end_trainer
 ; Silph Co. 5F
-	db 33, ARBOK, 0
-	db 33, HYPNO, 0
+	def_trainer 28
+	tr_mon 33, ARBOK
+	end_trainer
+	def_trainer 29
+	tr_mon 33, HYPNO
+	end_trainer
 ; Silph Co. 6F
-	db 29, MACHOP, MACHOKE, 0
-	db 28, ZUBAT, ZUBAT, GOLBAT, 0
+	def_trainer 30
+	tr_mon 29, MACHOP
+	tr_mon 29, MACHOKE
+	end_trainer
+	def_trainer 31
+	tr_mon 28, ZUBAT
+	tr_mon 28, ZUBAT
+	tr_mon 28, GOLBAT
+	end_trainer
 ; Silph Co. 7F
-	db 26, RATICATE, ARBOK, KOFFING, GOLBAT, 0
-	db 29, CUBONE, CUBONE, 0
-	db 29, SANDSHREW, SANDSLASH, 0
+	def_trainer 32
+	tr_mon 26, RATICATE
+	tr_mon 26, ARBOK
+	tr_mon 26, KOFFING
+	tr_mon 26, GOLBAT
+	end_trainer
+	def_trainer 33
+	tr_mon 29, CUBONE
+	tr_mon 29, CUBONE
+	end_trainer
+	def_trainer 34
+	tr_mon 29, SANDSHREW
+	tr_mon 29, SANDSLASH
+	end_trainer
 ; Silph Co. 8F
-	db 26, RATICATE, ZUBAT, GOLBAT, RATTATA, 0
-	db 28, WEEZING, GOLBAT, KOFFING, 0
+	def_trainer 35
+	tr_mon 26, RATICATE
+	tr_mon 26, ZUBAT
+	tr_mon 26, GOLBAT
+	tr_mon 26, RATTATA
+	end_trainer
+	def_trainer 36
+	tr_mon 28, WEEZING
+	tr_mon 28, GOLBAT
+	tr_mon 28, KOFFING
+	end_trainer
 ; Silph Co. 9F
-	db 28, DROWZEE, GRIMER, MACHOP, 0
-	db 28, GOLBAT, DROWZEE, HYPNO, 0
+	def_trainer 37
+	tr_mon 28, DROWZEE
+	tr_mon 28, GRIMER
+	tr_mon 28, MACHOP
+	end_trainer
+	def_trainer 38
+	tr_mon 28, GOLBAT
+	tr_mon 28, DROWZEE
+	tr_mon 28, HYPNO
+	end_trainer
 ; Silph Co. 10F
-	db 33, MACHOKE, 0
+	def_trainer 39
+	tr_mon 33, MACHOKE
+	end_trainer
 ; Silph Co. 11F
-	db 25, RATTATA, RATTATA, ZUBAT, RATTATA, EKANS, 0
-	db 32, CUBONE, DROWZEE, MAROWAK, 0 ;;;Unused Replaced by Jessie and James
+	def_trainer 40
+	tr_mon 25, RATTATA
+	tr_mon 25, RATTATA
+	tr_mon 25, ZUBAT
+	tr_mon 25, RATTATA
+	tr_mon 25, EKANS
+	end_trainer
+	def_trainer 41 ;;;Unused Replaced by Jessie and James
+	tr_mon 32, CUBONE
+	tr_mon 32, DROWZEE
+	tr_mon 32, MAROWAK
+	end_trainer
 ; Jessie & James
-	db 14, KOFFING, EKANS, MEOWTH, 0 ; Mt. Moon B2F
-	db 25, EKANS, KOFFING, ZUBAT, WEEPINBELL, MEOWTH, 0 ; Rocket Hideout B4F
+	def_trainer 42 ; Mt. Moon B2F
+	tr_mon 14, KOFFING
+	tr_mon 14, EKANS
+	tr_mon 14, MEOWTH
+	end_trainer
+	def_trainer 43 ; Rocket Hideout B4F
+	tr_mon 25, EKANS
+	tr_mon 25, KOFFING
+	tr_mon 25, ZUBAT
+	tr_mon 25, WEEPINBELL
+	tr_mon 25, MEOWTH
+	end_trainer
 	; db 27, MEOWTH, ARBOK, WEEZING, 0 ; Pokémon Tower 7F UNUSED
-	db 31, WEEZING, ARBOK, VICTREEBEL, CROBAT, MEOWTH, 0 ; Silph Co. 11F
+	def_trainer 44 ; Silph Co. 11F
+	tr_mon 31, WEEZING
+	tr_mon 31, ARBOK
+	tr_mon 31, VICTREEBEL
+	tr_mon 31, CROBAT
+	tr_mon 31, MEOWTH
+	end_trainer
 
 CooltrainerMData:
+	trainer_group
 ; Viridian Gym
-	db 39, NIDORINO, NIDOKING, 0
+	def_trainer 1
+	tr_mon 39, NIDORINO
+	tr_mon 39, NIDOKING
+	end_trainer
 ; Victory Road 3F
-	db 43, SCEPTILE, CLOYSTER, ARCANINE, 0
-	db 43, KINGLER, TENTACRUEL, BLASTOISE, 0
+	def_trainer 2
+	tr_mon 43, SCEPTILE
+	tr_mon 43, CLOYSTER
+	tr_mon 43, ARCANINE
+	end_trainer
+	def_trainer 3
+	tr_mon 43, KINGLER
+	tr_mon 43, TENTACRUEL
+	tr_mon 43, BLASTOISE
+	end_trainer
 ; Unused
-	db 45, KINGLER, STARMIE, 0
+	def_trainer 4
+	tr_mon 45, KINGLER
+	tr_mon 45, STARMIE
+	end_trainer
 ; Victory Road 1F
-	db 42, IVYSAUR, WARTORTLE, CHARMELEON, CHARIZARD, 0
+	def_trainer 5
+	tr_mon 42, IVYSAUR
+	tr_mon 42, WARTORTLE
+	tr_mon 42, CHARMELEON
+	tr_mon 42, CHARIZARD
+	end_trainer
 ; Unused
-	db 44, IVYSAUR, WARTORTLE, CHARMELEON, 0
-	db 49, NIDOKING, 0
-	db 44, KINGLER, CLOYSTER, 0
+	def_trainer 6
+	tr_mon 44, IVYSAUR
+	tr_mon 44, WARTORTLE
+	tr_mon 44, CHARMELEON
+	end_trainer
+	def_trainer 7
+	tr_mon 49, NIDOKING
+	end_trainer
+	def_trainer 8
+	tr_mon 44, KINGLER
+	tr_mon 44, CLOYSTER
+	end_trainer
 ; Viridian Gym
-	db 39, SANDSLASH, DUGTRIO, 0
-	db 43, RHYHORN, 0
+	def_trainer 9
+	tr_mon 39, SANDSLASH
+	tr_mon 39, DUGTRIO
+	end_trainer
+	def_trainer 10
+	tr_mon 43, RHYHORN
+	end_trainer
 
 CooltrainerFData:
+	trainer_group
 ; Celadon Gym
-	db 24, WEEPINBELL, GLOOM, IVYSAUR, 0
+	def_trainer 1
+	tr_mon 24, WEEPINBELL
+	tr_mon 24, GLOOM
+	tr_mon 24, IVYSAUR
+	end_trainer
 ; Victory Road 3F
-	db 43, GLOOM, WEEPINBELL, SCEPTILE, 0
-	db 43, PARASECT, DEWGONG, CHANSEY, 0
+	def_trainer 2
+	tr_mon 43, GLOOM
+	tr_mon 43, WEEPINBELL
+	tr_mon 43, SCEPTILE
+	end_trainer
+	def_trainer 3
+	tr_mon 43, PARASECT
+	tr_mon 43, DEWGONG
+	tr_mon 43, CHANSEY
+	end_trainer
 ; Unused
-	db 46, VILEPLUME, BUTTERFREE, 0
+	def_trainer 4
+	tr_mon 46, VILEPLUME
+	tr_mon 46, BUTTERFREE
+	end_trainer
 ; Victory Road 1F
-	db 44, PERSIAN, NINETALES, 0
+	def_trainer 5
+	tr_mon 44, PERSIAN
+	tr_mon 44, NINETALES
+	end_trainer
 ; Unused
-	db 45, IVYSAUR, VENUSAUR, 0
-	db 45, NIDORINA, NIDOQUEEN, 0
-	db 43, PERSIAN, NINETALES, RAICHU, 0
+	def_trainer 6
+	tr_mon 45, IVYSAUR
+	tr_mon 45, VENUSAUR
+	end_trainer
+	def_trainer 7
+	tr_mon 45, NIDORINA
+	tr_mon 45, NIDOQUEEN
+	end_trainer
+	def_trainer 8
+	tr_mon 43, PERSIAN
+	tr_mon 43, NINETALES
+	tr_mon 43, RAICHU
+	end_trainer
 
 BrunoData:
-	db $FF, 53, ONIX, 55, LUCARIO, 55, HITMONLEE, 56, ONIX, 58, MACHAMP, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 53, ONIX
+	tr_mon 55, LUCARIO
+	tr_mon 55, HITMONLEE
+	tr_mon 56, ONIX
+	tr_mon 58, MACHAMP
+		tr_move 3, EARTH_POWER
+	end_trainer
 
 BrockData:
-	db $FF, 12, GEODUDE, 14, ONIX, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 12, GEODUDE
+	tr_mon 14, ONIX
+		tr_move 3, ACCELEROCK
+	end_trainer
 
 MistyData:
-	db $FF, 18, STARYU, 21, STARMIE, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 18, STARYU
+	tr_mon 21, STARMIE
+		tr_move 3, BUBBLEBEAM
+	end_trainer
 
 LtSurgeData:
-	db $FF, 21, VOLTORB, 18, PIKACHU, 24, RAICHU, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 21, VOLTORB
+	tr_mon 18, PIKACHU
+	tr_mon 24, RAICHU
+		tr_move 3, THUNDERBOLT
+	end_trainer
 
 ErikaData:
-	db $FF, 29, VICTREEBEL, 24, TANGELA, 29, VILEPLUME, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 29, VICTREEBEL
+	tr_mon 24, TANGELA
+	tr_mon 29, VILEPLUME
+		tr_move 3, GIGA_DRAIN
+	end_trainer
 
 KogaData:
-	db $FF, 37, KOFFING, 39, MUK, 37, KOFFING, 43, WEEZING, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 37, KOFFING
+	tr_mon 39, MUK
+	tr_mon 37, KOFFING
+	tr_mon 43, WEEZING
+		tr_move 3, TOXIC
+	end_trainer
 
 BlaineData:
-	db $FF, 42, RAPIDASH, 42, ARMAROUGE, 44, CERULEDGE, 47, ARCANINE, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 42, RAPIDASH
+	tr_mon 42, ARMAROUGE
+	tr_mon 44, CERULEDGE
+	tr_mon 47, ARCANINE
+		tr_move 3, FIRE_BLAST
+	end_trainer
 
 SabrinaData:
-	db $FF, 38, KADABRA, 37, MR_MIME, 38, GARDEVOIR, 43, ALAKAZAM, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 38, KADABRA
+	tr_mon 37, MR_MIME
+	tr_mon 38, GARDEVOIR
+	tr_mon 43, ALAKAZAM
+		tr_move 3, EXTRASENSORY
+	end_trainer
 
 GentlemanData:
+	trainer_group
 ; SS Anne 1F Rooms
-	db 18, GROWLITHE, GROWLITHE, 0
-	db 19, NIDORAN_M, NIDORAN_F, 0
+	def_trainer 1
+	tr_mon 18, GROWLITHE
+	tr_mon 18, GROWLITHE
+	end_trainer
+	def_trainer 2
+	tr_mon 19, NIDORAN_M
+	tr_mon 19, NIDORAN_F
+	end_trainer
 ; SS Anne 2F Rooms/Vermilion Gym
-	db 23, PIKACHU, 0
+	def_trainer 3
+	tr_mon 23, PIKACHU
+	end_trainer
 ; Unused
-	db 48, PRIMEAPE, 0
+	def_trainer 4
+	tr_mon 48, PRIMEAPE
+	end_trainer
 ; SS Anne 2F Rooms
-	db 17, GROWLITHE, PONYTA, 0
+	def_trainer 5
+	tr_mon 17, GROWLITHE
+	tr_mon 17, PONYTA
+	end_trainer
 
 Rival2Data:
+	trainer_group
 ; SS Anne 2F
-	db $FF, 19, PIDGEOTTO, 16, RATICATE, 18, KADABRA, 20, WARTORTLE, 0
-	db $FF, 19, PIDGEOTTO, 16, RATICATE, 18, KADABRA, 20, IVYSAUR, 0
-	db $FF, 19, PIDGEOTTO, 16, RATICATE, 18, KADABRA, 20, CHARMELEON, 0
+	def_trainer 1
+	tr_mon 19, PIDGEOTTO
+	tr_mon 16, RATICATE
+	tr_mon 18, KADABRA
+	tr_mon 20, WARTORTLE
+	end_trainer
+	def_trainer 2
+	tr_mon 19, PIDGEOTTO
+	tr_mon 16, RATICATE
+	tr_mon 18, KADABRA
+	tr_mon 20, IVYSAUR
+	end_trainer
+	def_trainer 3
+	tr_mon 19, PIDGEOTTO
+	tr_mon 16, RATICATE
+	tr_mon 18, KADABRA
+	tr_mon 20, CHARMELEON
+	end_trainer
 ; Pokémon Tower 2F
-	db $FF, 25, PIDGEOTTO, 23, GROWLITHE, 22, EXEGGCUTE, 20, KADABRA, 25, WARTORTLE, 0
-	db $FF, 25, PIDGEOTTO, 23, GYARADOS, 22, GROWLITHE, 20, KADABRA, 25, IVYSAUR, 0
-	db $FF, 25, PIDGEOTTO, 23, EXEGGCUTE, 22, GYARADOS, 20, KADABRA, 25, CHARMELEON, 0
+	def_trainer 4
+	tr_mon 25, PIDGEOTTO
+	tr_mon 23, GROWLITHE
+	tr_mon 22, EXEGGCUTE
+	tr_mon 20, KADABRA
+	tr_mon 25, WARTORTLE
+	end_trainer
+	def_trainer 5
+	tr_mon 25, PIDGEOTTO
+	tr_mon 23, GYARADOS
+	tr_mon 22, GROWLITHE
+	tr_mon 20, KADABRA
+	tr_mon 25, IVYSAUR
+	end_trainer
+	def_trainer 6
+	tr_mon 25, PIDGEOTTO
+	tr_mon 23, EXEGGCUTE
+	tr_mon 22, GYARADOS
+	tr_mon 20, KADABRA
+	tr_mon 25, CHARMELEON
+	end_trainer
 ; Silph Co. 7F
-	db $FF, 37, PIDGEOT, 38, GROWLITHE, 35, EXEGGCUTE, 35, ALAKAZAM, 40, BLASTOISE, 0
-	db $FF, 37, PIDGEOT, 38, GYARADOS, 35, GROWLITHE, 35, ALAKAZAM, 40, VENUSAUR, 0
-	db $FF, 37, PIDGEOT, 38, EXEGGCUTE, 35, GYARADOS, 35, ALAKAZAM, 40, CHARIZARD, 0
+	def_trainer 7
+	tr_mon 37, PIDGEOT
+	tr_mon 38, GROWLITHE
+	tr_mon 35, EXEGGCUTE
+	tr_mon 35, ALAKAZAM
+	tr_mon 40, BLASTOISE
+	end_trainer
+	def_trainer 8
+	tr_mon 37, PIDGEOT
+	tr_mon 38, GYARADOS
+	tr_mon 35, GROWLITHE
+	tr_mon 35, ALAKAZAM
+	tr_mon 40, VENUSAUR
+	end_trainer
+	def_trainer 9
+	tr_mon 37, PIDGEOT
+	tr_mon 38, EXEGGCUTE
+	tr_mon 35, GYARADOS
+	tr_mon 35, ALAKAZAM
+	tr_mon 40, CHARIZARD
+	end_trainer
 ; Route 22
-	db $FF, 47, PIDGEOT, 45, RHYHORN, 45, GROWLITHE, 47, EXEGGCUTE, 50, ALAKAZAM, 53, BLASTOISE, 0
-	db $FF, 47, PIDGEOT, 45, RHYHORN, 45, GYARADOS, 47, GROWLITHE, 50, ALAKAZAM, 53, VENUSAUR, 0
-	db $FF, 47, PIDGEOT, 45, RHYHORN, 45, EXEGGCUTE, 47, GYARADOS, 50, ALAKAZAM, 53, CHARIZARD, 0
+	def_trainer 10
+	tr_mon 47, PIDGEOT
+	tr_mon 45, RHYHORN
+	tr_mon 45, GROWLITHE
+	tr_mon 47, EXEGGCUTE
+	tr_mon 50, ALAKAZAM
+	tr_mon 53, BLASTOISE
+	end_trainer
+	def_trainer 11
+	tr_mon 47, PIDGEOT
+	tr_mon 45, RHYHORN
+	tr_mon 45, GYARADOS
+	tr_mon 47, GROWLITHE
+	tr_mon 50, ALAKAZAM
+	tr_mon 53, VENUSAUR
+	end_trainer
+	def_trainer 12
+	tr_mon 47, PIDGEOT
+	tr_mon 45, RHYHORN
+	tr_mon 45, EXEGGCUTE
+	tr_mon 47, GYARADOS
+	tr_mon 50, ALAKAZAM
+	tr_mon 53, CHARIZARD
+	end_trainer
 
 Rival2MewData:
+	trainer_group
 ; SS Anne 2F
-	db $FF, 19, PIDGEOTTO, 16, RATICATE, 18, GROWLITHE, 20, MEW, 0
+	def_trainer 1
+	tr_mon 19, PIDGEOTTO
+	tr_mon 16, RATICATE
+	tr_mon 18, GROWLITHE
+	tr_mon 20, MEW
+	end_trainer
 ; Pokemon Tower 2F
-	db $FF, 25, PIDGEOTTO, 23, EXEGGCUTE, 22, GYARADOS, 20, ARCANINE, 25, MEW, 0
+	def_trainer 2
+	tr_mon 25, PIDGEOTTO
+	tr_mon 23, EXEGGCUTE
+	tr_mon 22, GYARADOS
+	tr_mon 20, ARCANINE
+	tr_mon 25, MEW
+	end_trainer
 ; Silph Co. 7F
-	db $FF, 37, PIDGEOT, 38, EXEGGCUTE, 35, GYARADOS, 35, ARCANINE, 40, MEW, 0
+	def_trainer 3
+	tr_mon 37, PIDGEOT
+	tr_mon 38, EXEGGCUTE
+	tr_mon 35, GYARADOS
+	tr_mon 35, ARCANINE
+	tr_mon 40, MEW
+	end_trainer
 ; Route 22
-	db $FF, 47, PIDGEOT, 45, RHYHORN, 45, EXEGGCUTE, 47, GYARADOS, 50, ARCANINE, 53, MEW, 0
+	def_trainer 4
+	tr_mon 47, PIDGEOT
+	tr_mon 45, RHYHORN
+	tr_mon 45, EXEGGCUTE
+	tr_mon 47, GYARADOS
+	tr_mon 50, ARCANINE
+	tr_mon 53, MEW
+	end_trainer
 
 Rival2MewtwoData:
+	trainer_group
 ; SS Anne 2F
-	db $FF, 19, PIDGEOTTO, 16, RATICATE, 18, GROWLITHE, 20, MEWTWO, 0
+	def_trainer 1
+	tr_mon 19, PIDGEOTTO
+	tr_mon 16, RATICATE
+	tr_mon 18, GROWLITHE
+	tr_mon 20, MEWTWO
+	end_trainer
 ; Pokemon Tower 2F
-	db $FF, 25, PIDGEOTTO, 23, EXEGGCUTE, 22, GYARADOS, 20, ARCANINE, 25, MEWTWO, 0
+	def_trainer 2
+	tr_mon 25, PIDGEOTTO
+	tr_mon 23, EXEGGCUTE
+	tr_mon 22, GYARADOS
+	tr_mon 20, ARCANINE
+	tr_mon 25, MEWTWO
+	end_trainer
 ; Silph Co. 7F
-	db $FF, 37, PIDGEOT, 38, EXEGGCUTE, 35, GYARADOS, 35, ARCANINE, 40, MEWTWO, 0
+	def_trainer 3
+	tr_mon 37, PIDGEOT
+	tr_mon 38, EXEGGCUTE
+	tr_mon 35, GYARADOS
+	tr_mon 35, ARCANINE
+	tr_mon 40, MEWTWO
+	end_trainer
 ; Route 22
-	db $FF, 47, PIDGEOT, 45, RHYHORN, 45, EXEGGCUTE, 47, GYARADOS, 50, ARCANINE, 53, MEWTWO, 0
+	def_trainer 4
+	tr_mon 47, PIDGEOT
+	tr_mon 45, RHYHORN
+	tr_mon 45, EXEGGCUTE
+	tr_mon 47, GYARADOS
+	tr_mon 50, ARCANINE
+	tr_mon 53, MEWTWO
+	end_trainer
 
 Rival3Data:
-	db $FF, 61, PIDGEOT, 59, ALAKAZAM, 61, RHYDON, 61, ARCANINE, 63, EXEGGUTOR, 65, BLASTOISE, 0
-	db $FF, 61, PIDGEOT, 59, ALAKAZAM, 61, RHYDON, 61, GYARADOS, 63, ARCANINE, 65, VENUSAUR, 0
-	db $FF, 61, PIDGEOT, 59, ALAKAZAM, 61, RHYDON, 61, EXEGGUTOR, 63, GYARADOS, 65, CHARIZARD, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 61, PIDGEOT
+		tr_move 3, SKY_ATTACK
+	tr_mon 59, ALAKAZAM
+	tr_mon 61, RHYDON
+	tr_mon 61, ARCANINE
+	tr_mon 63, EXEGGUTOR
+	tr_mon 65, BLASTOISE
+		tr_move 3, BLIZZARD
+	end_trainer
+	def_trainer 2
+	tr_mon 61, PIDGEOT
+		tr_move 3, SKY_ATTACK
+	tr_mon 59, ALAKAZAM
+	tr_mon 61, RHYDON
+	tr_mon 61, GYARADOS
+	tr_mon 63, ARCANINE
+	tr_mon 65, VENUSAUR
+		tr_move 3, GIGA_DRAIN
+	end_trainer
+	def_trainer 3
+	tr_mon 61, PIDGEOT
+		tr_move 3, SKY_ATTACK
+	tr_mon 59, ALAKAZAM
+	tr_mon 61, RHYDON
+	tr_mon 61, EXEGGUTOR
+	tr_mon 63, GYARADOS
+	tr_mon 65, CHARIZARD
+		tr_move 3, FIRE_BLAST
+	end_trainer
 
 Rival3MewData:
-	db $FF, 61, PIDGEOT, 61, RHYDON, 61, ARCANINE, 61, EXEGGUTOR, 63, GYARADOS, 65, MEW, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 61, PIDGEOT
+		tr_move 3, SKY_ATTACK
+	tr_mon 61, RHYDON
+	tr_mon 61, ARCANINE
+	tr_mon 61, EXEGGUTOR
+	tr_mon 63, GYARADOS
+	tr_mon 65, MEW
+		tr_move 3, PSYCHIC_M
+	end_trainer
 
 Rival3MewtwoData:
-	db $FF, 61, PIDGEOT, 61, RHYDON, 61, ARCANINE, 61, EXEGGUTOR, 63, GYARADOS, 65, MEWTWO, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 61, PIDGEOT
+		tr_move 3, SKY_ATTACK
+	tr_mon 61, RHYDON
+	tr_mon 61, ARCANINE
+	tr_mon 61, EXEGGUTOR
+	tr_mon 63, GYARADOS
+	tr_mon 65, MEWTWO
+		tr_move 3, PSYCHIC_M
+	end_trainer
 
 LoreleiData:
-	db $FF, 54, DEWGONG, 53, CLOYSTER, 54, AURORUS, 56, JYNX, 56, LAPRAS, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 54, DEWGONG
+	tr_mon 53, CLOYSTER
+	tr_mon 54, AURORUS
+	tr_mon 56, JYNX
+	tr_mon 56, LAPRAS
+		tr_move 3, BLIZZARD
+	end_trainer
 
 ChannelerData:
+	trainer_group
 ; Unused
-	db 22, GASTLY, 0
-	db 24, GASTLY, 0
-	db 23, GASTLY, GASTLY, 0
-	db 24, GASTLY, 0
+	def_trainer 1
+	tr_mon 22, GASTLY
+	end_trainer
+	def_trainer 2
+	tr_mon 24, GASTLY
+	end_trainer
+	def_trainer 3
+	tr_mon 23, GASTLY
+	tr_mon 23, GASTLY
+	end_trainer
+	def_trainer 4
+	tr_mon 24, GASTLY
+	end_trainer
 ; Pokémon Tower 3F
-	db 23, ZORUA, 0
-	db 24, GASTLY, 0
+	def_trainer 5
+	tr_mon 23, ZORUA
+	end_trainer
+	def_trainer 6
+	tr_mon 24, GASTLY
+	end_trainer
 ; Unused
-	db 24, HAUNTER, 0
+	def_trainer 7
+	tr_mon 24, HAUNTER
+	end_trainer
 ; Pokémon Tower 3F
-	db 22, GASTLY, 0
+	def_trainer 8
+	tr_mon 22, GASTLY
+	end_trainer
 ; Pokémon Tower 4F
-	db 24, GASTLY, 0
-	db 23, GASTLY, MIMIKYU, 0
+	def_trainer 9
+	tr_mon 24, GASTLY
+	end_trainer
+	def_trainer 10
+	tr_mon 23, GASTLY
+	tr_mon 23, MIMIKYU
+	end_trainer
 ; Unused
-	db 24, GASTLY, 0
+	def_trainer 11
+	tr_mon 24, GASTLY
+	end_trainer
 ; Pokémon Tower 4F
-	db 22, GASTLY, 0
+	def_trainer 12
+	tr_mon 22, GASTLY
+	end_trainer
 ; Unused
-	db 24, GASTLY, 0
+	def_trainer 13
+	tr_mon 24, GASTLY
+	end_trainer
 ; Pokémon Tower 5F
-	db 23, HAUNTER, 0
+	def_trainer 14
+	tr_mon 23, HAUNTER
+	end_trainer
 ; Unused
-	db 24, GASTLY, 0
+	def_trainer 15
+	tr_mon 24, GASTLY
+	end_trainer
 ; Pokémon Tower 5F
-	db 22, GASTLY, 0
-	db 24, GASTLY, 0
-	db 22, HAUNTER, 0
+	def_trainer 16
+	tr_mon 22, GASTLY
+	end_trainer
+	def_trainer 17
+	tr_mon 24, GASTLY
+	end_trainer
+	def_trainer 18
+	tr_mon 22, HAUNTER
+	end_trainer
 ; Pokémon Tower 6F
-	db 22, ZORUA, GASTLY, GASTLY, 0
-	db 24, GASTLY, 0
-	db 24, GASTLY, 0
+	def_trainer 19
+	tr_mon 22, ZORUA
+	tr_mon 22, GASTLY
+	tr_mon 22, GASTLY
+	end_trainer
+	def_trainer 20
+	tr_mon 24, GASTLY
+	end_trainer
+	def_trainer 21
+	tr_mon 24, GASTLY
+	end_trainer
 ; Saffron Gym
-	db 34, GASTLY, HAUNTER, 0
-	db 38, HAUNTER, 0
-	db 33, GASTLY, GASTLY, HAUNTER, 0
+	def_trainer 22
+	tr_mon 34, GASTLY
+	tr_mon 34, HAUNTER
+	end_trainer
+	def_trainer 23
+	tr_mon 38, HAUNTER
+	end_trainer
+	def_trainer 24
+	tr_mon 33, GASTLY
+	tr_mon 33, GASTLY
+	tr_mon 33, HAUNTER
+	end_trainer
 
 AgathaData:
-	db $FF, 56, MIMIKYU, 56, ANNIHILAPE, 55, ZOROARK, 58, ARBOK, 60, GENGAR, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 56, MIMIKYU
+	tr_mon 56, ANNIHILAPE
+	tr_mon 55, ZOROARK
+	tr_mon 58, ARBOK
+	tr_mon 60, GENGAR
+		tr_move 3, TOXIC
+	end_trainer
 
 LanceData:
-	db $FF, 58, AMPHAROS, 56, KINGDRA, 60, GARCHOMP, 60, TYRANTRUM, 60, LATIOS, 62, DRAGONITE, 0
+	trainer_group
+	def_trainer 1
+	tr_mon 58, AMPHAROS
+	tr_mon 56, KINGDRA
+	tr_mon 60, GARCHOMP
+	tr_mon 60, TYRANTRUM
+	tr_mon 60, LATIOS
+		tr_move 3, BARRIER
+	tr_mon 62, DRAGONITE
+	end_trainer
+
+assert !_trainer_open, "Last trainer party is unfinished"

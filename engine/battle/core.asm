@@ -6603,10 +6603,15 @@ LoadEnemyMonData:
 	jr nz, .storeDVs
 	ld a, [wIsInBattle]
 	cp $2 ; is it a trainer battle?
-; fixed DVs for trainer mon
-	ld a, ATKDEFDV_TRAINER
-	ld b, SPDSPCDV_TRAINER
-	jr z, .storeDVs
+	jr nz, .randomDVs
+	ld hl, wEnemyMon1DVs
+	ld a, [wWhichPokemon]
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld a, [hli]
+	ld b, [hl]
+	jr .storeDVs
+.randomDVs
 ; random DVs for wild mon
 	call BattleRandom
 	ld b, a
@@ -6619,14 +6624,22 @@ LoadEnemyMonData:
 	ld a, [wCurEnemyLevel]
 	ld [de], a
 	inc de
+	ld a, [wIsInBattle]
+	cp $2
+	jr nz, .calculateWildStats
+	ld hl, wEnemyMon1MaxHP
+	ld a, [wWhichPokemon]
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld bc, NUM_STATS * 2
+	call CopyData
+	jr .copyHPAndStatusFromPartyData
+.calculateWildStats
 	ld b, $0
 	; Party records have two extra stat-exp bytes; battle records do not.
 	ld hl, wEnemyMonDVs - (wPartyMon1DVs - (wPartyMon1HPExp - 1))
 	call CalcStats
 	ld hl, wEnemyMonHP
-	ld a, [wIsInBattle]
-	cp $2 ; is it a trainer battle?
-	jr z, .copyHPAndStatusFromPartyData
 	ld a, [wEnemyBattleStatus3]
 	bit TRANSFORMED, a ; is enemy mon transformed?
 	jr nz, .copyTypes ; if transformed, jump

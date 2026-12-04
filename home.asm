@@ -213,3 +213,15 @@ DelayFrameHook:
 	pop de
 	pop bc
 	ret
+
+SECTION "Trainer Data Far Byte", ROM0
+
+GetTrainerDataByte::
+	; Preserve BC and DE while reading from the trainer's ROM bank.
+	ldh a, [hTrainerPartyBank]
+	call BankswitchHome
+	ld a, [hli]
+	ldh [hTrainerDataByte], a
+	call BankswitchBack
+	ldh a, [hTrainerDataByte]
+	ret

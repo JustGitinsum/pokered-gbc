@@ -224,6 +224,10 @@ INCLUDE "engine/battle/move_effects/reflect_light_screen.asm"
 
 INCLUDE "color/draw_hud_pokeball_gfx.asm"
 
+SECTION "Trainer Parties", ROMX
+
+INCLUDE "data/trainers/parties.asm"
+
 SECTION "Move Data", ROMX
 INCLUDE "data/moves/moves.asm"
 INCLUDE "engine/pokemon/evos_moves.asm"

@@ -54,6 +54,27 @@ and after you choose a starter.
 After choosing a secret starter, the remaining lab Poke Balls say their
 Pokemon are for other trainers. Normal starters retain the original message.
 
+Trainer parties use `def_trainer`, `tr_mon`, and `end_trainer`. Each `tr_mon`
+has a level and species and may be followed by optional customization macros:
+
+```
+	tr_mon 50, PIKACHU
+		tr_moves THUNDERBOLT, QUICK_ATTACK
+		tr_dvs 15, 15, 15, 15
+		tr_stat_exp 0, 0, 0, 0, 2560, 0
+```
+
+`tr_moves` replaces the full moveset; `tr_move slot, MOVE` replaces one
+1-based slot while retaining the other level-up moves. Without either, the
+normal level-up moves are used. When using `tr_move`, do not leave an empty
+slot before a move: trainer AI treats the first empty slot as the end of the
+moveset. Use `tr_moves` to define a contiguous moveset instead.
+DVs are Attack, Defense, Speed, and Special (0-15). Special is used for both
+Special Attack and Special Defense; HP is derived from the four DVs. Stat
+experience is HP, Attack, Defense, Speed, Special Attack, and Special Defense
+(0-65535). Unspecified DVs and stat experience retain the original trainer
+defaults. These macros do not add trainer Pokemon nicknames.
+
 Pokedex entry data is drawn before its cry plays. Cry playback does not block
 input and plays at every text speed. Pokemon status screens also play their
 cries without blocking input at every text speed. PC deposit and withdrawal

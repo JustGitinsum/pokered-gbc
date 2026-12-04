@@ -9,7 +9,7 @@ ENDM
 ; indexes for:
 ; - TrainerNames (see data/trainers/names.asm)
 ; - TrainerNamePointers (see data/trainers/name_pointers.asm)
-; - TrainerDataPointers (see data/trainers/parties.asm)
+; - TrainerDataPointers (see data/trainers/parties_pointers.asm)
 ; - TrainerPicAndMoneyPointers (see data/trainers/pic_pointers_money.asm)
 ; - TrainerAIPointers (see data/trainers/ai_pointers.asm)
 ; - TrainerClassMoveChoiceModifications (see data/trainers/move_choices.asm)

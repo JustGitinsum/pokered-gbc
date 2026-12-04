@@ -378,7 +378,11 @@ hSavedMapTextPtr:: dw
 	ds 1
 ENDU
 
-	ds 4
+; Trainer scratch must not overlap the saved wild encounter buffer in WRAM.
+	ds 1
+hTrainerPartyBank:: db
+hTrainerMonFlags:: db
+hTrainerDataByte:: db
 
 hWhoseTurn:: db ; 0 on player's turn, 1 on enemy's turn
 

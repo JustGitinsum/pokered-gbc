@@ -17,11 +17,15 @@ ReadTrainer:
 ; get the pointer to trainer data for this class
 	ld a, [wCurOpponent]
 	sub OPP_ID_OFFSET + 1 ; convert value from pokemon to trainer
+	ld c, a
 	add a
+	add c
 	ld hl, TrainerDataPointers
 	ld c, a
 	ld b, 0
 	add hl, bc ; hl points to trainer class
+	ld a, [hli]
+	ldh [hTrainerPartyBank], a
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -35,118 +39,143 @@ ReadTrainer:
 .CheckNextTrainer
 	dec b
 	jr z, .IterateTrainer
-.SkipTrainer
-	ld a, [hli]
-	and a
-	jr nz, .SkipTrainer
+	call GetTrainerDataByte
+	add l
+	ld l, a
+	jr nc, .CheckNextTrainer
+	inc h
 	jr .CheckNextTrainer
 
-; if the first byte of trainer data is FF,
-; - each pokemon has a specific level
-;      (as opposed to the whole team being of the same level)
-; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
-; else the first byte is the level of every pokemon on the team
 .IterateTrainer
-	ld a, [hli]
-	cp $FF ; is the trainer special?
-	jr z, .SpecialTrainer ; if so, check for special moves
-	ld [wCurEnemyLevel], a
+	call GetTrainerDataByte
+	add l
+	ld c, a ; party length is at most 255, so the low byte identifies its end
+	push bc
 .LoopTrainerData
-	ld a, [hli]
-	and a ; have we reached the end of the trainer data?
+	pop bc
+	ld a, l
+	cp c
 	jp z, .FinishUp
-	ld [wCurPartySpecies], a
-	ld a, ENEMY_PARTY_DATA
-	ld [wMonDataLocation], a
-	push hl
-	call AddPartyMon
-	pop hl
-	jr .LoopTrainerData
-.SpecialTrainer
-; if this code is being run:
-; - each pokemon has a specific level
-;      (as opposed to the whole team being of the same level)
-; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
-	ld a, [hli]
-	and a ; have we reached the end of the trainer data?
-	jr z, .AddLoneMove
-	ld [wCurEnemyLevel], a
-	ld a, [hli]
-	ld [wCurPartySpecies], a
-	ld a, ENEMY_PARTY_DATA
-	ld [wMonDataLocation], a
-	push hl
-	call AddPartyMon
-	pop hl
-	jr .SpecialTrainer
-.AddLoneMove
-; does the trainer have a single monster with a different move?
-	ld a, [wLoneAttackNo] ; Brock is 01, Misty is 02, Erika is 04, etc
-	and a
-	jr z, .AddTeamMove
-	dec a
-	add a
+	push bc
+	call GetTrainerDataByte
+	; The level's high bit indicates that this mon has a flags byte.
 	ld c, a
-	ld b, 0
-	ld hl, LoneMoves
-	add hl, bc
-	ld a, [hli]
-	ld d, [hl]
-	ld hl, wEnemyMon1Moves + 2
+	and ~TRAINER_MON_HAS_FLAGS
+	ld [wCurEnemyLevel], a
+	call GetTrainerDataByte
+	ld [wCurPartySpecies], a
+	xor a
+	bit 7, c
+	jr z, .gotFlags
+	call GetTrainerDataByte
+.gotFlags
+	ldh [hTrainerMonFlags], a
+	ld a, ENEMY_PARTY_DATA
+	ld [wMonDataLocation], a
+	push hl
+	call AddPartyMon
+	pop hl
+
+	ldh a, [hTrainerMonFlags]
+	and TRAINER_MON_MOVES | TRAINER_MON_MOVE_PATCH
+	jr z, .noMoves
+	push hl
+	ld a, [wEnemyPartyCount]
+	dec a
+	ld hl, wEnemyMon1Moves
 	ld bc, wEnemyMon2 - wEnemyMon1
 	call AddNTimes
-	ld [hl], d
-	jr .FinishUp
-.AddTeamMove
-; check if our trainer's team has special moves
-
-; get trainer class number
-	ld a, [wCurOpponent]
-	sub OPP_ID_OFFSET
-	ld b, a
-	ld hl, TeamMoves
-
-; iterate through entries in TeamMoves, checking each for our trainer class
-.IterateTeamMoves
+	ld d, h
+	ld e, l
+	pop hl
+	ld b, NUM_MOVES
+.copyMoves
+	call GetTrainerDataByte
+	ld c, a
+	ldh a, [hTrainerMonFlags]
+	and TRAINER_MON_MOVE_PATCH
+	jr z, .writeMove
+	; Zero patch entries leave the generated move in that slot unchanged.
+	ld a, c
+	and a
+	jr z, .nextMove
+.writeMove
+	ld a, c
+	ld [de], a
+.nextMove
+	inc de
+	dec b
+	jr nz, .copyMoves
+.noMoves
+	ldh a, [hTrainerMonFlags]
+	and TRAINER_MON_DVS
+	jr z, .noDVs
+	push hl
+	ld a, [wEnemyPartyCount]
+	dec a
+	ld hl, wEnemyMon1DVs
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld d, h
+	ld e, l
+	pop hl
+	call GetTrainerDataByte
+	ld [de], a
+	inc de
+	call GetTrainerDataByte
+	ld [de], a
+.noDVs
+	ldh a, [hTrainerMonFlags]
+	and TRAINER_MON_STAT_EXP
+	jr z, .noStatExp
+	push hl
+	ld a, [wEnemyPartyCount]
+	dec a
+	ld hl, wEnemyMon1HPExp
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld d, h
+	ld e, l
+	pop hl
+	ld b, NUM_STATS * 2
+.copyStatExp
+	call GetTrainerDataByte
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copyStatExp
+.noStatExp
+	ldh a, [hTrainerMonFlags]
+	and TRAINER_MON_DVS | TRAINER_MON_STAT_EXP
+	jp z, .LoopTrainerData
+	; Recalculate the party stats after applying DVs or stat experience.
+	push hl
+	ld a, [wEnemyPartyCount]
+	dec a
+	ld hl, wEnemyMon1MaxHP
+	ld bc, wEnemyMon2 - wEnemyMon1
+	call AddNTimes
+	ld d, h
+	ld e, l
+	push de
+	ld bc, (wEnemyMon1HPExp - 1) - wEnemyMon1MaxHP
+	add hl, bc
+	ld b, TRUE
+	call CalcStats
+	pop hl
+	push hl
+	ld bc, wEnemyMon1HP - wEnemyMon1MaxHP
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
 	ld a, [hli]
-	cp b
-	jr z, .GiveTeamMoves ; is there a match?
-	inc hl ; if not, go to the next entry
-	inc a
-	jr nz, .IterateTeamMoves
-
-; no matches found. is this trainer champion rival?
-	ld a, b
-	cp RIVAL3
-	jr z, .ChampionRival
-	jr .FinishUp ; nope
-.GiveTeamMoves
+	ld [de], a
+	inc de
 	ld a, [hl]
-	ld [wEnemyMon5Moves + 2], a
-	jr .FinishUp
-.ChampionRival ; give moves to his team
-
-; pidgeot
-	ld a, SKY_ATTACK
-	ld [wEnemyMon1Moves + 2], a
-
-; starter
-	ld a, [wRivalStarter]
-	cp MEW
-	ld b, PSYCHIC_M
-	jr z, .GiveStarterMove
-	cp MEWTWO
-	jr z, .GiveStarterMove
-	cp STARTER3
-	ld b, GIGA_DRAIN
-	jr z, .GiveStarterMove
-	cp STARTER1
-	ld b, FIRE_BLAST
-	jr z, .GiveStarterMove
-	ld b, BLIZZARD ; must be squirtle
-.GiveStarterMove
-	ld a, b
-	ld [wEnemyMon6Moves + 2], a
+	ld [de], a
+	pop hl
+	jp .LoopTrainerData
 .FinishUp
 ; clear wAmountMoneyWon addresses
 	xor a
@@ -178,7 +207,7 @@ SelectRivalSecretParty:
 	jr z, .secretStarter
 	cp MEWTWO
 	ret nz
-	ld c, 2
+	ld c, 3
 .secretStarter
 	push hl
 	ld a, [wCurOpponent]
@@ -203,6 +232,8 @@ SelectRivalSecretParty:
 	ld b, 0
 	add hl, bc
 	ld a, [hli]
+	ldh [hTrainerPartyBank], a
+	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	; Secret starters use the third variant of each encounter in map scripts.
@@ -215,8 +246,8 @@ SelectRivalSecretParty:
 	ret
 
 .Rival1Parties:
-	dw Rival1MewData, Rival1MewtwoData
+	dba Rival1MewData, Rival1MewtwoData
 .Rival2Parties:
-	dw Rival2MewData, Rival2MewtwoData
+	dba Rival2MewData, Rival2MewtwoData
 .Rival3Parties:
-	dw Rival3MewData, Rival3MewtwoData
+	dba Rival3MewData, Rival3MewtwoData
