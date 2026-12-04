@@ -482,13 +482,7 @@ StartMenu_Item::  ; marcelnote - BICYCLE does not have special handling anymore
 	call UpdateSprites
 	jp RedisplayStartMenu
 .choseItem
-; erase menu cursor (blank each tile in front of an item name)
-	ld a, " "
-	; Clear the cursor column; item names now begin one tile to its right.
-	ldcoord_a 5, 4
-	ldcoord_a 5, 6
-	ldcoord_a 5, 8
-	ldcoord_a 5, 10
+	farcall ClearBagMenuCursors
 	call PlaceUnfilledArrowMenuCursor
 	xor a
 	ld [wMenuItemToSwap], a
@@ -581,10 +575,13 @@ StartMenu_Item::  ; marcelnote - BICYCLE does not have special handling anymore
 	farcall PrepareBagItemUse
 	ld a, [wUpdateSpritesEnabled]
 	push af
-	call UseItem
+	farcall UsePartyBagItem
 	ld a, [wActionResultOrTookBattleTurn]
 	cp $02
 	jp z, .partyMenuNotDisplayed
+	; Item cleanup defers restoring the map until the party selector is closed.
+	call GBPalWhiteOut
+	call ReloadMapData
 	farcall RestoreBagAfterPartyMenu
 	pop af
 	ld [wUpdateSpritesEnabled], a

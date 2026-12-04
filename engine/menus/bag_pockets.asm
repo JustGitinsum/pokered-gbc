@@ -2,6 +2,8 @@ DEF BAG_SELECT_ICON_TILE EQU $6b
 DEF BAG_EXP_ALL_ICON_TILE EQU $69
 DEF BAG_POCKET_ICON_TILE EQU $40
 DEF BAG_POCKET_ICON_TILES EQU 20
+; Water animation can rotate tile $14; frame tile 4 must stay solid.
+DEF BAG_FRAME_TILE EQU $10
 
 ; Pocket IDs are encoded by bits 1-0: Items=0, Key Items=1, TM/HMs=2.
 ; Returns the count-byte address for the currently selected pocket in HL.
@@ -21,20 +23,35 @@ GetCurrentBagList::
 	ret
 
 DrawBagMenuBackground::
-	ld hl, wBagPocketsFlags
-	bit BIT_PRINT_INFO_BOX, [hl]
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr nz, .bagBackground
+	bit BIT_PC_DEPOSIT_HEADER, a
 	ret z
+	jr DrawBagPocketHeader
+.bagBackground
 	; Pocket changes re-enter the list, so build the entire Bag off-screen.
 	call HideSprites
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
 	farcall DrawBagPocketIcon
+DrawBagPocketHeader:
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr nz, .unboxedHeader
 	hlcoord 3, 0
 	lb bc, 1, 15
 	call TextBoxBorder
+.unboxedHeader
 	hlcoord 4, 1
 	ld de, BagItemsText
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .choosePocket
+	hlcoord 1, 0
+	ld de, BagItemsHeaderText
+.choosePocket
 	ld a, [wBagPocketsFlags]
 	bit BIT_KEY_ITEMS_POCKET, a
 	jr nz, .keyItemsPocket
@@ -43,14 +60,22 @@ DrawBagMenuBackground::
 .mainPocket
 	call PlaceString
 	hlcoord 12, 1
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .capacity
+	jr .bagCapacity
+.capacity
 	ld de, wNumBagItems
 	lb bc, 1 | LEADING_ZEROES, 2
 	call PrintNumber
 	ld [hl], "/"
 	inc hl
-	ld de, BagItemCapacity
+	ld de, BagPocketCapacities
 	jp PrintNumber
 .keyItemsPocket
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .keyItemsLabel
 	; Borrow unused textbox tiles; the normal Bag exit restores them.
 	ld de, BattleMenuBallGraphicsEnd - 2 tiles
 	ld hl, vChars2 tile BAG_SELECT_ICON_TILE
@@ -65,16 +90,51 @@ DrawBagMenuBackground::
 	ld hl, vChars2 tile BAG_EXP_ALL_ICON_TILE
 	lb bc, BANK(BagExpAllStateGraphics), 2
 	call CopyVideoData
+.keyItemsLabel
 	hlcoord 4, 1
 	ld de, BagKeyItemsText
-	jp PlaceString
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .printHeader
+	hlcoord 1, 0
+	ld de, BagKeyItemsHeaderText
+.printHeader
+	call PlaceString
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	ret z
+	jr .bagCapacity
 .tmHMsPocket
-	; Keep the pocket label, but omit the item/capacity counter for TM/HMs.
 	ld de, BagTMHMsText
-	jp PlaceString
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .printHeader
+	ld de, BagTMHMsHeaderText
+	jr .printHeader
+.bagCapacity
+	call GetCurrentBagList
+	ld d, h
+	ld e, l
+	hlcoord 0, 6
+	lb bc, 1 | LEADING_ZEROES, 2
+	call PrintNumber
+	ld [hl], "/"
+	inc hl
+	push hl
+	ld a, [wBagPocketsFlags]
+	and (1 << BIT_KEY_ITEMS_POCKET) | (1 << BIT_TM_HM_POCKET)
+	ld c, a
+	ld b, 0
+	ld hl, BagPocketCapacities
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
+	lb bc, 1 | LEADING_ZEROES, 2
+	jp PrintNumber
 
-BagItemCapacity:
-	db BAG_ITEM_CAPACITY
+BagPocketCapacities:
+	db BAG_ITEM_CAPACITY, BAG_KEY_ITEM_CAPACITY, BAG_TM_HM_CAPACITY
 
 ; Returns the count-byte address for [wCurItem]'s storage pocket in HL.
 ; TMs and HMs share a pocket; HMs remain protected through IsKeyItem.
@@ -217,6 +277,15 @@ BagKeyItemsText:
 BagTMHMsText:
 	db "◀   TMs/HMs   ▶@"
 
+BagItemsHeaderText:
+	db "◀     ITEMS      ▶@"
+
+BagKeyItemsHeaderText:
+	db "◀   KEY ITEMS    ▶@"
+
+BagTMHMsHeaderText:
+	db "◀    TMs/HMs     ▶@"
+
 PUSHS
 SECTION "Bag Pocket Icon", ROMX
 
@@ -263,6 +332,15 @@ DrawBagPocketIcon::
 	ld de, W2_BagPocketSavedTiles
 	ld bc, BAG_POCKET_ICON_TILES tiles
 	call CopyData
+	ld hl, vChars2 tile BAG_FRAME_TILE
+	ld de, W2_BagFrameSavedTiles
+	ld bc, BAG_FRAME_TILES tiles
+	call CopyData
+	ld hl, BagFrameGraphics
+	ld de, vChars2 tile BAG_FRAME_TILE
+	ld bc, BAG_FRAME_TILES tiles
+	ld a, BANK(BagFrameGraphics)
+	call FarCopyData2
 	ld a, 1
 	ld [W2_BagPocketTilesActive], a
 .saved
@@ -310,7 +388,7 @@ PlaceBagPocketIcon::
 	ld a, [wBagPocketsFlags]
 	bit BIT_PRINT_INFO_BOX, a
 	ret z
-	hlcoord 0, 8
+	hlcoord 0, 2
 	ld a, BAG_POCKET_ICON_TILE
 	ld b, 4
 .row
@@ -324,7 +402,85 @@ PlaceBagPocketIcon::
 	add hl, de
 	dec b
 	jr nz, .row
+	jp DrawBagMenuFrame
+
+DrawBagMenuFrame:
+	hlcoord 0, 1
+	ld bc, SCREEN_WIDTH
+	ld a, BAG_FRAME_TILE
+	call FillMemory
+	ld a, BAG_FRAME_TILE + 1
+	ldcoord_a 5, 1
+	hlcoord 5, 2
+	ld de, SCREEN_WIDTH
+	ld b, 5
+	ld a, BAG_FRAME_TILE + 5
+.divider
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .divider
+	hlcoord 0, 7
+	ld de, .previewFrame
+	ld b, 5
+.frameRow
+	push bc
+	push hl
+	ld b, 6
+.frameTile
+	ld a, [de]
+	inc de
+	cp $ff
+	jr z, .skipTile
+	add BAG_FRAME_TILE
+	ld [hl], a
+.skipTile
+	inc hl
+	dec b
+	jr nz, .frameTile
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	pop bc
+	dec b
+	jr nz, .frameRow
 	ret
+.previewFrame
+	db  8,  0,  0,  0,  2,  9
+	db 13, -1, -1, -1, 12, 13
+	db 13, -1, -1, -1, 12, 13
+	db 13, -1, -1, -1, 12, 13
+	db 10,  3,  3,  3, 11, 13
+
+; Replace the standard description border only in full-screen Bags.
+DrawBagMenuBottomFrame::
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	ret nz
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	ret z
+	hlcoord 0, 12
+	ld bc, 5
+	ld a, BAG_FRAME_TILE + 6
+	call FillMemory
+	ld a, BAG_FRAME_TILE + 7
+	ld [hli], a
+	ld bc, SCREEN_WIDTH - 6
+	ld a, BAG_FRAME_TILE
+	call FillMemory
+	hlcoord 0, 13
+	ld de, SCREEN_WIDTH - 1
+	ld b, 4
+	ld a, " "
+.clearSides
+	ld [hl], a
+	add hl, de
+	ld [hli], a
+	dec b
+	jr nz, .clearSides
+	ld bc, SCREEN_WIDTH
+	jp FillMemory
 
 RestoreBagPocketTiles::
 	ldh a, [rWBK]
@@ -339,6 +495,10 @@ RestoreBagPocketTiles::
 	ld hl, W2_BagPocketSavedTiles
 	ld de, vChars2 tile BAG_POCKET_ICON_TILE
 	ld bc, BAG_POCKET_ICON_TILES tiles
+	call CopyData
+	ld hl, W2_BagFrameSavedTiles
+	ld de, vChars2 tile BAG_FRAME_TILE
+	ld bc, BAG_FRAME_TILES tiles
 	call CopyData
 	xor a
 	ld [W2_BagPocketTilesActive], a

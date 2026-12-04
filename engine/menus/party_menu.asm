@@ -1,4 +1,11 @@
 DrawPartyMenu_::
+	ld a, [wPartyItemMenuState]
+	cp PARTY_ITEM_USE_REPEAT
+	jr nz, .normal
+	ld a, PARTY_ITEM_USE_ACTIVE
+	ld [wPartyItemMenuState], a
+	farjp DrawPartyMenuWithoutSpriteFlash
+.normal
 	xor a
 	ldh [hAutoBGTransferEnabled], a
 	call ClearScreen
@@ -199,6 +206,18 @@ RedrawPartyMenu_::
 	ld a, [wPartyMenuTypeOrMessageID] ; message ID
 	cp FIRST_PARTY_MENU_TEXT_ID
 	jr nc, .printItemUseMessage
+	cp USE_ITEM_PARTY_MENU
+	jr z, .checkItemPrompt
+	cp EVO_STONE_PARTY_MENU
+	jr nz, .printStandardMessage
+.checkItemPrompt
+	ld a, [wPseudoItemID]
+	and a
+	jr nz, .printStandardMessage
+	farcall DrawPartyItemUsePrompt
+	jr .done
+.printStandardMessage
+	ld a, [wPartyMenuTypeOrMessageID]
 	add a
 	ld hl, PartyMenuMessagePointers
 	ld b, 0
@@ -332,6 +351,9 @@ SetPartyMenuHPBarColor:
 	inc [hl]
 	ret
 
+PUSHS
+SECTION "Party Menu Watched Keys", ROMX
+
 GetPartyMenuWatchedKeys::
 	ld a, [wIsInBattle]
 	and a
@@ -364,3 +386,5 @@ GetPartyMenuWatchedKeys::
 	ld [wForcePlayerToChooseMon], a
 	ld d, PAD_A
 	ret
+
+POPS

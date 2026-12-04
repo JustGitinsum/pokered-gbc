@@ -159,6 +159,12 @@ DEF NUM_BADGES EQU const_value
 	const BIT_PRINT_INFO_BOX     ; 2 ; to know whether to print Item info box (i.e. only in start menu bag and battle)
 	const BIT_PC_WITHDRAWING     ; 3 ; to prevent switching pockets when selling and depositing/withdrawing items from PC
 	const BIT_PREVIOUS_POCKET    ; 4 ; transient input used while cycling pockets; cleared when storing pocket ID
+	const BIT_PC_DEPOSIT_HEADER  ; 5 ; show the current pocket above the PC deposit list
+
+DEF BIT_PARTY_ITEM_ICON_PENDING EQU 6
+DEF BIT_PARTY_ITEM_USE_ACTIVE EQU 7
+DEF PARTY_ITEM_USE_ACTIVE EQU 1 << BIT_PARTY_ITEM_USE_ACTIVE
+DEF PARTY_ITEM_USE_REPEAT EQU PARTY_ITEM_USE_ACTIVE | 3
 
 ; hFindPathFlags
 	const_def

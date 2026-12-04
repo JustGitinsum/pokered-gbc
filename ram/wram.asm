@@ -1421,7 +1421,7 @@ wSavedListScrollOffset:: db
 
 wAltAnimationID:: db
 
-	ds 1
+wPartyItemID:: db
 
 ; base coordinates of frame block
 wBaseCoordX:: db
@@ -1487,7 +1487,7 @@ wEndBattleLoseTextPointer:: dw
 	ds 2
 wEndBattleTextRomBank:: db
 
-	ds 1
+wPartyItemQuantity:: db
 
 ; the address _of the address_ of the current subanimation entry
 wSubAnimAddrPtr:: dw
@@ -1790,7 +1790,9 @@ wLearnsetPage::
 wPrize2:: db
 wPrize3:: db
 
-	ds 1
+; Low bits: 0 = not shown, 1 = selected, 2 = cancelled, 3 = redraw.
+; Bits 6-7: icon pending, repeating bag use.
+wPartyItemMenuState:: db
 
 UNION
 wSerialRandomNumberListBlock:: ds $11

@@ -256,6 +256,113 @@ UpdateItemMenuCursorInfo:
 ItemMenuExitDescription:
 	db "Exit?@"
 
+ClearBagMenuCursors::
+	hlcoord 6, 2
+	ld b, BAG_LIST_VISIBLE_ROWS
+	ld de, 2 * SCREEN_WIDTH
+	ld a, " "
+.row
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .row
+	ret
+
+; Return the selectable-row limit in e across Bankswitch.
+GetItemListMaxMenuItem::
+	ld b, 2
+	ld a, [wListMenuID]
+	cp PCWITHDRAWLISTMENU
+	jr z, .withdraw
+	cp ITEMLISTMENU
+	jr nz, .limit
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .limit
+	ld b, BAG_LIST_VISIBLE_ROWS - 2 ; keep the last visible row as a preview
+	jr .limit
+.withdraw
+	ld b, 3
+.limit
+	ld a, [wListCount]
+	cp b
+	jr c, .done
+	ld a, b
+.done
+	ld e, a
+	ret
+
+ClearItemListArea::
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .boxed
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .boxed
+	hlcoord 6, 2
+	lb bc, 10, 14
+	jp ClearScreenArea
+.boxed
+	hlcoord 4, 3
+	lb bc, 9, 15
+	jp ClearScreenArea
+
+; de = item-name position; the caller buffered the stack count.
+PrintItemListQuantity::
+	push de
+	ld a, [wNamedObjectIndex]
+	ld [wCurItem], a
+	call IsKeyItem
+	pop hl
+	ld a, [wIsKeyItem]
+	and a
+	ret nz
+	ld bc, SCREEN_WIDTH + 8
+	ld a, [wBagPocketsFlags]
+	bit BIT_TM_HM_POCKET, a
+	jr z, .column
+	; TM/HM move names use the second line.
+	ld bc, 8
+.column
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .print
+	inc bc
+.print
+	add hl, bc
+	ld a, "×"
+	ld [hli], a
+	ld a, [wNamedObjectIndex]
+	push af
+	ld a, [wMaxItemQuantity]
+	ld [wTempByteValue], a
+	ld de, wTempByteValue
+	lb bc, 1, 2
+	call PrintNumber
+	pop af
+	ld [wNamedObjectIndex], a
+	ret
+
+GetItemListScrollArrowPosition::
+	ld h, d
+	ld l, e
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .otherList
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .boxed
+	hlcoord 19, 11
+	ret
+.boxed
+	ld a, ITEMLISTMENU
+.otherList
+	sub PRICEDITEMLISTMENU
+	cp SPECIALLISTMENU - PRICEDITEMLISTMENU
+	ret nc
+	inc hl
+	ret
+
 BlinkListMenuScrollArrow::
 	hlcoord 18, 11
 	ld a, [wListMenuID]
@@ -285,8 +392,16 @@ GetItemOrMoveListNamePosition::
 	hlcoord 0, 4
 	ld a, [wListMenuID]
 	cp MOVESLISTMENU
-	jr nz, .rowReady
+	jr nz, .notMovesList
 	hlcoord 0, 3
+	jr .rowReady
+.notMovesList
+	cp ITEMLISTMENU
+	jr nz, .rowReady
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .rowReady
+	hlcoord 0, 2
 .rowReady
 	add hl, bc
 	ret
@@ -300,7 +415,15 @@ DrawListMenuWithItemPreview::
 	farcall RestoreItemMenuPalettes
 	jr .printLists
 .unboxed
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
 	ld a, 5
+	jr nz, .cursorColumn
+	ld a, 2
+	ld [wTopMenuItemY], a
+	ld a, 5
+	inc a
+.cursorColumn
 	ld [wTopMenuItemX], a
 	; Borderless lists reach one tile beyond the shared item-list clear.
 	hlcoord 19, 3
@@ -313,6 +436,7 @@ DrawListMenuWithItemPreview::
 .printLists
 	callfar PCDrawBothLists
 	farcall PlaceBagPocketIcon
+	farcall SetPal_BagSelectMarker
 	ld a, [wListMenuID]
 	cp MOVESLISTMENU
 	jr z, .preview
@@ -356,6 +480,7 @@ UpdateItemMenuPreview:
 	jr .done
 .item
 	call UpdateItemMenuCursorInfo
+	farcall DrawBagMenuBottomFrame
 	farcall SetPal_BagPocketIcon
 .done
 	pop af

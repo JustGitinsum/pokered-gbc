@@ -61,7 +61,11 @@ INCLUDE "engine/overworld/field_move_messages.asm"
 INCLUDE "engine/items/inventory.asm"
 INCLUDE "engine/overworld/wild_mons.asm"
 INCLUDE "engine/items/item_effects.asm"
+; Free space in bank3 for the item-use transition.
+PUSHS
+SECTION "Trainer Card Badges", ROMX
 INCLUDE "engine/menus/draw_badges.asm"
+POPS
 INCLUDE "engine/overworld/update_map.asm"
 INCLUDE "engine/overworld/cut.asm"
 INCLUDE "engine/overworld/missable_objects.asm"
@@ -273,6 +277,10 @@ BagPocketKeyItemsGraphics:
 BagPocketTMHMsGraphics:
 	INCBIN "gfx/pack/pack_TMHMs.2bpp"
 	ASSERT @ - BagPocketTMHMsGraphics == 20 tiles
+
+BagFrameGraphics:
+	INCBIN "gfx/pack/ItemBagBoarder.2bpp", 0, BAG_FRAME_TILES tiles
+	ASSERT @ - BagFrameGraphics == BAG_FRAME_TILES tiles
 
 SECTION "Battle Stat Text", ROMX
 INCLUDE "engine/battle/print_stat_text.asm"

@@ -1,6 +1,8 @@
 DEF BAG_ITEM_CAPACITY EQU 30
 DEF BAG_KEY_ITEM_CAPACITY EQU 20 ; marcelnote - new for bag pockets, a bit less than 30 key items currently
 DEF BAG_TM_HM_CAPACITY EQU 55 ; one slot for each TM/HM
+DEF BAG_LIST_VISIBLE_ROWS EQU 5
+DEF BAG_FRAME_TILES EQU 14
 DEF PC_ITEM_CAPACITY  EQU 20
 
 ; text box IDs

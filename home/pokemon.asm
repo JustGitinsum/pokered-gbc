@@ -179,12 +179,13 @@ GetCryData::
 	ret
 
 DisplayPartyMenu::
+	call GBPalWhiteOutWithDelay3
+	call ClearSprites
+DisplayPartyMenuNoFade::
 	ldh a, [hTileAnimations]
 	push af
 	xor a
 	ldh [hTileAnimations], a
-	call GBPalWhiteOutWithDelay3
-	call ClearSprites
 	call PartyMenuInit
 	call DrawPartyMenu
 	jp HandlePartyMenuInput

@@ -779,6 +779,7 @@ ItemUseEvoStone:
 	ld a, [wIsInBattle]
 	and a
 	jp nz, ItemUseNotTime
+	farcall SavePartyItemInfo
 	ld a, [wWhichPokemon]
 	push af
 	ld a, [wCurItem]
@@ -788,9 +789,15 @@ ItemUseEvoStone:
 	ld [wPartyMenuTypeOrMessageID], a
 	ld a, $ff
 	ld [wUpdateSpritesEnabled], a
-	call DisplayPartyMenu
+	call DisplayPartyItemMenu
+	push af
+	farcall RecordPartyItemMenuSelection
+	pop af
 	pop bc
 	jr c, .canceledItemUse
+	; Keep the icon until the result message replaces the item prompt.
+	ld hl, wPartyItemMenuState
+	set BIT_PARTY_ITEM_ICON_PENDING, [hl]
 	ld a, b
 	ld [wCurPartySpecies], a
 	ld a, TRUE
@@ -810,8 +817,12 @@ ItemUseEvoStone:
 	ld [wItemQuantity], a
 	jp RemoveItemFromInventory
 .noEffect
+	farcall HidePartyItemIcon
 	call ItemUseNoEffect
+	jr .itemNotUsed
 .canceledItemUse
+	farcall HidePartyItemIcon
+.itemNotUsed
 	xor a
 	ld [wActionResultOrTookBattleTurn], a ; item not used
 	pop af
@@ -850,7 +861,11 @@ ItemUseMedicine:
 	line "any #MON!"
 	prompt
 .notUsingSoftboiled
-	call DisplayPartyMenu
+	farcall SavePartyItemInfo
+	call DisplayPartyItemMenu
+	push af
+	farcall ClearPartyItemIcon
+	pop af
 .getPartyMonDataAddress
 	jp c, .canceledItemUse
 	ld hl, wPartyMons
@@ -873,7 +888,7 @@ ItemUseMedicine:
 ; if using softboiled
 	ld a, [wWhichPokemon]
 	cp d ; is the pokemon trying to use softboiled on itself?
-	jr z, ItemUseMedicine ; if so, force another choice
+	jp z, ItemUseMedicine ; if so, force another choice
 .checkItemType
 	ld a, [wCurItem]
 	cp REVIVE
@@ -1290,6 +1305,9 @@ ItemUseMedicine:
 	ld a, [wPseudoItemID]
 	and a ; using Softboiled?
 	ret nz ; if so, return
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_USE_ACTIVE, a
+	ret nz
 	call GBPalWhiteOut
 	call z, RunDefaultPaletteCommand
 	ld a, [wIsInBattle]
@@ -1364,6 +1382,9 @@ ItemUseMedicine:
 	pop hl
 	ld hl, VitaminNoEffectText
 	call PrintText
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_USE_ACTIVE, a
+	ret nz
 	jp GBPalWhiteOut
 .recalculateStats
 	ld bc, wPartyMon1Stats - wPartyMon1
@@ -1447,6 +1468,8 @@ ItemUseMedicine:
 	call LoadMonData
 	ld d, $01
 	callfar PrintStatsBox ; display new stats text box
+	; Covered status cells must use bank-0 text, not bank-1 icon graphics.
+	farcall ApplyPartyMenuStatusIconAttributes
 	call WaitForTextScrollButtonPress ; wait for button press
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -2031,16 +2054,25 @@ ItemUsePPUp:
 	jp nz, ItemUseNotTime
 
 ItemUsePPRestore:
+	farcall SavePartyItemInfo
 	ld a, [wWhichPokemon]
 	push af
 	ld a, [wCurItem]
 	ld [wPPRestoreItem], a
 .chooseMon
-	xor a
+	ld a, [wPartyItemMenuState]
+	cp PARTY_ITEM_USE_REPEAT
+	ld a, 0
+	jr nz, .setSpriteUpdates
+	dec a ; keep the existing party OAM instead of hiding it
+.setSpriteUpdates
 	ld [wUpdateSpritesEnabled], a
 	ld a, USE_ITEM_PARTY_MENU
 	ld [wPartyMenuTypeOrMessageID], a
-	call DisplayPartyMenu
+	call DisplayPartyItemMenu
+	push af
+	farcall ClearPartyItemIcon
+	pop af
 	jr nc, .chooseMove
 	jp .itemNotUsed
 .chooseMove
@@ -2093,8 +2125,15 @@ ItemUsePPRestore:
 .done
 	pop af
 	ld [wWhichPokemon], a
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_USE_ACTIVE, a
+	jr nz, .removeItem
 	call GBPalWhiteOut
 	call RunDefaultPaletteCommand
+.removeItem
+	; The selected species shares wCurItem, and Elixers alter wPPRestoreItem.
+	ld a, [wPartyItemID]
+	ld [wCurItem], a
 	jp RemoveUsedItem
 .afterRestoringPP ; after using a (Max) Ether/Elixir
 	ld a, [wWhichPokemon]
@@ -2197,8 +2236,12 @@ ItemUsePPRestore:
 .noEffect
 	call ItemUseNoEffect
 .itemNotUsed
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_USE_ACTIVE, a
+	jr nz, .finishItemNotUsed
 	call GBPalWhiteOut
 	call RunDefaultPaletteCommand
+.finishItemNotUsed
 	pop af
 	xor a
 	ld [wActionResultOrTookBattleTurn], a ; item use failed
@@ -2307,9 +2350,8 @@ PPRestoreMoveSelectionMenu:
 	ld a, 1
 	ld [wMenuWrappingEnabled], a
 	call HandleMenuInput
-	push af
-	farcall RestorePPRestorePPPalettes
-	pop af
+	; The PP list stays visible behind result messages. The next party/battle
+	; redraw restores its palettes after the list is no longer on screen.
 	ld b, a
 	pop af
 	ldh [hUILayoutFlags], a
@@ -2468,6 +2510,12 @@ RemoveUsedItem:
 ItemUseNoEffect:
 	ld hl, ItemUseNoEffectText
 	jr ItemUseFailed
+
+DisplayPartyItemMenu:
+	ld a, [wPartyItemMenuState]
+	cp PARTY_ITEM_USE_REPEAT
+	jp nz, DisplayPartyMenu
+	jp DisplayPartyMenuNoFade
 
 ItemUseNotTime:
 	ld hl, ItemUseNotTimeText

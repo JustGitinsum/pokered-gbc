@@ -93,16 +93,8 @@ DisplayListMenuID::
 	ld a, b
 	jr .setMenuVariables
 .notPCMaxItem
-	ld b, 2
-	ld a, [wListMenuID]
-	cp PCWITHDRAWLISTMENU
-	jr nz, .gotMaxItemLimit
-	ld b, 3 ; the withdraw list has one more selectable row
-.gotMaxItemLimit
-	ld a, [wListCount]
-	cp b ; does the list have fewer entries than the limit?
-	jr c, .setMenuVariables
-	ld a, b
+	farcall GetItemListMaxMenuItem
+	ld a, e
 .setMenuVariables
 	ld [wMaxMenuItem], a
 	ld a, 4
@@ -293,10 +285,19 @@ DisplayListMenuIDLoop::
 	ld b, a
 	ld a, [wListMenuID]
 	cp PCWITHDRAWLISTMENU
+	jr z, .extraScrollRow
+	cp ITEMLISTMENU
+	jr nz, .normalScrollRows
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .normalScrollRows
+.extraScrollRow
 	ld a, b
-	jr nz, .notWithdrawScroll
-	inc a ; the withdraw list shows one more row
-.notWithdrawScroll
+	inc a
+	jr .addScrollRows
+.normalScrollRows
+	ld a, b
+.addScrollRows
 	add 3
 	ld b, a
 	ld a, [wListCount]
@@ -389,10 +390,11 @@ PrintListMenuEntries::
 	ld bc, (9 << 8) | 14
 	jr .clearListArea
 .clearItemListArea
-	hlcoord 4, 3
-	lb bc, 9, 15
+	farcall ClearItemListArea
+	jr .listAreaCleared
 .clearListArea
 	call ClearScreenArea
+.listAreaCleared
 	ld a, [wListPointer]
 	ld e, a
 	ld a, [wListPointer + 1]
@@ -431,6 +433,13 @@ PrintListMenuEntries::
 	push bc
 	farcall GetItemOrMoveListNamePosition
 	pop bc
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .loop
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .loop
+	ld b, BAG_LIST_VISIBLE_ROWS
 .loop
 	ld a, b
 	ld [wWhichPokemon], a
@@ -551,39 +560,15 @@ PrintListMenuEntries::
 	cp ITEMLISTMENU
 	jr nz, .nextListEntry
 .printItemQuantity
-	ld a, [wNamedObjectIndex]
-	ld [wCurItem], a
-	call IsKeyItem ; check if item is unsellable
-	ld a, [wIsKeyItem]
-	and a ; is the item unsellable?
-	jr nz, .skipPrintingItemQuantity ; if so, don't print the quantity
 	push hl
-	ld a, [wBagPocketsFlags]
-	bit BIT_TM_HM_POCKET, a
-	jr nz, .printTMQuantity
-	ld bc, SCREEN_WIDTH + 8 ; 1 row down and 8 columns right
-	jr .printQuantity
-.printTMQuantity
-	; The TM/HM move name uses the next row, so keep its stack count beside the item.
-	ld bc, 8 ; same row, 8 columns right
-.printQuantity
-	add hl, bc
-	ld a, "×"
-	ld [hli], a
-	ld a, [wNamedObjectIndex]
-	push af
 	ld a, [de]
 	ld [wMaxItemQuantity], a
 	push de
-	ld de, wTempByteValue
-	ld [de], a
-	lb bc, 1, 2
-	call PrintNumber
+	ld d, h
+	ld e, l
+	farcall PrintItemListQuantity
 	pop de
-	pop af
-	ld [wNamedObjectIndex], a
 	pop hl
-.skipPrintingItemQuantity
 	inc de
 	pop bc
 	inc c
@@ -629,11 +614,11 @@ PrintListMenuEntries::
 	add hl, bc
 	jr .placeScrollArrow
 .notWithdrawArrow
-	; Keep the item-list scroll arrow at its original bottom-right tile.
-	sub PRICEDITEMLISTMENU
-	cp SPECIALLISTMENU - PRICEDITEMLISTMENU
-	jr nc, .placeScrollArrow
-	inc hl
+	push de
+	ld d, h
+	ld e, l
+	farcall GetItemListScrollArrowPosition
+	pop de
 .placeScrollArrow
 	ld a, "▼"
 	ld [hl], a

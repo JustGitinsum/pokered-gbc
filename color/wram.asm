@@ -52,17 +52,16 @@ DEF W2_BattleMonPalette            EQU $d78c
 ; Used by "WindowTransferBgRowsAndColors" function. Analagous to H_VBCOPYBGNUMROWS.
 DEF W2_VBCOPYBGNUMROWS             EQU $d78d
 
-; Item menus save BG palette slots 2-6:
-; 2 = Bag pocket graphic, 3 = unchanged, 4 = TM type,
-; 5 = TM category, 6 = item icon (or category in the house move lists).
+; Item menus save BG palette slots 2-7:
+; 2 = Bag pocket graphic, 3 = SELECT badge, 4 = TM type or original slot 3,
+; 5 = TM category, 6 = item icon (or category in the house move lists),
+; 7 = Bag frame (white/black text remains unchanged).
 DEF ITEM_MENU_FIRST_SAVED_PAL      EQU 2
-DEF ITEM_MENU_NUM_SAVED_PALS       EQU 5
+DEF ITEM_MENU_NUM_SAVED_PALS       EQU 6
 
 DEF W2_ItemMenuPalettesActive      EQU $d78e
 DEF W2_ItemMenuTileBasedPalettes   EQU $d78f
 DEF W2_BagPocketTilesActive        EQU $d791
-DEF W2_PPRestoreSavedPaletteMap   EQU $d792 ; two current-PP tiles per move, 8 bytes
-DEF W2_PPRestoreSavedPalettes     EQU $d79a ; BG slots 4-5, 16 bytes
 DEF W2_BattlePaletteSplitActive  EQU $d7aa
 DEF W2_BattleLowerPalette        EQU $d7ab ; slot 6 below scanline 110, 8 bytes
 ; LCD handlers are serialized: remap and immediately upload before reuse.
@@ -75,15 +74,22 @@ DEF W2_BattlePictureTileAttrs   EQU $d7c6 ; 49 front-picture tiles, through $d7f
 DEF W2_BattleTypePalettePending EQU $d7f7 ; bit 0: palette; bit 1: move icon tiles
 ASSERT HIGH(W2_BattleLowerPalette) == HIGH(W2_BattleLowerPalette + 7)
 ASSERT HIGH(W2_BattlePicturePalette) == HIGH(W2_BattlePicturePalette + 7)
-DEF W2_ItemMenuSavedBgPalettes     EQU $d800 ; slots 2-6, $28 bytes
+DEF W2_ItemMenuSavedBgPalettes     EQU $d800 ; slots 2-7, $30 bytes
 DEF W2_ItemMenuSavedPaletteMap     EQU $d830 ; $180 bytes, through $d9af
+ASSERT W2_ItemMenuSavedBgPalettes + ITEM_MENU_NUM_SAVED_PALS * 8 <= W2_ItemMenuSavedPaletteMap
 DEF W2_BattleBagSavedBackPicTiles  EQU $d9b0 ; last two player-picture tiles, $20 bytes
 DEF W2_BattleTypePalette          EQU $d9d0 ; queued shared EXP/type palette, 8 bytes
 ASSERT HIGH(W2_BattleTypePalette) == HIGH(W2_BattleTypePalette + 7)
 DEF W2_BattleTypeIconTiles        EQU $d9e0 ; 8 queued tiles, through $da5f
 ASSERT W2_BattleTypeIconTiles % $10 == 0 ; GDMA source alignment
+DEF W2_BagSelectPalettesActive    EQU $da60
+DEF W2_BagSelectPaletteCell       EQU $da61 ; static-map address, or zero
 DEF W2_BagPocketSavedTiles         EQU $db50 ; 20 tiles, through $dc8f
+DEF W2_BagFrameSavedTiles          EQU $dc90 ; 14 tiles, through $dd6f
 ASSERT W2_BattleTypeIconTiles + 8 tiles <= W2_BagPocketSavedTiles
+ASSERT W2_BagSelectPaletteCell + 2 <= W2_BagPocketSavedTiles
+ASSERT W2_BagPocketSavedTiles + 20 tiles <= W2_BagFrameSavedTiles
+ASSERT W2_BagFrameSavedTiles + BAG_FRAME_TILES tiles < $df00
 
 ; Battle info borrows bank 3 only while the LCD is off. Keep clear of the stack.
 DEF W3_BattleInfoSavedColorState EQU $d000 ; bank-2 $d000-$d7ff

@@ -481,6 +481,30 @@ LoadPartyMonSpriteFromWram:
 	ld bc, 8 tiles
 	jp FarCopyData
 
+; Refresh each icon without hiding the existing party sprites or disabling the LCD.
+LoadPartyMonSpritesDuringVBlank::
+	ld de, vSprites
+	ld hl, wPartySpecies
+.loop
+	ld a, [hli]
+	cp -1
+	ret z
+	push hl
+	call GetPartyMonSpriteGfx
+	ld b, a
+	ld c, 8
+	push de
+	ld d, h
+	ld e, l
+	pop hl
+	call CopyVideoData
+	ld bc, 8 tiles
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
+	jr .loop
+
 ; Load one evolution icon into a separate background tile slot during VBlank.
 LoadEvolutionMonIcon:
 	call EvolutionIconDestination
@@ -941,7 +965,7 @@ PCListMonIcons::
 	call DelayFrame ; Commit the new colors before revealing the new icons.
 	jr .drawOAM
 .placeOAM
-	; Cached graphics still need status/HP colors refreshed (e.g. after STATS).
+	; Cached graphics still need their species palettes restored after STATS.
 	farcall ReloadPCMonIconPalettes
 .drawOAM
 	call ClearSprites

@@ -125,6 +125,11 @@ Evolution_PartyMonLoop: ; loop over party mons
 	ld hl, wPartyMonNicks
 	call GetPartyMonName
 	call CopyToStringBuffer
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_ICON_PENDING, a
+	jr z, .evolutionMessage
+	farcall HidePartyItemIcon
+.evolutionMessage
 	ld hl, IsEvolvingText
 	call PrintText
 	ld c, 50

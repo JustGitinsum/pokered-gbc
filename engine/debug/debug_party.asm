@@ -41,6 +41,22 @@ IF DEF(_DEBUG)
 
 	call SetDebugNewGameParty
 
+	; Temporary status-icon test party, in party-slot order.
+	ld a, 3 ; sleep turns remaining
+	ld [wPartyMon1Status], a
+	ld a, 1 << BRN
+	ld [wPartyMon2Status], a
+	ld a, 1 << FRZ
+	ld [wPartyMon3Status], a
+	ld a, 1 << PAR
+	ld [wPartyMon4Status], a
+	ld a, 1 << PSN
+	ld [wPartyMon5Status], a
+	xor a
+	ld [wPartyMon6Status], a
+	ld [wPartyMon6HP], a
+	ld [wPartyMon6HP + 1], a
+
 	; Exeggutor gets four HM moves.
 	ld hl, wPartyMon1Moves
 	ld a, FLY

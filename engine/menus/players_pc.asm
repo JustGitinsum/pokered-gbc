@@ -119,7 +119,13 @@ PlayerPCDeposit:
 	ld [wPrintItemPrices], a
 	ld a, ITEMLISTMENU
 	ld [wListMenuID], a
+	ld hl, wBagPocketsFlags
+	set BIT_PC_DEPOSIT_HEADER, [hl]
 	call DisplayListMenuID
+	push af
+	ld hl, wBagPocketsFlags
+	res BIT_PC_DEPOSIT_HEADER, [hl]
+	pop af
 	jp c, PlayerPCMenu
 	call IsKeyItem
 	ld a, 1

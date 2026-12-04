@@ -496,35 +496,13 @@ SetStatusScreenPPPalette:
     add hl, bc
     jp SetCurrentPPPaletteTiles
 
-; Party-menu backgrounds use slots 0-3; borrow slots 4-5 for PP text.
+; Keep PP colors through the result message; the next full redraw resets them.
 InitPPRestorePPPalettes:
     ldh a, [rWBK]
     ld b, a
     ld a, 2
     ldh [rWBK], a
     push bc
-    ld hl, W2_BgPaletteData + 4 * PALETTE_SIZE
-    ld de, W2_PPRestoreSavedPalettes
-    ld bc, 2 * PALETTE_SIZE
-    call CopyData
-    ld hl, W2_TilesetPaletteMap + 5 * SCREEN_WIDTH + 14
-    ld de, W2_PPRestoreSavedPaletteMap
-    ld b, NUM_MOVES
-.saveRow
-    ld a, [hli]
-    ld [de], a
-    inc de
-    ld a, [hl]
-    ld [de], a
-    inc de
-    ld a, l
-    add 2 * SCREEN_WIDTH - 1
-    ld l, a
-    jr nc, .nextRow
-    inc h
-.nextRow
-    dec b
-    jr nz, .saveRow
     ld d, PAL_REDTEXT
     ld e, 4
     farcall LoadSGBPalette
@@ -564,42 +542,6 @@ SetCurrentPPPaletteTiles:
     ld a, 3
     ld [W2_StaticPaletteMapChanged], a
     ld a, b
-    ldh [rWBK], a
-    ret
-
-RestorePPRestorePPPalettes:
-    ldh a, [rWBK]
-    ld b, a
-    ld a, 2
-    ldh [rWBK], a
-    push bc
-    ld hl, W2_PPRestoreSavedPalettes
-    ld de, W2_BgPaletteData + 4 * PALETTE_SIZE
-    ld bc, 2 * PALETTE_SIZE
-    call CopyData
-    ld hl, W2_TilesetPaletteMap + 5 * SCREEN_WIDTH + 14
-    ld de, W2_PPRestoreSavedPaletteMap
-    ld b, NUM_MOVES
-.restoreRow
-    ld a, [de]
-    ld [hli], a
-    inc de
-    ld a, [de]
-    ld [hl], a
-    inc de
-    ld a, l
-    add 2 * SCREEN_WIDTH - 1
-    ld l, a
-    jr nc, .nextRow
-    inc h
-.nextRow
-    dec b
-    jr nz, .restoreRow
-    ld a, 3
-    ld [W2_StaticPaletteMapChanged], a
-    ld a, 1
-    ld [W2_ForceBGPUpdate], a
-    pop af
     ldh [rWBK], a
     ret
 
@@ -695,6 +637,7 @@ SaveItemMenuPalettes:
 	ld a, [W2_ItemMenuPalettesActive]
 	and a
 	ret nz
+	ld [W2_BagSelectPalettesActive], a
 	inc a
 	ld [W2_ItemMenuPalettesActive], a
 	ld a, [W2_TileBasedPalettes]
@@ -753,6 +696,11 @@ SetPal_ItemMenuIcon::
 	jr .loadPalette
 .staticMap
 	ld hl, W2_TilesetPaletteMap + 4 * SCREEN_WIDTH + 1
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .iconPosition
+	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH + 1
+.iconPosition
 	lb bc, 3, 3
 	ld a, 6
 	call FillBox
@@ -790,6 +738,7 @@ RestoreItemMenuPalettes::
 	jr z, RestoreItemMenuWRAMBank
 	xor a
 	ld [W2_ItemMenuPalettesActive], a
+	ld [W2_BagSelectPalettesActive], a
 	ld a, [W2_ItemMenuTileBasedPalettes]
 	ld [W2_TileBasedPalettes], a
 	ld hl, W2_ItemMenuSavedBgPalettes
@@ -818,6 +767,9 @@ RestoreItemDescriptionPalettes::
 
 ; WRAM bank 2 selected; restore TM type/category slots and their tiles.
 RestoreItemMenuTMPalettes:
+	ld a, [W2_BagSelectPalettesActive]
+	and a
+	ret nz
 	ld hl, W2_ItemMenuSavedTMPalettes
 	ld de, W2_BgPaletteData + 4 * 8
 	ld bc, 2 * 8
@@ -850,6 +802,7 @@ SetPal_BagPocketIcon::
 	ld a, [wBagPocketsFlags]
 	bit BIT_PRINT_INFO_BOX, a
 	ret z
+	ld c, a
 	ldh a, [rWBK]
 	ld b, a
 	ld a, 2
@@ -865,7 +818,7 @@ SetPal_BagPocketIcon::
 	call FillMemory
 	jr .load
 .staticMap
-	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH
+	ld hl, W2_TilesetPaletteMap + 2 * SCREEN_WIDTH
 	lb bc, 4, 5
 	ld a, 2
 	call FillBox
@@ -873,7 +826,199 @@ SetPal_BagPocketIcon::
 	ld d, PAL_YELLOWMON
 	ld e, 2
 	farcall LoadSGBPalette
+	jp SetPal_BagFrame
+
+PUSHS
+SECTION "Bag SELECT Palette", ROMX, BANK[$1c]
+
+; Bank 2 is selected and the caller's bank is already on its stack.
+SetPal_BagFrame:
+	ld a, [W2_TileBasedPalettes]
+	and a
+	jr z, .staticMap
+	ld hl, W2_TilesetPaletteMap + BAG_FRAME_TILE
+	ld bc, BAG_FRAME_TILES
+	ld a, 7
+	call FillMemory
+	jr .load
+.staticMap
+	ld hl, wTileMap
+	ld de, W2_TilesetPaletteMap
+	ld bc, 13 * SCREEN_WIDTH
+.cell
+	ld a, [hli]
+	sub BAG_FRAME_TILE
+	cp BAG_FRAME_TILES
+	jr nc, .next
+	ld a, 7
+	ld [de], a
+.next
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .cell
+.load
+	pop bc
+	push bc
+	ld a, c
+	and (1 << BIT_KEY_ITEMS_POCKET) | (1 << BIT_TM_HM_POCKET)
+	ld c, a
+	ld b, 0
+	ld hl, .palettes
+	add hl, bc
+	ld d, [hl]
+	ld e, 7
+	farcall LoadSGBPalette
 	jp ItemMenuPalettesChanged
+.palettes
+	db PAL_GREENMON, PAL_CYANMON, PAL_PURPLEMON
+
+; Slot 4 preserves any existing users of slot 3 while the key pocket is open.
+SetPal_BagSelectMarker::
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	ret nz
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	ret z
+	ld c, a
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld a, c
+	bit BIT_KEY_ITEMS_POCKET, a
+	jr z, .leaveKeyPocket
+	call SaveItemMenuPalettes
+	ld a, [W2_BagSelectPalettesActive]
+	and a
+	jr nz, .setMarker
+	call RestoreItemMenuTMPalettes
+	ld hl, W2_ItemMenuSavedBgPalettes + 8
+	ld de, W2_BgPaletteData + 4 * 8
+	ld bc, 8
+	call CopyData
+	ld hl, W2_TilesetPaletteMap
+	ld bc, $180
+.replaceSlot
+	ld a, [hl]
+	cp 3
+	jr nz, .nextSlot
+	ld [hl], 4
+.nextSlot
+	inc hl
+	dec bc
+	ld a, b
+	or c
+	jr nz, .replaceSlot
+	xor a
+	ld [W2_BagSelectPaletteCell + 1], a
+	inc a
+	ld [W2_BagSelectPalettesActive], a
+	ld d, PAL_REDTEXT
+	ld e, 3
+	farcall LoadSGBPalette
+.setMarker
+	ld a, [W2_TileBasedPalettes]
+	and a
+	jr z, .staticMap
+	ld hl, W2_TilesetPaletteMap + BAG_SELECT_ICON_TILE
+	ld a, 3
+	ld [hli], a
+	ld [hl], a
+	jp ItemMenuPalettesChanged
+.staticMap
+	call RestoreBagSelectPaletteCell
+	hlcoord 0, 2
+	ld bc, 10 * SCREEN_WIDTH
+.findMarker
+	ld a, [hli]
+	cp BAG_SELECT_ICON_TILE
+	jr z, .foundMarker
+	dec bc
+	ld a, b
+	or c
+	jr nz, .findMarker
+	jp ItemMenuPalettesChanged
+.foundMarker
+	dec hl
+	ld bc, W2_TilesetPaletteMap - wTileMap
+	add hl, bc
+	ld a, l
+	ld [W2_BagSelectPaletteCell], a
+	ld a, h
+	ld [W2_BagSelectPaletteCell + 1], a
+	ld a, 3
+	ld [hli], a
+	ld [hl], a
+	jp ItemMenuPalettesChanged
+.leaveKeyPocket
+	ld a, [W2_ItemMenuPalettesActive]
+	and a
+	jp z, RestoreItemMenuWRAMBank
+	ld a, [W2_BagSelectPalettesActive]
+	and a
+	jp z, RestoreItemMenuWRAMBank
+	call RestoreBagSelectPaletteCell
+	ld hl, W2_TilesetPaletteMap
+	ld de, W2_ItemMenuSavedPaletteMap
+	ld bc, $180
+.restoreSlot
+	ld a, [de]
+	cp 3
+	jr nz, .nextRestore
+	ld a, [hl]
+	cp 4
+	jr nz, .nextRestore
+	ld [hl], 3
+.nextRestore
+	inc hl
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .restoreSlot
+	ld a, [W2_TileBasedPalettes]
+	and a
+	jr z, .restoreColors
+	ld hl, W2_ItemMenuSavedPaletteMap + BAG_SELECT_ICON_TILE
+	ld de, W2_TilesetPaletteMap + BAG_SELECT_ICON_TILE
+	ld bc, 2
+	call CopyData
+.restoreColors
+	ld hl, W2_ItemMenuSavedBgPalettes + 8
+	ld de, W2_BgPaletteData + 3 * 8
+	ld bc, 2 * 8
+	call CopyData
+	xor a
+	ld [W2_BagSelectPalettesActive], a
+	jp ItemMenuPalettesChanged
+
+; Restore the previous marker cells after the list has been redrawn.
+RestoreBagSelectPaletteCell:
+	ld a, [W2_BagSelectPaletteCell + 1]
+	and a
+	ret z
+	ld h, a
+	ld a, [W2_BagSelectPaletteCell]
+	ld l, a
+	ld b, 2
+.loop
+	call GetOriginalItemMenuPalette
+	cp 3
+	jr nz, .store
+	ld a, 4
+.store
+	ld [hli], a
+	dec b
+	jr nz, .loop
+	xor a
+	ld [W2_BagSelectPaletteCell + 1], a
+	ret
+
+POPS
 
 ; CANCEL clears the item preview, but the pocket graphic remains.
 RestoreItemMenuCursorPalettes::
@@ -902,7 +1047,7 @@ RestoreItemMenuCursorPalettes::
 	call CopyData
 	jr .refresh
 .staticMap
-	ld hl, W2_TilesetPaletteMap + 4 * SCREEN_WIDTH + 1
+	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH + 1
 	ld b, 3
 .row
 	push bc
@@ -1638,35 +1783,6 @@ SetPal_MenuIcon:
 	ldh [rWBK], a
 	ret
 
-; a = party index, wPokedexNum = dex number, de = first icon tile.
-; Fainting takes priority over status; sleep retains the species palette.
-SetPal_PartyMonIconSprite:
-	push de
-	ld hl, wPartyMon1HP
-	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
-	ld a, [hli]
-	or [hl]
-	pop de
-	ld a, PAL_BLACK
-	jr z, SetMonIconSpritePalette
-	ASSERT MON_STATUS - MON_HP == 3
-	inc hl
-	inc hl
-	ld b, [hl]
-	ld a, PAL_PURPLEMON
-	bit PSN, b
-	jr nz, SetMonIconSpritePalette
-	ld a, PAL_REDBAR
-	bit BRN, b
-	jr nz, SetMonIconSpritePalette
-	ld a, PAL_EXP
-	bit FRZ, b
-	jr nz, SetMonIconSpritePalette
-	ld a, PAL_YELLOWBAR
-	bit PAR, b
-	jr nz, SetMonIconSpritePalette
-
 ; wPokedexNum = dex number, de = first of the icon's eight sprite tiles.
 ; Each visible row has its own palette; slot 0 remains available to other sprites.
 SetPal_MonIconSprite:
@@ -1768,15 +1884,11 @@ ReloadMonIconPalettes:
 	ld [wPokedexNum], a
 	predef IndexToPokedex
 	pop de
-	pop bc
-	push bc
 	push de
-	ld a, c
-	call SetPal_PartyMonIconSprite
+	call SetPal_MonIconSprite
 	pop de
 	pop bc
 	pop hl
-	inc c
 	ld a, e
 	add 8 tiles
 	ld e, a
