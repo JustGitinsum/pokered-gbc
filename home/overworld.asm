@@ -106,7 +106,7 @@ OverworldLoopLessDelay::
 	predef TryFieldMove
 	jp OverworldLoop
 .displayDialogue
-	predef GetTileAndCoordsInFrontOfPlayer
+	predef GetTileAndCoordsForDialogue
 	call UpdateSprites
 	ld a, [wMiscFlags]
 	bit BIT_TURNING, a

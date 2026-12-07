@@ -467,14 +467,11 @@ PrintListMenuEntries::
 	callfar PrintItemListExtras
 	jr .nameWasPrinted
 .pokemonPCMenu
+	ld a, [wListMenuID]
+	and a ; party entries show icons and levels only
+	jr z, .nameWasPrinted
 	push hl
-	ld hl, wPartyCount
-	ld a, [wListPointer]
-	cp l ; is it a list of party pokemon or box pokemon?
-	ld hl, wPartyMonNicks
-	jr z, .getPokemonName
 	ld hl, wBoxMonNicks ; box pokemon names
-.getPokemonName
 	call GetPCListEntryIndex
 	call GetPartyMonName
 	pop hl

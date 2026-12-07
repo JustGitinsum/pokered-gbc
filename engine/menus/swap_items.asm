@@ -5,7 +5,10 @@ HandleItemListSwapping::
 	ld a, [wPCDualList]
 	and a
 	jp z, DisplayListMenuIDLoop ; only rearrange item list menus
-	ld a, 6 ; wPCDualList = 6: SELECT acts like A and skips the sub-menu
+	ld a, [wPCSwitchSource]
+	and a
+	jp nz, DisplayListMenuIDLoop.buttonAPressed
+	ld a, 6 ; wPCDualList = 6: SELECT starts a switch without the sub-menu
 	ld [wPCDualList], a
 	jp DisplayListMenuIDLoop.buttonAPressed
 .itemList

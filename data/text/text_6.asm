@@ -35,24 +35,39 @@ _ItemUseBallText05::
 	text_end
 
 _ItemUseBallText07::
-	text_ram wBoxMonNicks
-	text " was"
-	line "transferred to"
+	text_far _TransferredToBoxText
+	text_start
 	cont "BILL's PC!"
 	prompt
 
 _ItemUseBallText08::
+	text_far _TransferredToBoxText
+	text_start
+	cont "someone's PC!"
+	prompt
+
+_TransferredToBoxText::
 	text_ram wBoxMonNicks
 	text " was"
 	line "transferred to"
-	cont "someone's PC!"
+	cont "BOX @"
+	text_ram wBoxNumString
+	text " of@"
+	text_end
+
+_AutomaticBoxSwitchText::
+	text "BOX @"
+	text_decimal wBoxNumString, 1, 2
+	text " is Full!"
+	line "Switching to"
+	cont "BOX @"
+	text_decimal wBoxNumString + 1, 1, 2
+	text "!"
 	prompt
 
 _NoBoxSlotsLeftText::
 	text "Your BOX is now"
 	line "full."
-	para "Time to change"
-	line "boxes!"
 	prompt
 
 _ItemUseBallText06::

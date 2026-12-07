@@ -19,6 +19,7 @@ CheckIceCavernCollisionFromBackup::
 	ld de, wTileMapBackup2 - wTileMap
 
 CheckIceCavernCollision:
+; DE selects the live map or the screen saved behind the menu.
 	ld a, [wSpritePlayerStateData1FacingDirection]
 	cp SPRITE_FACING_DOWN
 	jr z, .down
@@ -28,6 +29,14 @@ CheckIceCavernCollision:
 	jr z, .left
 	cp SPRITE_FACING_RIGHT
 	jr nz, .noCollision
+	ld a, d
+	or e
+	jr z, .right
+; Buffer 2 contains the Start menu here, not the original map tiles.
+	ld hl, wIceCavernMenuRightTiles
+	ld bc, 0
+	jr .scanDestination
+.right
 	hlcoord 10, 8
 	jr .checkDestination
 .left
@@ -40,25 +49,16 @@ CheckIceCavernCollision:
 	hlcoord 8, 10
 .checkDestination
 	add hl, de
-	ld a, [hli]
-	call .isSolidTile
-	ret c
-	ld a, [hli]
-	call .isSolidTile
-	ret c
 	ld bc, SCREEN_WIDTH - 2
-	add hl, bc
-	ld a, [hli]
-	call .isSolidTile
-	ret c
-	ld a, [hl]
-	call .isSolidTile
+.scanDestination
+	call .checkSolidSquare
 	ret c
 	ld a, [wSpritePlayerStateData1FacingDirection]
 	cp SPRITE_FACING_DOWN
 	jr z, .checkDownLedge
 	cp SPRITE_FACING_UP
 	jr nz, .noCollision
+; Ledge graphics occupy the upper row of a movement square.
 	hlcoord 8, 8
 	add hl, de
 	call .hasLedgeTile
@@ -80,6 +80,25 @@ CheckIceCavernCollision:
 .noCollision
 	and a
 	ret
+.checkMapSolidSquare
+; DE carries the tilemap pointer across the bank switch.
+	ld h, d
+	ld l, e
+	ld bc, SCREEN_WIDTH - 2
+.checkSolidSquare
+; Check all four graphics tiles in the destination movement square.
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	add hl, bc
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	ld a, [hl]
+	jr .isSolidTile
 .isSolidTile
 	cp $2b
 	jr c, .noCollision
@@ -102,6 +121,64 @@ CheckIceCavernCollision:
 	ret z
 	cp $2a
 	ret
+
+PUSHS
+SECTION "Ice Cavern Field Collision", ROMX
+
+CheckIceCavernBoulderCollision::
+	ld hl, TilePairCollisionsLand
+	call CheckForTilePairCollisions2
+	ret c
+	ld a, [wCurMapTileset]
+	cp ICE_CAVERN
+	jr nz, .noCollision
+; A boulder moves into the square two steps in front of the player.
+	ld a, [wSpritePlayerStateData1FacingDirection]
+	cp SPRITE_FACING_DOWN
+	jr z, .down
+	cp SPRITE_FACING_UP
+	jr z, .up
+	cp SPRITE_FACING_LEFT
+	jr z, .left
+	cp SPRITE_FACING_RIGHT
+	jr nz, .noCollision
+	hlcoord 12, 8
+	jr .checkSquare
+.left
+	hlcoord 4, 8
+	jr .checkSquare
+.up
+	hlcoord 8, 4
+	jr .checkSquare
+.down
+	hlcoord 8, 12
+.checkSquare
+	ld d, h
+	ld e, l
+	farjp CheckIceCavernCollision.checkMapSolidSquare
+.noCollision
+	and a
+	ret
+
+GetTileAndCoordsForDialogue::
+	farcall _GetTileAndCoordsInFrontOfPlayer
+	ldh a, [hTextID]
+	and a
+	ret nz
+	ld a, [wCurMapTileset]
+	cp ICE_CAVERN
+	ret nz
+; The Start menu covers the square immediately to the player's right.
+	hlcoord 10, 8
+	ld de, wIceCavernMenuRightTiles
+	ld bc, 2
+	call CopyData
+	hlcoord 10, 9
+	ld de, wIceCavernMenuRightTiles + 2
+	ld bc, 2
+	jp CopyData
+
+POPS
 
 CheckSurfingAllowedFromBackup::
 	farcall IsSurfingAllowed

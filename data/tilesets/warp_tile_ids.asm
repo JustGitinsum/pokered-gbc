@@ -66,11 +66,10 @@ ENDM
 .InteriorWarpTileIDs:
 	warp_tiles $15, $55, $04
 
+.IceCavernWarpTileIDs:
+	db $40 ; new hole tile; remaining warp tiles are shared with Cavern
 .CavernWarpTileIDs:
 	warp_tiles $18, $1A, $22
-
-.IceCavernWarpTileIDs:
-	warp_tiles $18, $1A, $22, $40
 
 .LobbyWarpTileIDs:
 	warp_tiles $1A, $1C, $38

@@ -34,6 +34,25 @@ AutoSaveOnMapChange::
 	ld a, [wStatusFlags6]
 	and (1 << BIT_FLY_WARP) | (1 << BIT_DUNGEON_WARP)
 	ret nz
+	ld a, [wBattleBoxSavePending]
+	and a
+	jr z, .checkMapChange
+	ld a, [wCurOpponent]
+	and a
+	ret nz ; a map script has queued another battle
+	; Let the Safari Zone game-over warp finish before saving the last ball.
+	CheckEvent EVENT_IN_SAFARI_ZONE
+	jr z, .saveBoxSwitch
+	ld a, [wNumSafariBalls]
+	and a
+	ret z
+.saveBoxSwitch
+	xor a
+	ld [wBattleBoxSavePending], a
+	ld a, [wCurMap]
+	ld [wAutoSaveLastMap], a
+	jr .save
+.checkMapChange
 	ld a, [wCurMap]
 	ld b, a
 	ld a, [wAutoSaveLastMap]
@@ -49,6 +68,7 @@ AutoSaveOnMapChange::
 	ld a, [wExtraOptions]
 	bit BIT_AUTO_SAVE, a
 	ret z
+.save
 	; No prompts, delays, or save jingle; this is the same full writer as manual save.
 	callfar SaveSAVtoSRAM
 	ret
@@ -62,4 +82,5 @@ AutoSaveBankswitch::
 
 SECTION "Auto Save RAM", WRAM0
 wAutoSaveLastMap:: db
+wBattleBoxSavePending:: db
 POPS

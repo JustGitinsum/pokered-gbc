@@ -663,6 +663,9 @@ ShowLearnsetFromStatus::
 
 ; Deposit screen: START shows the status screen of the selected #MON.
 PCStartPressed::
+	ld a, [wPCSwitchSource]
+	and a
+	ret nz
 	ld a, [wPCDualList]
 	and a
 	ret z
@@ -740,6 +743,9 @@ PCSideSwitch::
 ; UP or B moves back. Returns carry with wPCDualList = 4 (CHANGE BOX) or 5 (SEE YA)
 ; if one of them was chosen.
 PCBottomMenu::
+	ld a, [wPCSwitchSource]
+	and a
+	ret nz
 	ld a, [wPCDualList]
 	and a
 	ret z
@@ -895,6 +901,7 @@ PCDrawBothLists::
 	call PCSetupListSide
 	call PrintListMenuEntries
 	pop de
+	call DrawPCSwitchMarker ; preserves both scroll offsets
 	ld a, [wPCListSide]
 	and a
 	ld a, d
@@ -903,7 +910,7 @@ PCDrawBothLists::
 .restoreScroll
 	ld [wListScrollOffset], a
 	ld a, [wPCListSide]
-	; fall through to restore the list the cursor is in
+	; fall through to restore the active list
 
 ; a = 0 for the party list, 1 for the box list
 PCSetupListSide:
@@ -922,6 +929,34 @@ PCSetupListSide:
 	ld [wListMenuID], a
 	ld a, [hl]
 	ld [wListCount], a
+	ret
+
+; d/e are the party/box scroll offsets and are preserved for the caller.
+DrawPCSwitchMarker:
+	ld a, [wPCSwitchSource]
+	and a
+	ret z
+	bit 7, a
+	jr nz, .box
+	dec a
+	sub d
+	ret c
+	cp PC_LIST_VISIBLE_ROWS
+	ret nc
+	hlcoord 0, 1
+	jr .draw
+.box
+	and $7f
+	dec a
+	sub e
+	ret c
+	cp 5
+	ret nc
+	hlcoord 8, 1
+.draw
+	ld bc, 2 * SCREEN_WIDTH
+	call AddNTimes
+	ld [hl], "▷"
 	ret
 
 ; Bill's PC list icons. Called on every redraw of the list, with the LCD on.

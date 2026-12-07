@@ -361,8 +361,7 @@ CheckForCollisionWhenPushingBoulder:
 	jr z, .done ; if the tile two steps ahead is not passable
 	cp c
 	jr nz, .loop
-	ld hl, TilePairCollisionsLand
-	call CheckForTilePairCollisions2
+	farcall CheckIceCavernBoulderCollision
 	ld a, $ff
 	jr c, .done ; if there is an elevation difference between the current tile and the one two steps ahead
 	ld a, [wTileInFrontOfBoulderAndBoulderCollisionResult]

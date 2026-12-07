@@ -173,6 +173,8 @@ SECTION "Bill's PC", ROMX
 
 INCLUDE "engine/pokemon/bills_pc.asm"
 
+INCLUDE "engine/pokemon/pc_switch.asm"
+
 
 SECTION "Battle Engine 3", ROMX
 

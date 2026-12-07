@@ -130,6 +130,7 @@ InitOptions:
 	ld a, $ff
 	ld [wAutoSaveLastMap], a
 	xor a
+	ld [wBattleBoxSavePending], a
 	ld [wExtraOptions], a
 	ld a, 1 << BIT_FAST_TEXT_DELAY
 	ld [wLetterPrintingDelayFlags], a

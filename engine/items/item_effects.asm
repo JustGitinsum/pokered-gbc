@@ -122,7 +122,28 @@ ItemUseBall:
 	jr nz, .canUseBall
 	ld a, [wBoxCount] ; is box full?
 	cp MONS_PER_BOX
-	jp z, BoxFullCannotThrowBall
+	jr c, .canUseBall
+	ld a, [wCurrentBoxNum]
+	push af
+	callfar SwitchToNextAvailableBox
+	pop de
+	jp nc, BoxFullCannotThrowBall
+	push de
+	call RunDefaultPaletteCommand
+	call LoadScreenTilesFromBuffer1
+	pop de
+	; Keep the ball name intact. Transfer text formats this scratch as a
+	; terminated box-number string after capture.
+	ld a, d
+	and $7f
+	inc a
+	ld [wBoxNumString], a
+	ld a, [wCurrentBoxNum]
+	and $7f
+	inc a
+	ld [wBoxNumString + 1], a
+	ld hl, AutomaticBoxSwitchText
+	call PrintText
 
 .canUseBall
 	xor a
@@ -503,7 +524,7 @@ ItemUseBall:
 	ld [wPokedexNum], a
 	ld a, [wBattleType]
 	dec a ; is this the old man battle?
-	jr z, .oldManCaughtMon ; if so, don't give the player the caught Pokémon
+	jp z, .oldManCaughtMon ; if so, don't give the player the caught Pokémon
 
 	ld hl, ItemUseBallText05
 	call PrintText
@@ -548,6 +569,7 @@ ItemUseBall:
 .sendToBox
 	call ClearSprites
 	call SendNewMonToBox
+	callfar GetCurrentBoxNumString
 	ld hl, ItemUseBallText07
 	CheckEvent EVENT_MET_BILL
 	jr nz, .printTransferredToPCText
@@ -580,6 +602,10 @@ ItemUseBall:
 	ld [wItemQuantity], a
 	jp RemoveItemFromInventory
 
+AutomaticBoxSwitchText:
+	text_far _AutomaticBoxSwitchText
+	text_end
+
 ItemUseBallText00:
 ;"It dodged the thrown ball!"
 ;"This pokemon can't be caught"
@@ -609,16 +635,16 @@ ItemUseBallText05:
 	text_promptbutton
 	text_end
 ItemUseBallText07:
-;"X was transferred to Bill's PC"
+;"X was transferred to BOX N of BILL's PC!"
 	text_far _ItemUseBallText07
 	text_end
 ItemUseBallText08:
-;"X was transferred to someone's PC"
+;"X was transferred to BOX N of someone's PC!"
 	text_far _ItemUseBallText08
 	text_end
 
 NoBoxSlotsLeftText:
-;"0 slots left in Box X! Time to change boxes!"
+; The next attempt checks other boxes; no manual change is required.
 	text_far _NoBoxSlotsLeftText
 	text_end
 

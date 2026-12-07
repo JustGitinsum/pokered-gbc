@@ -72,7 +72,7 @@ DisplayChangeBoxMenu:
 
 	callfar GetMonCountsForAllBoxes
 
-	hlcoord 8, 1
+	hlcoord 7, 1
 	ld de, wBoxMonCounts
 	ld bc, SCREEN_WIDTH
 	ld a, NUM_BOXES
@@ -85,13 +85,18 @@ DisplayChangeBoxMenu:
 	push af
 	ld de, BoxText
 	call PlaceString 
-	lb bc, 0, 3
+	lb bc, 0, 4
 	add hl, bc
 	pop af
 	ld de, wSum
 	ld [de], a
-	lb bc, 1, 2
+	; Reserve two columns even for one digit, keeping icons/counts aligned.
+	push hl
+	lb bc, LEFT_ALIGN | 1, 2
 	call PrintNumber
+	pop hl
+	inc hl
+	inc hl
 	pop de
 	ld a, [de]
 	and a ; is the box empty?
@@ -110,7 +115,7 @@ DisplayChangeBoxMenu:
 	ld [de], a
 	lb bc, 1, 2
 	call PrintNumber
-	ld de, BoxOutOf20
+	ld de, BoxCapacityText
 	call PlaceString
 	pop de
 .boxEmpty
@@ -173,7 +178,7 @@ DrawCurrentBoxPrompt::
 	push af
 	and a
 	jr z, .noBallTile
-	cp 20
+	cp MONS_PER_BOX
 	ld a, $78 ; normal pokeball tile
 	jr nz, .loadBallTile
 	ld a, $77 ; x over pokeball tile
@@ -187,15 +192,15 @@ DrawCurrentBoxPrompt::
 	ld [de], a
 	lb bc, 1, 2
 	call PrintNumber
-	ld de, BoxOutOf20
+	ld de, BoxCapacityText
 	jp PlaceString
 
 BoxText:
 	db " BOX @"
 BoxWithArrowsText:
 	db "◀BOX▶@"
-BoxOutOf20:
-	db "/20@"
+BoxCapacityText:
+	db "/{d:MONS_PER_BOX}@"
 
 ; Redraws the "BOX" label of the box prompt drawn at (13, 13) on the PC screen.
 ; d = 0: plain label, nonzero: label with left/right arrows (CHANGE BOX is highlighted)

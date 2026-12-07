@@ -1,3 +1,5 @@
+; Slots are mapped in IceCavernPalSet: GRAY is brown, BROWN is ice blue.
+; Each entry corresponds to one 8x8 tile, in tile ID order.
 	tilepal 0, BROWN, BROWN, BROWN, BROWN, BROWN, BROWN, BROWN, BROWN
 	tilepal 0, GRAY, GRAY, GRAY, GRAY, BROWN, BROWN, GRAY, GRAY
 	tilepal 0, BROWN, BROWN, BROWN, BROWN, WATER, BROWN, BROWN, BROWN

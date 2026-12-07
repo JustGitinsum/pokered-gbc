@@ -60,6 +60,7 @@ Cavern_Coll::
 	coll_tiles $05, $15, $18, $1a, $20, $21, $22, $2a, $2d, $30
 
 IceCavern_Coll::
+	; $40 is the lower-left tile of the new hole; the upper tiles are decorative.
 	coll_tiles $01, $05, $06, $15, $18, $1a, $20, $21, $22, $24, $29, $2a, $32, $33, $34, $35, $36, $40
 
 	coll_tiles ; unused

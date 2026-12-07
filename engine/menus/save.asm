@@ -330,7 +330,7 @@ CalcIndividualBoxCheckSums:
 	ret
 
 GetBoxSRAMLocation:
-; in: a = box num
+; uses the 0-based box number in wCurrentBoxNum (ignoring its changed-box flag)
 ; out: b = box SRAM bank, hl = pointer to start of box
 	ld hl, BoxSRAMPointerTable
 	ld a, [wCurrentBoxNum]
@@ -450,6 +450,12 @@ SaveBoxChangeSilently:
 	ret
 
 ChangeBoxData::
+	call StoreCurrentBoxAndSelectNewBox
+	ld de, wBoxDataStart
+	jp CopyBoxToOrFromSRAM ; copy new box from SRAM to WRAM
+
+StoreCurrentBoxAndSelectNewBox:
+; d = destination box; returns its SRAM bank in b and address in hl
 	push de
 	call GetBoxSRAMLocation
 	ld e, l
@@ -460,9 +466,58 @@ ChangeBoxData::
 	ld a, d
 	set BIT_HAS_CHANGED_BOXES, a
 	ld [wCurrentBoxNum], a
-	call GetBoxSRAMLocation
+	jp GetBoxSRAMLocation
+
+; Current box must be full. Carry means switched; clear means all boxes full.
+; Does not save battle state.
+SwitchToNextAvailableBox::
+	ld hl, wCurrentBoxNum
+	bit BIT_HAS_CHANGED_BOXES, [hl]
+	call z, EmptyAllSRAMBoxes
+	call GetMonCountsForAllBoxes
+	ld a, [wCurrentBoxNum]
+	and $7f
+	ld d, a
+	ld e, NUM_BOXES - 1
+	; GetMonCountsForAllBoxes leaves hl on the current box's count.
+.next
+	inc d
+	inc hl
+	ld a, d
+	cp NUM_BOXES
+	jr c, .check
+	ld d, 0
+	ld hl, wBoxMonCounts
+.check
+	ld a, [hl]
+	cp MONS_PER_BOX
+	jr c, .switch
+	dec e
+	jr nz, .next
+	and a
+	ret
+.switch
+	call StoreCurrentBoxAndSelectNewBox
 	ld de, wBoxDataStart
-	jp CopyBoxToOrFromSRAM ; copy new box from SRAM to WRAM
+	; Keep the destination in SRAM too: the existing save still points to
+	; its original current-box snapshot until the next normal save.
+	call CopyBoxData
+	call SAVGoodChecksum
+	ld a, 1
+	ld [wBattleBoxSavePending], a
+	scf
+	ret
+
+CopyBoxData:
+; copy an entire box from hl to de with b as the SRAM bank; leaves SRAM enabled
+	ld a, RAMG_SRAM_ENABLE
+	ld [rRAMG], a
+	ld a, $1
+	ld [rBMODE], a
+	ld a, b
+	ld [rRAMB], a
+	ld bc, wBoxDataEnd - wBoxDataStart
+	jp CopyData
 
 
 ; WhenYouChangeBoxText:
@@ -472,14 +527,7 @@ ChangeBoxData::
 CopyBoxToOrFromSRAM:
 ; copy an entire box from hl to de with b as the SRAM bank
 	push hl
-	ld a, RAMG_SRAM_ENABLE
-	ld [rRAMG], a
-	ld a, $1
-	ld [rBMODE], a
-	ld a, b
-	ld [rRAMB], a
-	ld bc, wBoxDataEnd - wBoxDataStart
-	call CopyData
+	call CopyBoxData
 	pop hl
 
 ; mark the memory that the box was copied from as am empty box
@@ -637,6 +685,7 @@ EmptySRAMBox:
 	ret
 
 GetMonCountsForAllBoxes:
+; Returns hl pointing at the active box's WRAM count in wBoxMonCounts.
 	ld hl, wBoxMonCounts
 	push hl
 	ld a, RAMG_SRAM_ENABLE

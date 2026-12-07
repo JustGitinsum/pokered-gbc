@@ -96,6 +96,7 @@ LogOffPCText:     db "LOG OFF@"
 ; two values pushed here are restored by ExitBillsPC.
 BillsPC_::
 	xor a
+	ld [wPCSwitchSource], a
 	ldh [hUnusedCoinsByte], a ; no unsaved box change
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
@@ -164,7 +165,7 @@ ExitBillsPC:
 ; with CHANGE BOX / SEE YA! in the bottom text box. Every action returns here to redraw.
 ; wPCDualList values used on this screen:
 ;   1 = normal, 2 = list switch requested, 3 = skip full redraw on next display,
-;   4 = CHANGE BOX chosen, 5 = SEE YA! chosen, 6 = SELECT quick-move (skips the sub-menu)
+;   4 = CHANGE BOX chosen, 5 = SEE YA! chosen, 6 = SELECT switch (skips the sub-menu)
 ; wPCListSide: 0 = party list active, 1 = box list active.
 ; wPCOtherScroll/wPCOtherCursor hold the scroll/cursor of the inactive list.
 BillsPCMain:
@@ -187,12 +188,23 @@ BillsPCMain:
 .gotList
 	ld [wParentMenuItem], a
 	call DisplayMonListMenu
-	jr nc, .chose
+	jp nc, .chose
 	ld a, [wPCDualList]
+	cp 6 ; SELECT on CANCEL or an empty list
+	jr z, .exitPC
 	cp 2 ; switching lists?
 	jr z, .switchLists
 	cp 4 ; CHANGE BOX or SEE YA?
 	jr nc, .bottomChoice
+	ld a, [wPCSwitchSource]
+	and a
+	jr z, .exitPC
+	xor a
+	ld [wPCSwitchSource], a
+	ld a, 3
+	ld [wPCDualList], a
+	jp .showList
+.exitPC
 	xor a
 	ld [wPCDualList], a
 	jp ExitBillsPC
@@ -229,7 +241,7 @@ BillsPCMain:
 	ld a, [wPCListSide]
 	xor 1
 	ld [wPCListSide], a
-	jr .showList
+	jp .showList
 .exchange
 	ld a, [de]
 	ld b, [hl]
@@ -238,43 +250,54 @@ BillsPCMain:
 	ld [de], a
 	ret
 .chose
+	ld a, [wPCSwitchSource]
+	and a
+	jr z, .normalChoice
+	callfar SwitchPCMons
+	xor a
+	ld [wPCSwitchSource], a
+	jp BillsPCMain
+.normalChoice
+	ld a, [wPCDualList]
+	cp 6
+	jr z, .beginSwitch
+	call OpenPCSubMenu
+	jp nc, .showList
+	ld a, [wCurrentMenuItem]
+	cp 1 ; SWITCH
+	jr z, .startSwitch
+	call LoadScreenTilesFromBuffer2
 	ld a, [wPCListSide]
 	and a
 	jp nz, .withdrawChosen
-	ld a, [wPartyCount]
-	dec a
-	jr nz, .partyLargeEnough
-	ld hl, CantDepositLastMonText
-	call PrintTextKeepScreen
-	jp .showList
-.partyLargeEnough
 	ld a, [wBoxCount]
 	cp MONS_PER_BOX
-	jr nz, .boxNotFull
-	ld hl, BoxFullText
+	; A switch keeps the party count unchanged, even for the last party mon.
+	jr z, .beginSwitch
+	ld a, [wPartyCount]
+	dec a
+	jr nz, .confirmed
+	ld hl, CantDepositLastMonText
 	call PrintTextKeepScreen
-	jp .showList
-.boxNotFull
-	ld a, [wPCDualList]
-	cp 6
-	jr z, .confirmed ; SELECT: deposit without the sub-menu
-	call OpenPCSubMenu
-	jr c, .confirmed
 	jp .showList
 .withdrawChosen
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
-	jr nz, .partyHasRoom
-	ld hl, CantTakeMonText
-	call PrintTextKeepScreen
-	jp .showList
-.partyHasRoom
-	ld a, [wPCDualList]
-	cp 6
-	jp z, DoBillsPCWithdraw ; SELECT: withdraw without the sub-menu
-	call OpenPCSubMenu
-	jp nc, .showList
+	jr z, .beginSwitch
 	jp DoBillsPCWithdraw
+.startSwitch
+	call LoadScreenTilesFromBuffer2
+.beginSwitch
+	ld a, [wWhichPokemon]
+	inc a
+	ld b, a
+	ld a, [wPCListSide] ; 0/1 becomes bit 7 of the encoded slot
+	rrca
+	or b
+	ld [wPCSwitchSource], a
+	ld a, 3
+	ld [wPCDualList], a
+	jp .showList
 .confirmed
 	farcall PlayCryNoWait
 	ld a, PARTY_TO_BOX
@@ -283,22 +306,24 @@ BillsPCMain:
 	xor a
 	ld [wRemoveMonFromBox], a
 	call RemovePokemon
+	jp BillsPCMain ; stay on the PC screen
+
+GetCurrentBoxNumString::
+; Format the 0-based index as a 1-based, terminated string for PC/capture text.
 	ld hl, wBoxNumString
 	ld a, [wCurrentBoxNum]
 	and $7f
-	cp 9
+	inc a
+	cp 10
 	jr c, .singleDigitBoxNum
-	sub 9
+	sub 10
 	ld [hl], "1"
 	inc hl
-	add "0"
-	jr .next
 .singleDigitBoxNum
-	add "1"
-.next
+	add "0"
 	ld [hli], a
 	ld [hl], "@"
-	jp BillsPCMain ; stay on the PC screen
+	ret
 
 ; Prints hl on the deposit screen, then restores the screen so no redraw is needed.
 PrintTextKeepScreen:
@@ -311,7 +336,7 @@ PrintTextKeepScreen:
 	ld [wPCDualList], a
 	ret
 
-; Opens the DEPOSIT/WITHDRAW/STATS box on the deposit screen. Returns carry if an
+; Opens the action menu on the deposit screen. Returns carry if an
 ; option was chosen. On cancel, the list position and screen are restored and the
 ; next DisplayMonListMenu skips the full redraw.
 OpenPCSubMenu:
@@ -328,8 +353,8 @@ OpenPCSubMenu:
 	ld [wPartyAndBillsPCSavedMenuItem], a
 	jr nc, .cancel
 	ld a, [wCurrentMenuItem]
-	cp 2 ; RELEASE?
-	ret nz ; DEPOSIT/WITHDRAW, carry is still set
+	cp 3 ; RELEASE?
+	ret nz ; DEPOSIT/WITHDRAW or SWITCH, carry is still set
 	call LoadScreenTilesFromBuffer2
 	ld a, [wPCListSide]
 	and a
@@ -462,12 +487,11 @@ KnowsHMMove::
 HMMoveArray:
 INCLUDE "data/moves/hm_moves.asm"
 
-; Draws the DEPOSIT/WITHDRAW, STATS, RELEASE, CANCEL box and handles it.
-; Returns carry if DEPOSIT/WITHDRAW/RELEASE was chosen (wCurrentMenuItem 0 or 2).
+; Returns carry for DEPOSIT/WITHDRAW, SWITCH, or RELEASE.
 DisplayDepositWithdrawMenu:
 	call SaveScreenTilesToBuffer2 ; lets a cancel restore the screen without a redraw
-	hlcoord 9, 8
-	lb bc, 8, 9 ; box with DEPOSIT/WITHDRAW, STATS, RELEASE, CANCEL
+	hlcoord 9, 6
+	lb bc, 10, 9
 	call TextBoxBorder
 	ld a, [wParentMenuItem]
 	and a ; deposit list (1) or withdraw list (0)?
@@ -475,19 +499,20 @@ DisplayDepositWithdrawMenu:
 	jr nz, .next
 	ld de, WithdrawPCText
 .next
+	hlcoord 11, 8
+	call PlaceString
+	ld de, SwitchStatsReleaseCancelPCText
 	hlcoord 11, 10
 	call PlaceString
-	ld de, StatsReleaseCancelPCText
-	hlcoord 11, 12
-	call PlaceString
 	ld hl, wTopMenuItemY
-	ld a, 10
+	ld a, 8
 	ld [hli], a ; wTopMenuItemY
-	ld [hli], a ; wTopMenuItemX (also 10)
+	ld a, 10
+	ld [hli], a ; wTopMenuItemX
 	xor a
 	ld [hli], a ; wCurrentMenuItem
 	inc hl
-	ld a, 3
+	ld a, 4
 	ld [hli], a ; wMaxMenuItem
 	ld a, PAD_A | PAD_B
 	ld [hli], a ; wMenuWatchedKeys
@@ -506,9 +531,11 @@ DisplayDepositWithdrawMenu:
 	and a
 	jr z, .choseDepositWithdraw
 	dec a
+	jr z, .choseDepositWithdraw ; SWITCH
+	dec a
 	jr z, .viewStats
 	ld a, [wCurrentMenuItem]
-	cp 2 ; RELEASE?
+	cp 3 ; RELEASE?
 	jr z, .choseDepositWithdraw
 .exit
 	and a ; clear carry; the deposit screen keeps its icons
@@ -532,8 +559,9 @@ DisplayDepositWithdrawMenu:
 
 DepositPCText:  db "DEPOSIT@"
 WithdrawPCText: db "WITHDRAW@"
-StatsReleaseCancelPCText:
-	db   "STATS"
+SwitchStatsReleaseCancelPCText:
+	db   "SWITCH"
+	next "STATS"
 	next "RELEASE"
 	next "CANCEL@"
 
@@ -551,14 +579,6 @@ CantDepositLastMonText:
 
 CantReleaseLastMonText:
 	text_far _CantReleaseLastMonText
-	text_end
-
-BoxFullText:
-	text_far _BoxFullText
-	text_end
-
-CantTakeMonText:
-	text_far _CantTakeMonText
 	text_end
 
 OnceReleasedText:

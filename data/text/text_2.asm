@@ -1585,11 +1585,6 @@ _CantDepositLastMonText::
 	line "the last #MON!"
 	prompt
 
-_BoxFullText::
-	text "Oops! This Box is"
-	line "full of #MON."
-	prompt
-
 _MonIsTakenOutText::
 	text_ram wStringBuffer
 	text " is"
@@ -1602,14 +1597,6 @@ _MonIsTakenOutText::
 _NoMonText::
 	text "What? There are"
 	line "no #MON here!"
-	prompt
-
-_CantTakeMonText::
-	text "You can't take"
-	line "any more #MON."
-
-	para "Deposit #MON"
-	line "first."
 	prompt
 
 _ReleaseWhichMonText::

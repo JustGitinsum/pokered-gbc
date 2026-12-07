@@ -1,5 +1,25 @@
 # pokered-gbc
 
+When a capture attempt finds both the party and current PC box full, it
+automatically switches to the next box with space, wrapping from Box 12 to
+Box 1. If all boxes are full, the ball is not used. This also applies to
+Safari Balls; the old-man tutorial is unchanged. After an automatic box
+switch, the game saves once battle and any following map scripts or warps
+have finished, even if AUTO SAVE is off. This saves all current progress.
+An automatic switch announces the full box and the destination box before
+the ball is thrown. Filling a box shows a warning without asking for a
+manual box change.
+Capture transfer messages show the destination box number for both BILL's
+PC and someone's PC.
+The Change Box menu uses compact BOX1-BOX12 labels and displays the current
+box capacity (18) in both the list and current-box panel.
+BILL's PC shows party icons and levels without names; the box list retains
+Pokemon names and levels.
+Choose SWITCH on either list, then select another Pokemon in the party or
+current box to exchange their positions. B cancels the switch.
+SELECT starts a switch directly. DEPOSIT or WITHDRAW also starts a switch
+when its destination is full.
+
 Pokemon Center link receptionists offer a choice of multiplayer or offline
 Wonder Trade. Multiplayer retains the usual Cable Club requirements.
 Received Pokemon match the offered Pokemon's level. Level evolutions use
