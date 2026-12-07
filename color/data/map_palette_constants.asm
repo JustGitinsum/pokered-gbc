@@ -35,10 +35,10 @@
 	const FOREST_TREES      ; 21
 	const ALT_TEXTBOX_PAL   ; 22: used in areas with skeleton pokemon
 	const INDOOR_PURPLE     ; 23
+	const ICE_CAVERN_BLUE   ; 24
+	const ICE_CAVERN_BROWN  ; 25
 
 	; These are unused
-	const MAP_PALETTE_24    ; 24
-	const MAP_PALETTE_25    ; 25
 	const MAP_PALETTE_26    ; 26
 	const MAP_PALETTE_27    ; 27
 	const MAP_PALETTE_28    ; 28

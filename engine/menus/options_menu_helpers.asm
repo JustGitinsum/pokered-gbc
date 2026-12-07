@@ -1,17 +1,10 @@
-; Select the move-name list from wOptions and load the move in wNamedObjectIndex.
+; Load the move in wNamedObjectIndex.
 GetMoveName_::
-	ASSERT BANK(MoveNames) == BANK(MoveNamesLowercase)
-	ld a, [wOptions]
-	bit BIT_MOVE_NAMES_LOWERCASE, a
 	ld a, MOVE_NAME
-	jr z, .uppercase
-	ld a, MOVE_NAME_LOWERCASE
-.uppercase
 	ld [wNameListType], a
 	ld a, [wNamedObjectIndex]
 	ld [wNameListIndex], a
-	; Both tables share one bank and use the same move-ID ordering.
-	ld a, BANK(MoveNamesLowercase)
+	ld a, BANK(MoveNames)
 	ld [wPredefBank], a
 	call GetName
 	ld de, wNameBuffer
@@ -32,14 +25,11 @@ SetOptionsFromCursorPositions::
 	ld a, [hl]
 	ld d, a
 	ASSERT (TEXT_DELAY_FAST | TEXT_DELAY_MEDIUM | TEXT_DELAY_SLOW) & ~TEXT_DELAY_MASK == 0
-	; These four contiguous choices map to bits 7..4; choice 10 sets the bit.
+	; Battle choices map to bits 7 and 6; choice 10 sets the bit.
 	ASSERT wOptionsBattleStyleCursorX == wOptionsBattleAnimCursorX + 1
-	ASSERT wOptionsMoveNameCaseCursorX == wOptionsBattleAnimCursorX + 2
-	ASSERT wOptionsNicknamesCursorX - wOptionsBattleAnimCursorX == 3
 	ASSERT BIT_BATTLE_ANIMATION == 7 && BIT_BATTLE_SHIFT == 6
-	ASSERT BIT_MOVE_NAMES_LOWERCASE == 5 && BIT_HIDE_NICKNAMES == 4
 	ld hl, wOptionsBattleAnimCursorX
-	ld b, 4
+	ld b, 2
 	ld e, 1 << BIT_BATTLE_ANIMATION
 .optionFlags
 	ld a, [hli]
@@ -52,26 +42,24 @@ SetOptionsFromCursorPositions::
 	srl e
 	dec b
 	jr nz, .optionFlags
+	ld a, [wOptionsNicknamesCursorX]
+	cp 1
+	jr z, .autoRun
+	set BIT_HIDE_NICKNAMES, d
+.autoRun
+	ld a, [wOptionsAutoRunCursorX]
+	cp 1
+	jr nz, .storeOptions
+	set BIT_AUTO_RUN, d
+.storeOptions
 	ld a, d
 	ld [wOptions], a
-	; Extended choices use the opposite polarity: choice 1 sets bits 0..3.
-	ASSERT wOptionsMonNameCaseCursorX == wOptionsItemNameCaseCursorX + 1
-	ASSERT wOptionsTrainerNameCaseCursorX == wOptionsItemNameCaseCursorX + 2
-	ASSERT wOptionsAutoSaveCursorX - wOptionsItemNameCaseCursorX == 3
-	ASSERT BIT_ITEM_NAMES_UPPERCASE == 0 && BIT_MON_NAMES_UPPERCASE == 1
-	ASSERT BIT_TRAINER_NAMES_UPPERCASE == 2 && BIT_AUTO_SAVE == 3
-	ld hl, wOptionsItemNameCaseCursorX
-	ld b, 4
-	ld d, 0
-.extendedFlags
-	ld a, [hli]
-	cp 2 ; carry for choice 1, clear for choice 10
-	rr d
-	dec b
-	jr nz, .extendedFlags
-	swap d ; the four shifts assembled the flags in the high nibble
-	ld a, d
-	ld [wNameCaseOptions], a
+	ld hl, wExtraOptions
+	res BIT_AUTO_SAVE, [hl]
+	ld a, [wOptionsAutoSaveCursorX]
+	cp 1
+	ret nz
+	set BIT_AUTO_SAVE, [hl]
 	ret
 
 ; Retain the original choice encodings; they no longer control cursor placement.
@@ -88,7 +76,7 @@ SetCursorPositionsFromOptions::
 	ld a, [hl]
 	ld [wOptionsTextSpeedCursorX], a ; text speed cursor X coordinate
 	ld hl, wOptionsBattleAnimCursorX
-	ld b, 4
+	ld b, 2
 .optionFlags
 	sla c
 	ld a, 1
@@ -98,22 +86,29 @@ SetCursorPositionsFromOptions::
 	ld [hli], a
 	dec b
 	jr nz, .optionFlags
-	ld a, [wNameCaseOptions]
-	ld c, a
-	ld hl, wOptionsItemNameCaseCursorX
-	ld b, 4
-.nameCaseLoop
-	srl c
-	ld a, 10 ; clear = Lower for names, Off for Auto Save
-	jr nc, .storeNameCase
+	ld a, [wOptions]
+	bit BIT_HIDE_NICKNAMES, a
 	ld a, 1
-.storeNameCase
-	ld [hli], a
-	dec b
-	jr nz, .nameCaseLoop
+	jr z, .storeNicknames
+	ld a, 10
+.storeNicknames
+	ld [wOptionsNicknamesCursorX], a
+	ld a, [wOptions]
+	bit BIT_AUTO_RUN, a
+	ld a, 10
+	jr z, .storeAutoRun
+	ld a, 1
+.storeAutoRun
+	ld [wOptionsAutoRunCursorX], a
+	ld a, [wExtraOptions]
+	bit BIT_AUTO_SAVE, a
+	ld a, 10
+	jr z, .storeAutoSave
+	ld a, 1
+.storeAutoSave
+	ld [wOptionsAutoSaveCursorX], a
 	ret
 
-; Redraw the entire page so no labels, values, or arrows survive a page switch.
 DrawOptionsPage::
 	call ClearScreen
 	hlcoord 0, 0
@@ -123,63 +118,36 @@ DrawOptionsPage::
 	ld [wTopMenuItemY], a
 	ld a, 7
 	ld [wTopMenuItemX], a
-	hlcoord 8, 17
+	hlcoord 2, 17
 	ld de, OptionMenuCancelText
 	call PlaceString
-	ld a, [wOptionsPage]
-	and a
-	jr nz, .secondPage
+	; Labels occupy every other row, in the same order as the descriptions.
+	ld bc, .labels
 	hlcoord 1, 1
-	ld de, TextSpeedOptionText
+	ld a, (.labelsEnd - .labels) / 2
+.labelLoop
+	push af
+	push hl
+	ld a, [bc]
+	ld e, a
+	inc bc
+	ld a, [bc]
+	ld d, a
+	inc bc
+	push bc
 	call PlaceString
-	hlcoord 1, 4
-	ld de, AutoSaveOptionText
-	call PlaceString
-	hlcoord 1, 7
-	ld de, BattleAnimationOptionText
-	call PlaceString
-	hlcoord 1, 10
-	ld de, BattleStyleOptionText
-	call PlaceString
-	hlcoord 1, 13
-	ld de, ShowNicknamesOptionText
-	call PlaceString
-	ld de, .next
-	hlcoord 15, 17
-	jp PlaceString
-.secondPage
-	hlcoord 1, 1
-	ld de, MoveNameCaseOptionText
-	call PlaceString
-	hlcoord 1, 4
-	ld de, ItemNameCaseOptionText
-	call PlaceString
-	hlcoord 1, 7
-	ld de, MonNameCaseOptionText
-	call PlaceString
-	hlcoord 1, 10
-	ld de, TrainerNameCaseOptionText
-	call PlaceString
-	ld de, .prev
-	hlcoord 2, 17
-	jp PlaceString
-.next
-	db "Next@"
-.prev
-	db "Prev@"
-
-; Each page has two footer entries: centered Done and its page-change control.
-ToggleOptionsFooter::
-	ld a, [wOptionsPage]
-	and a
-	ld b, 7 ^ 14
-	jr z, .toggle
-	ld b, 7 ^ 1
-.toggle
-	ld a, [wTopMenuItemX]
-	xor b
-	ld [wTopMenuItemX], a
+	pop bc
+	pop hl
+	ld de, 2 * SCREEN_WIDTH
+	add hl, de
+	pop af
+	dec a
+	jr nz, .labelLoop
 	ret
+.labels
+	dw TextSpeedOptionText, AutoSaveOptionText, AutoRunOptionText
+	dw ShowNicknamesOptionText, BattleAnimationOptionText, BattleShiftOptionText
+.labelsEnd
 
 ; Labels must share the drawing routine's ROM bank for PlaceString.
 TextSpeedOptionText:
@@ -188,26 +156,17 @@ AutoSaveOptionText:
 	db "AUTO SAVE@"
 BattleAnimationOptionText:
 	db "BATTLE ANIMATION@"
-BattleStyleOptionText:
-	db "BATTLE STYLE@"
-MoveNameCaseOptionText:
-	db "MOVE NAME CASE@"
-ItemNameCaseOptionText:
-	db "ITEM NAME CASE@"
-MonNameCaseOptionText:
-	db "#MON NAME CASE@"
-TrainerNameCaseOptionText:
-	db "TRAINER NAME CASE@"
+BattleShiftOptionText:
+	db "BATTLE SHIFT@"
 ShowNicknamesOptionText:
 	db "#MON NICKNAMES@"
+AutoRunOptionText:
+	db "AUTO RUN@"
 OptionMenuCancelText:
 	db "Done@"
 
 ; Center the eight-tile value field on screen; only the active row gets paired arrows.
 DrawSelectedOptionValues::
-	ld a, [wOptionsPage]
-	and a
-	jr nz, .moveNameCasePage
 	ld a, [wOptionsTextSpeedCursorX]
 	ld de, .fast
 	cp 1
@@ -226,26 +185,17 @@ DrawSelectedOptionValues::
 	jr z, .autoSave
 	ld de, .off
 .autoSave
-	hlcoord 6, 5
-	ld b, 5
+	hlcoord 6, 4
+	ld b, 4
 	call .drawValue
-	ld a, [wOptionsBattleAnimCursorX]
+	ld a, [wOptionsAutoRunCursorX]
 	ld de, .on
 	cp 1
-	jr z, .battleAnimation
+	jr z, .autoRun
 	ld de, .off
-.battleAnimation
-	hlcoord 6, 8
-	ld b, 8
-	call .drawValue
-	ld a, [wOptionsBattleStyleCursorX]
-	ld de, .shift
-	cp 1
-	jr z, .battleStyle
-	ld de, .set
-.battleStyle
-	hlcoord 6, 11
-	ld b, 11
+.autoRun
+	hlcoord 6, 6
+	ld b, 6
 	call .drawValue
 	ld a, [wOptionsNicknamesCursorX]
 	ld de, .show
@@ -253,50 +203,37 @@ DrawSelectedOptionValues::
 	jr z, .nicknames
 	ld de, .hide
 .nicknames
-	hlcoord 6, 14
-	ld b, 14
-	call .drawValue
-	jr .footer
-.moveNameCasePage
-	ld a, [wOptionsMoveNameCaseCursorX]
-	hlcoord 6, 2
-	ld b, 2
-	call .drawCase
-	ld a, [wOptionsItemNameCaseCursorX]
-	hlcoord 6, 5
-	ld b, 5
-	call .drawCase
-	ld a, [wOptionsMonNameCaseCursorX]
 	hlcoord 6, 8
 	ld b, 8
-	call .drawCase
-	ld a, [wOptionsTrainerNameCaseCursorX]
-	hlcoord 6, 11
-	ld b, 11
-	call .drawCase
+	call .drawValue
+	ld a, [wOptionsBattleAnimCursorX]
+	ld de, .on
+	cp 1
+	jr z, .battleAnimation
+	ld de, .off
+.battleAnimation
+	hlcoord 6, 10
+	ld b, 10
+	call .drawValue
+	ld a, [wOptionsBattleStyleCursorX]
+	ld de, .shift
+	cp 1
+	jr z, .battleStyle
+	ld de, .set
+.battleStyle
+	hlcoord 6, 12
+	ld b, 12
+	call .drawValue
 .footer
-	; Footer entries use single cursors, unlike the paired setting arrows.
-	ld a, " "
-	ldcoord_a 1, 17
-	ldcoord_a 7, 17
-	ldcoord_a 14, 17
+	; Done is the only footer entry, at a fixed column.
 	ld a, [wTopMenuItemY]
 	cp 17
-	ret nz
-	hlcoord 0, 17
-	ld a, [wTopMenuItemX]
-	ld e, a
-	ld d, 0
-	add hl, de
-.footerCursor
+	ld a, " "
+	jr nz, .footerCursor
 	ld a, "▶"
-	ld [hl], a
+.footerCursor
+	ldcoord_a 1, 17
 	ret
-.drawCase
-	ld de, .upper
-	cp 1
-	jr z, .drawValue
-	ld de, .lower
 .drawValue
 	push bc
 	push hl
@@ -338,10 +275,6 @@ DrawSelectedOptionValues::
 	db " Shift  @"
 .set
 	db "  Set   @"
-.upper
-	db " UPPER  @"
-.lower
-	db " Lower  @"
 
 ; table that indicates how the 3 text speed options affect frame delays
 ; Format:

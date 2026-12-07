@@ -46,7 +46,7 @@ AutoSaveOnMapChange::
 	ld a, c
 	cp $ff
 	ret z
-	ld a, [wNameCaseOptions]
+	ld a, [wExtraOptions]
 	bit BIT_AUTO_SAVE, a
 	ret z
 	; No prompts, delays, or save jingle; this is the same full writer as manual save.

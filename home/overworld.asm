@@ -292,11 +292,24 @@ OverworldLoopLessDelay::
     jr nz, .normalPlayerSpriteAdvancement
 	bit BIT_SPINNING, a ; spinning?
     jr nz, .speedUp
+	; Invert the B speed boost only for player-controlled movement.
+	ldh a, [hJoyHeld]
+	and PAD_B
+	ld b, a
+	ld a, [wOptions]
+	bit BIT_AUTO_RUN, a
+	jr z, .speedChoice
+	call IsPlayerCharacterBeingControlledByGame
+	jr nz, .speedChoice
+	ld a, b
+	xor PAD_B
+	ld b, a
+.speedChoice
 	ld a, [wWalkBikeSurfState]
 	dec a ; riding a bike?
 	jr z, .bikeSpeedUp
-	ldh a, [hJoyHeld]
-    and PAD_B
+	ld a, b
+	and a
     jr nz, .checkIfWalking
 	; marcelnote - running sprites
 	; if reached here then player is not running, so check if we need to update sprites
@@ -310,10 +323,10 @@ OverworldLoopLessDelay::
 	call LoadWalkingPlayerSpriteGraphics
 	jr .normalPlayerSpriteAdvancement
 .bikeSpeedUp
-	ldh a, [hJoyHeld]
-	and PAD_B
+	ld a, b
+	and a
 	jr z, .speedUp
-	; holding B on a bike: 4 steps per frame in total (must divide the 8-step walk counter)
+	; Boosted bicycle speed advances up to 4 steps per frame.
 	call DoBikeSpeedup
 	call DoBikeSpeedup
 	jr .speedUp
@@ -419,8 +432,12 @@ NewBattle::
 	and a
 	ret
 
-; function to make bikes twice as fast as walking
+; Add one movement advance for running, cycling, surfing, or spinning.
 DoBikeSpeedup::
+	; Leave the final advance to the caller if speed changes mid-tile.
+	ld a, [wWalkCounter]
+	cp 1
+	ret z
 	ld a, [wNPCMovementScriptPointerTableNum]
 	and a
 	ret nz
@@ -1345,10 +1362,11 @@ CheckForJumpingAndTilePairCollisions::
 	predef GetTileAndCoordsInFrontOfPlayer ; get the tile in front of the player
 	push de
 	push bc
-	farcall HandleLedges ; check if the player is trying to jump a ledge
+	farcall CheckLedgesAndIceCavernCollision
 	pop bc
 	pop de
 	pop hl
+	ret c
 	and a
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a
@@ -2002,8 +2020,10 @@ CollisionCheckOnWater::
 .checkIfVermilionDockTileset
 	ld a, [wCurMapTileset]
 	cp SHIP_PORT ; Vermilion Dock tileset
-	jr nz, .noCollision ; keep surfing if it's not the boarding platform tile
-	jr .stopSurfing ; if it is the boarding platform tile, stop surfing
+	jr z, .stopSurfing
+	cp ICE_CAVERN
+	jr z, .stopSurfing
+	jr .noCollision
 
 ; function to run the current map's script
 RunMapScript::

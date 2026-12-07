@@ -203,6 +203,8 @@ ROMX $2C
 	"Move Names"
 ROMX $2D
 	"Mon Overworld Sprites"
+ROMX $2E
+	"Tilesets 4"
 ROMX $31
 	"bank31"
 ROMX $32

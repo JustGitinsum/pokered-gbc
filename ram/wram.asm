@@ -815,13 +815,9 @@ NEXTU
 wOptionsTextSpeedCursorX:: db
 wOptionsBattleAnimCursorX:: db
 wOptionsBattleStyleCursorX:: db
-wOptionsMoveNameCaseCursorX:: db ; cursor X position for UPPER/lower move names
 wOptionsNicknamesCursorX:: db ; SHOW=1, HIDE=10 (choice encodings, not screen columns)
-wOptionsPage:: db ; 0 = general settings, 1 = name-case settings
-wOptionsItemNameCaseCursorX:: db
-wOptionsMonNameCaseCursorX:: db
-wOptionsTrainerNameCaseCursorX:: db
 wOptionsAutoSaveCursorX:: db ; On=1, Off=10
+wOptionsAutoRunCursorX:: db ; Yes=1, No=10
 
 NEXTU
 ; tile ID of the badge number being drawn
@@ -1891,7 +1887,7 @@ wOptions:: db
 wObtainedBadges:: flag_array NUM_BADGES
 
 ; Reuse the previously unused saved byte so existing save offsets do not change.
-wNameCaseOptions:: db
+wExtraOptions:: db
 
 wLetterPrintingDelayFlags:: db
 

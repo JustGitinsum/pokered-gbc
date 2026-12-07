@@ -3,6 +3,7 @@ DungeonTilesets:
 	db MUSEUM
 	db SHIP
 	db CAVERN
+	db ICE_CAVERN
 	db LOBBY
 	db MANSION
 	db GATE

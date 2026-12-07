@@ -54,6 +54,12 @@ CheckSurfRequirements:
 	ld hl, TilePairCollisionsWater
 	call CheckForTilePairCollisions2
 	jr c, TrySurf.no
+	ld a, [wCurMapTileset]
+	cp ICE_CAVERN
+	jr nz, .canSurf
+	farcall CheckLedgesAndIceCavernCollision
+	jr c, TrySurf.no
+.canSurf
 	lb de, SURF, 1 << BIT_SOULBADGE
 	jp HasPartyFieldMove
 

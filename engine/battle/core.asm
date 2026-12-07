@@ -6118,7 +6118,7 @@ EnemyCanExecuteChargingMove:
 	res CHARGING_UP, [hl] ; no longer charging up for attack
 	res INVULNERABLE, [hl] ; no longer invulnerable to typical attacks
 	ld a, [wEnemyMoveNum]
-	; GetMoveName selects the configured case using the move ID in wNamedObjectIndex.
+	; GetMoveName uses the move ID in wNamedObjectIndex.
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	ld de, wNameBuffer

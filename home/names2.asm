@@ -7,7 +7,6 @@ NamePointers::
 	dw wPartyMonOT ; player's OT names list
 	dw wEnemyMonOT ; enemy's OT names list
 	dw TrainerNames
-	dw MoveNamesLowercase ; same move IDs as MoveNames, in lowercase
 
 GetName::
 ; arguments:
@@ -15,18 +14,11 @@ GetName::
 ; [wNameListType] = which list
 ; [wPredefBank] = bank of list
 ;
-; returns pointer to name in de
+; writes the name to wNameBuffer and preserves de
 	ld a, [wNameListIndex]
 	ld [wNamedObjectIndex], a
 
-	; TM names are separate from item names.
-	; BUG: This applies to all names instead of just items.
-	; ASSERT NUM_POKEMON_INDEXES < HM01, \
-	; 	"A bug in GetName will get TM/HM names for Pokémon above ${x:HM01}."
-	; ASSERT NUM_ATTACKS < HM01, \
-	; 	"A bug in GetName will get TM/HM names for moves above ${x:HM01}."
-	; ASSERT NUM_TRAINERS < HM01, \
-	; 	"A bug in GetName will get TM/HM names for trainers above ${x:HM01}."
+	; TM/HM item names are generated rather than stored in ItemNames.
 	push bc
 	ld b, a
 	ld a, [wNameListType]
@@ -53,12 +45,17 @@ GetName::
 	ld d, h
 	jr .gotPtr
 .otherEntries
-	; Select the table and its bank before switching away from the helper bank.
-	homecall GetNameTablePointer
+	; A still holds the zero-based name-list type.
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, NamePointers
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
 	ld a, [wPredefBank]
 	call SetCurBank
-	ld h, d
-	ld l, e
 	ld a, [wNameListIndex]
 	ld b, a ; wanted entry
 	ld c, 0 ; entry counter

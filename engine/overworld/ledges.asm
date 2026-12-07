@@ -1,3 +1,119 @@
+CheckLedgesAndIceCavernCollision::
+	ld a, [wCurMapTileset]
+	cp ICE_CAVERN
+	jr z, .currentMap
+	call HandleLedges
+	and a
+	ret
+.currentMap
+	ld de, 0
+	jr CheckIceCavernCollision
+
+CheckIceCavernCollisionFromBackup::
+	ld a, [wCurMapTileset]
+	cp ICE_CAVERN
+	jr z, .iceCavern
+	and a
+	ret
+.iceCavern
+	ld de, wTileMapBackup2 - wTileMap
+
+CheckIceCavernCollision:
+	ld a, [wSpritePlayerStateData1FacingDirection]
+	cp SPRITE_FACING_DOWN
+	jr z, .down
+	cp SPRITE_FACING_UP
+	jr z, .up
+	cp SPRITE_FACING_LEFT
+	jr z, .left
+	cp SPRITE_FACING_RIGHT
+	jr nz, .noCollision
+	hlcoord 10, 8
+	jr .checkDestination
+.left
+	hlcoord 6, 8
+	jr .checkDestination
+.up
+	hlcoord 8, 6
+	jr .checkDestination
+.down
+	hlcoord 8, 10
+.checkDestination
+	add hl, de
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	ld bc, SCREEN_WIDTH - 2
+	add hl, bc
+	ld a, [hli]
+	call .isSolidTile
+	ret c
+	ld a, [hl]
+	call .isSolidTile
+	ret c
+	ld a, [wSpritePlayerStateData1FacingDirection]
+	cp SPRITE_FACING_DOWN
+	jr z, .checkDownLedge
+	cp SPRITE_FACING_UP
+	jr nz, .noCollision
+	hlcoord 8, 8
+	add hl, de
+	call .hasLedgeTile
+	jr nz, .noCollision
+	hlcoord 8, 6
+	add hl, de
+	call .hasLedgeTile
+	jr nz, .collision
+	jr .noCollision
+.checkDownLedge
+	hlcoord 8, 8
+	add hl, de
+	call .hasLedgeTile
+	jr z, .noCollision
+	hlcoord 8, 10
+	add hl, de
+	call .hasLedgeTile
+	jr z, .collision
+.noCollision
+	and a
+	ret
+.isSolidTile
+	cp $2b
+	jr c, .noCollision
+	cp $2f
+	jr c, .collision
+	cp $37
+	jr c, .noCollision
+	cp $40
+	jr nc, .noCollision
+.collision
+	scf
+	ret
+.hasLedgeTile
+	ld a, [hli]
+	call .isLedgeTile
+	ret z
+	ld a, [hl]
+.isLedgeTile
+	cp $29
+	ret z
+	cp $2a
+	ret
+
+CheckSurfingAllowedFromBackup::
+	farcall IsSurfingAllowed
+	ld hl, wStatusFlags1
+	bit BIT_SURF_ALLOWED, [hl]
+	ret z
+	call CheckIceCavernCollisionFromBackup
+	ret nc
+	ld hl, wStatusFlags1
+	res BIT_SURF_ALLOWED, [hl]
+	farjp SurfingAttemptFailed
+
 HandleLedges::
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a

@@ -30,6 +30,7 @@ MapPaletteAssignments:
 	dw ClubPalMap        ; CLUB
 	dw FacilityPalMap    ; FACILITY
 	dw PlateauPalMap     ; PLATEAU
+	dw IceCavernPalMap   ; ICE_CAVERN
 	assert_table_length NUM_TILESETS
 
 OverworldPalMap:
@@ -75,6 +76,9 @@ InteriorPalMap:
 
 CavernPalMap:
 	INCLUDE "color/tilesets/cavern.asm"
+
+IceCavernPalMap:
+	INCLUDE "color/tilesets/ice_cavern.asm"
 
 LobbyPalMap:
 	INCLUDE "color/tilesets/lobby.asm"

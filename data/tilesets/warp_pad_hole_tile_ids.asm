@@ -3,5 +3,7 @@ WarpPadAndHoleData:
 	db FACILITY, $20, 1 ; warp pad
 	db FACILITY, $11, 2 ; hole
 	db CAVERN,   $22, 2 ; hole
+	db ICE_CAVERN, $22, 2 ; hole
+	db ICE_CAVERN, $40, 2 ; lower-left tile of the new hole
 	db INTERIOR, $55, 1 ; warp pad
 	db -1 ; end

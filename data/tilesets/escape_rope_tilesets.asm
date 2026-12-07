@@ -7,6 +7,7 @@ EscapeRopeTilesets:
 	db HOUSE
 	db LOBBY
 	db CAVERN
+	db ICE_CAVERN
 	db FACILITY
 	db INTERIOR
 	db MANSION

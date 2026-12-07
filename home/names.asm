@@ -2,8 +2,8 @@ GetMonName::
 	push hl
 	ldh a, [hLoadedROMBank]
 	push af
-	homecall GetMonNameTable
-	ld a, b
+	ld hl, MonsterNames
+	ld a, BANK(MonsterNames)
 	call SetCurBank
 	ld a, [wNamedObjectIndex]
 	dec a

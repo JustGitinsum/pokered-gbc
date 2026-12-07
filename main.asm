@@ -499,14 +499,9 @@ INCLUDE "engine/overworld/auto_save.asm"
 INCLUDE "engine/menus/nickname_display.asm"
 INCLUDE "engine/menus/name_case.asm"
 
-SECTION "Alternate Item Names", ROMX
-INCLUDE "data/items/names_lowercase.asm"
-SECTION "Alternate Pokemon Names", ROMX
+SECTION "Pokemon Names", ROMX
 INCLUDE "data/pokemon/names.asm"
-INCLUDE "data/pokemon/names_lowercase.asm"
 INCLUDE "engine/menus/default_species_name.asm"
-SECTION "Alternate Trainer Names", ROMX
-INCLUDE "data/trainers/names_lowercase.asm"
 
 SECTION "Player Characters", ROMX
 INCLUDE "engine/player_characters.asm"

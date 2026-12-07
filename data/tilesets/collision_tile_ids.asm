@@ -5,8 +5,13 @@ MACRO coll_tiles
 	db -1 ; end
 ENDM
 
+PUSHS
+SECTION "Underground Collision", ROM0
+
 Underground_Coll::
 	coll_tiles $0b, $0c, $13, $15, $18
+
+POPS
 
 Overworld_Coll::
 	coll_tiles $00, $10, $1b, $20, $21, $23, $2c, $2d, $2e, $30, $31, $33, $39, $3c, $3e, $52, $54, $58, $5b
@@ -37,8 +42,13 @@ Gate_Coll::
 Ship_Coll::
 	coll_tiles $04, $0d, $17, $1d, $1e, $23, $34, $37, $39, $4a
 
+PUSHS
+SECTION "Ship Port Collision", ROM0
+
 ShipPort_Coll::
 	coll_tiles $0a, $1a, $32, $3b
+
+POPS
 
 Cemetery_Coll::
 	coll_tiles $01, $10, $13, $1b, $22, $42, $52
@@ -48,6 +58,9 @@ Interior_Coll::
 
 Cavern_Coll::
 	coll_tiles $05, $15, $18, $1a, $20, $21, $22, $2a, $2d, $30
+
+IceCavern_Coll::
+	coll_tiles $01, $05, $06, $15, $18, $1a, $20, $21, $22, $24, $29, $2a, $32, $33, $34, $35, $36, $40
 
 	coll_tiles ; unused
 

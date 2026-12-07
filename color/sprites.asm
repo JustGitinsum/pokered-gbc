@@ -54,6 +54,8 @@ LoadOverworldSpritePalettes:
 	ld hl, SpritePalettesNite
 	cp CAVERN
 	jr z, .gotPaletteList
+	cp ICE_CAVERN
+	jr z, .gotPaletteList
 	; If it is the Pokemon Center, load different pals for the Heal Machine to flash
 	ld hl, SpritePalettesPokecenter
 	cp POKECENTER

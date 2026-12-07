@@ -247,8 +247,10 @@ run normally; doors, stairs, and menu transitions keep their existing timing.
 Split-map sprite lookup stays within the loaded sprite set, avoiding a long scan
 for offscreen NPCs belonging to the other half of routes such as Route 12.
 
-The Options Menu defaults **MOVE NAME CASE** to **Lower**; **UPPER** remains selectable.
-Page 1 contains text speed, Auto Save, battle animation, battle style, and nicknames.
+The Options Menu contains text speed, Auto Save, battle animation, battle style,
+nicknames, and Auto Run.
+**AUTO RUN** defaults to **No**. **Yes** makes running the default and holding B
+slows movement, including when cycling or surfing. Scripted movement is unchanged.
 **AUTO SAVE** defaults to **Off**. **On** silently replaces the current save after
 entering a different map, including connected routes, once movement and scripts
 have settled. Forced movement and NPC escorts defer the save until they finish,
@@ -256,17 +258,12 @@ including Oak's escort into the lab. The initial map load and same-map reloads
 do not trigger a save.
 Full saves copy each data region once and calculate the checksum once to reduce
 the Auto Save hitch. Saving remains synchronous; it does not run in the background.
-Page 2 contains **MOVE NAME CASE**, **ITEM NAME CASE**, **POKEMON NAME CASE**,
-and **TRAINER NAME CASE**, each offering **UPPER** and **Lower** (default).
-Pokemon case changes standard species names without rewriting saved nicknames;
-custom nicknames and player-entered rival/link trainer names retain their spelling.
+Move, item, Pokemon, and trainer class names use mixed case. Standard species
+names from older saves are displayed in mixed case without rewriting saved
+nicknames; custom nicknames and player-entered trainer names retain their spelling.
 Press A on a setting for a normal scrolling dialogue description; press A or B
-to advance or dismiss it. Closing the dialogue restores the same page and row.
-Press Down to reach the footer, use Left/Right to select **Done** or **Next/Prev**,
-then press A. B or START closes the menu from either page. Settings are retained
-when switching pages.
-**Done** is centered, **Prev** is on the left of page 2, and **Next** is on the
-right of page 1.
+to advance or dismiss it. Closing the dialogue restores the same row.
+Press Down to reach **Done**, then press A. B or START also closes the menu.
 
 With **TEXT SPEED** set to **Fast**, walking into a Cut tree or water
 automatically uses Cut or Surf, and pushing a boulder automatically activates

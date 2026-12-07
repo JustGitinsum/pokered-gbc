@@ -7,6 +7,7 @@ WaterTilesets:
 	db SHIP
 	db SHIP_PORT
 	db CAVERN
+	db ICE_CAVERN
 	db FACILITY
 	db PLATEAU
 	db -1 ; end

@@ -713,6 +713,8 @@ ItemUseSurfboard:
 	ldh a, [hSpriteIndex]
 	and a ; is there a sprite in the way?
 	jr nz, .cannotStopSurfing
+	farcall CheckIceCavernCollisionFromBackup
+	jr c, .cannotStopSurfing
 	ld hl, TilePairCollisionsWater
 	call CheckForTilePairCollisions
 	jr c, .cannotStopSurfing
@@ -3068,6 +3070,12 @@ IsNextTileShoreOrWater::
 	jr z, .skipShoreTiles
 	cp DOJO ; usual eastern shore tile
 	jr z, .skipShoreTiles
+	cp ICE_CAVERN
+	jr nz, .includeShoreTiles
+	ld a, [wTileInFrontOfPlayer]
+	cp $32
+	jr z, .skipShoreTiles
+.includeShoreTiles
 	ld hl, ShoreTiles
 .skipShoreTiles
 	ld a, [wTileInFrontOfPlayer]

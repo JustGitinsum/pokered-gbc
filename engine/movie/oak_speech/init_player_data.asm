@@ -35,7 +35,7 @@ DEF START_MONEY EQU $3000
 	ld [wMonDataLocation], a
 
 	ld [wObtainedBadges], a
-	; The next byte now holds name-case settings; retain the player's choices.
+	; The next byte holds Auto Save; retain the player's choice.
 
 	ld hl, wPlayerCoins
 	ld [hli], a

@@ -24,6 +24,7 @@ WarpTileIDPointers:
 	dw .ClubWarpTileIDs
 	dw .FacilityWarpTileIDs
 	dw .PlateauWarpTileIDs
+	dw .IceCavernWarpTileIDs
 	assert_table_length NUM_TILESETS
 
 MACRO warp_tiles
@@ -67,6 +68,9 @@ ENDM
 
 .CavernWarpTileIDs:
 	warp_tiles $18, $1A, $22
+
+.IceCavernWarpTileIDs:
+	warp_tiles $18, $1A, $22, $40
 
 .LobbyWarpTileIDs:
 	warp_tiles $1A, $1C, $38

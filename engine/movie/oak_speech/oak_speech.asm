@@ -4,7 +4,7 @@ PrepareOakSpeech:
 	ld a, [wOptions]
 	push af
 	; Extended options include Auto Save; keep title-menu choices across the RAM clear.
-	ld a, [wNameCaseOptions]
+	ld a, [wExtraOptions]
 	push af
 	; Retrieve BIT_DEBUG_MODE set in DebugMenu for StartNewGameDebug.
 	; BUG: StartNewGame carries over BIT_ALWAYS_ON_BIKE from previous save files,
@@ -24,7 +24,7 @@ PrepareOakSpeech:
 	pop af
 	ld [wStatusFlags6], a
 	pop af
-	ld [wNameCaseOptions], a
+	ld [wExtraOptions], a
 	pop af
 	ld [wOptions], a
 	pop af

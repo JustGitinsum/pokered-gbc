@@ -18,7 +18,6 @@ DEF PC_LIST_VISIBLE_ROWS EQU 6 ; pokemon entries shown at once in the PC list
 	const PLAYEROT_NAME ; 5
 	const ENEMYOT_NAME  ; 6
 	const TRAINER_NAME  ; 7
-	const MOVE_NAME_LOWERCASE ; 8 ; lowercase move-name table, indexed like MOVE_NAME
 
 	const_def 1
 	const INIT_ENEMYOT_LIST    ; 1
