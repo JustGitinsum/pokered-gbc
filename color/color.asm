@@ -602,11 +602,26 @@ SetPal_ItemMenu::
 	call FillMemory
 	jr .loadPalettes
 .staticMap
+	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH
+	ld b, 7
+.restoreStaticCell
+	call GetOriginalItemMenuPalette
+	ld [hli], a
+	dec b
+	jr nz, .restoreStaticCell
 	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH + 1
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .staticTypePosition
+	ld a, [wBagPocketsFlags]
+	and (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
+	cp (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
+	jr nz, .staticTypePosition
+	dec hl
+.staticTypePosition
 	ld bc, 4
 	ld a, 4
 	call FillMemory
-	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH + 5
 	ld bc, 2
 	ld a, e
 	call FillMemory
@@ -786,8 +801,8 @@ RestoreItemMenuTMPalettes:
 	ld bc, 6
 	jp CopyData
 .staticMap
-	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH + 1
-	ld b, 6
+	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH
+	ld b, 7
 .restoreCell
 	call GetOriginalItemMenuPalette
 	ld [hli], a
@@ -872,7 +887,7 @@ SetPal_BagFrame:
 	farcall LoadSGBPalette
 	jp ItemMenuPalettesChanged
 .palettes
-	db PAL_GREENMON, PAL_CYANMON, PAL_PURPLEMON
+	db PAL_GREENMON, PAL_MEWMON, PAL_PURPLEMON
 
 ; Slot 4 preserves any existing users of slot 3 while the key pocket is open.
 SetPal_BagSelectMarker::

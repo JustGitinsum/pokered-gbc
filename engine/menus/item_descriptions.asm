@@ -45,6 +45,7 @@ DisplayMoveDescription::
 	ld e, $c9
 	farcall LoadTypeIcon4TileAt
 	hlcoord 1, 13
+	call ShiftTMHMBagPositionLeft
 	ld a, $c9
 	REPT 4
 		ld [hli], a
@@ -54,9 +55,11 @@ DisplayMoveDescription::
 	ld de, SwordText3
 	call PlaceString
 	hlcoord 14, 13
+	call ShiftTMHMBagPositionRight
 	ld de, PercentText3
 	call PlaceString
 	hlcoord 18, 13
+	call ShiftTMHMBagPositionRight
 	ld de, PPText3
 	call PlaceString
 	hlcoord 7, 13
@@ -82,6 +85,7 @@ DisplayMoveDescription::
 .category
 	push bc
 	hlcoord 5, 13
+	call ShiftTMHMBagPositionLeft
 	call PlaceString
 	pop hl
 	ASSERT BANK(LoadPhysicalMoveIcon) == BANK(LoadSpecialMoveIcon) \
@@ -100,17 +104,42 @@ DisplayMoveDescription::
 	ld a, h        ; effectively divides hl by 256
 	ld [wPlayerMoveAccuracyPercent], a
 	hlcoord 11, 13
+	call ShiftTMHMBagPositionRight
 	ld de, wPlayerMoveAccuracyPercent
 	lb bc, 1, 3
 	call PrintNumber
 	; place Max PP value
 	hlcoord 16, 13
+	call ShiftTMHMBagPositionRight
 	ld de, wPlayerMoveMaxPP ; wMaxPP
 	lb bc, 1, 2
 	call PrintNumber
 	farcall PrintItemMoveDescription
 	pop af
 	ld [wStatusFlags5], a
+	ret
+
+; Only the full-screen TM/HM Bag uses the wider move-stat row.
+ShiftTMHMBagPositionLeft:
+	call IsTMHMBagPocket
+	ret nz
+	dec hl
+	ret
+
+ShiftTMHMBagPositionRight:
+	call IsTMHMBagPocket
+	ret nz
+	inc hl
+	ret
+
+; z if the full-screen Bag is displaying the TM/HM pocket.
+IsTMHMBagPocket:
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	ret nz
+	ld a, [wBagPocketsFlags]
+	and (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
+	cp (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
 	ret
 
 DisplayItemMenuDescription::
@@ -306,11 +335,11 @@ ItemDescriptionPointers:
 	text_end
 	text_far _ExpAllDescription
 	text_end
-	text_far _OldRodDescription
+	text_far _UnusedItemDescription ; ITEM_4C (was OLD_ROD)
 	text_end
-	text_far _GoodRodDescription
+	text_far _UnusedItemDescription ; ITEM_4D (was GOOD_ROD)
 	text_end
-	text_far _SuperRodDescription
+	text_far _FishingRodDescription
 	text_end
 	text_far _PPUpDescription
 	text_end

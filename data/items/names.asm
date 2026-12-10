@@ -75,9 +75,9 @@ ItemNames::
 	li "Poké Flute"
 	li "Lift Key"
 	li "Exp.All"
-	li "Old Rod"
-	li "Good Rod"
-	li "Super Rod"
+	li "?????" ; ITEM_4C (was Old Rod)
+	li "?????" ; ITEM_4D (was Good Rod)
+	li "Fish Rod"
 	li "PP Max" ; PP UP > PP MAX
 	li "Ether"
 	li "Max Ether"

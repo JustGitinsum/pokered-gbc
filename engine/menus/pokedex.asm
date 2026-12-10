@@ -4,24 +4,34 @@ ShowPokedexMenu:
 	call UpdateSprites
 	ld a, [wListScrollOffset]
 	push af
+	ldh a, [hTileAnimations]
+	push af
 	xor a
+	ldh [hTileAnimations], a
 	ld [wCurrentMenuItem], a
 	ld [wListScrollOffset], a
 	ld [wLastMenuItem], a
 	inc a
 	ld [wPokedexNum], a
 	ldh [hJoy7], a
+	; Save borrowed tiles once; subscreens do not use the pocket graphic.
+	farcall DrawBagPocketIcon
 .setUpGraphics
 	ld b, SET_PAL_GENERIC
 	call RunPaletteCommand
+	call LoadPokedexFramePalette
 	callfar LoadPokedexTilePatterns
+	; Subscreens can overwrite the frame while the original tiles remain saved.
+	ld de, BagFrameGraphics
+	ld hl, vChars2 tile BAG_FRAME_TILE
+	lb bc, BANK(BagFrameGraphics), BAG_FRAME_TILES
+	call CopyVideoData
 .doPokemonListMenu
 	ld hl, wTopMenuItemY
-	ld a, 3
+	ld a, 4
 	ld [hli], a ; top menu item Y
-	xor a
+	ld a, 1
 	ld [hli], a ; top menu item X
-	inc a
 	ld [wMenuWatchMovingOutOfBounds], a
 	inc hl
 	inc hl
@@ -39,8 +49,11 @@ ShowPokedexMenu:
 	ld [wUnusedOverrideSimulatedJoypadStatesIndex], a
 	ld [wOverrideSimulatedJoypadStatesMask], a
 	pop af
+	ldh [hTileAnimations], a
+	pop af
 	ld [wListScrollOffset], a
 	call GBPalWhiteOutWithDelay3
+	farcall RestoreBagPocketTiles
 	call RunDefaultPaletteCommand
 	jp ReloadMapData
 .goToSideMenu
@@ -79,7 +92,7 @@ HandlePokedexSideMenu:
 	jr z, .exitSideMenu
 	call PokedexToIndex
 	ld hl, wTopMenuItemY
-	ld a, 10
+	ld a, 9
 	ld [hli], a ; top menu item Y
 	ld a, 15
 	ld [hli], a ; top menu item X
@@ -119,7 +132,7 @@ HandlePokedexSideMenu:
 	pop af
 	ld [wCurrentMenuItem], a
 	push bc
-	hlcoord 0, 3
+	hlcoord 1, 4
 	ld de, 20
 	lb bc, " ", 13
 	call DrawTileLine ; cover up the menu cursor in the pokemon list
@@ -128,7 +141,7 @@ HandlePokedexSideMenu:
 
 .buttonBPressed
 	push bc
-	hlcoord 15, 10
+	hlcoord 15, 9
 	ld de, 20
 	lb bc, " ", 7
 	call DrawTileLine ; cover up the menu cursor in the side menu
@@ -160,20 +173,8 @@ HandlePokedexSideMenu:
 HandlePokedexListMenu:
 	xor a
 	ldh [hAutoBGTransferEnabled], a
-; draw the horizontal line separating the seen and owned amounts from the menu
-	hlcoord 15, 8
-	ld a, "─"
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	hlcoord 14, 0
-	ld [hl], $71 ; vertical line tile
-	hlcoord 14, 1
-	call DrawPokedexVerticalLine
-	hlcoord 14, 9
-	call DrawPokedexVerticalLine
+	call DrawPokedexMenuFrame
+	call SetPokedexFramePaletteMap
 	ld hl, wPokedexSeen
 	ld b, wPokedexSeenEnd - wPokedexSeen
 	call CountSetBits
@@ -197,7 +198,7 @@ HandlePokedexListMenu:
 	hlcoord 1, 1
 	ld de, PokedexContentsText
 	call PlaceString
-	hlcoord 16, 10
+	hlcoord 16, 9
 	ld de, PokedexMenuItemsText
 	call PlaceString
 ; find the highest pokedex number among the pokemon the player has seen
@@ -220,10 +221,10 @@ HandlePokedexListMenu:
 .loop
 	xor a
 	ldh [hAutoBGTransferEnabled], a
-	hlcoord 4, 2
+	hlcoord 4, 3
 	lb bc, 14, 10
 	call ClearScreenArea
-	hlcoord 1, 3
+	hlcoord 2, 4
 	ld a, [wListScrollOffset]
 	ld [wPokedexNum], a
 	ld d, 7
@@ -249,6 +250,7 @@ HandlePokedexListMenu:
 	call PrintNumber
 	ld de, SCREEN_WIDTH
 	add hl, de
+	dec hl
 	dec hl
 	push hl
 	ld hl, wPokedexOwned
@@ -350,16 +352,95 @@ HandlePokedexListMenu:
 	and a
 	ret
 
-DrawPokedexVerticalLine:
-	ld c, 9 ; height of line
+DrawPokedexMenuFrame:
+	; The two columns share a frame with dividers below the title and counts.
+	hlcoord 0, 0
+	ld de, 1
+	lb bc, BAG_FRAME_TILE + 7, SCREEN_WIDTH
+	call DrawTileLine
+	ld a, BAG_FRAME_TILE + 19
+	ldcoord_a 0, 0
+	ld a, BAG_FRAME_TILE + 9
+	ldcoord_a 14, 0
+
+	hlcoord 0, 1
 	ld de, SCREEN_WIDTH
-	ld a, $71 ; vertical line tile
+	lb bc, BAG_FRAME_TILE + 16, 16
+	call DrawTileLine
+	hlcoord 14, 1
+	lb bc, BAG_FRAME_TILE + 6, 16
+	call DrawTileLine
+
+	hlcoord 1, 2
+	ld de, 1
+	lb bc, BAG_FRAME_TILE, 13
+	call DrawTileLine
+	ld a, BAG_FRAME_TILE + 17
+	ldcoord_a 0, 2
+	ld a, BAG_FRAME_TILE + 14
+	ldcoord_a 14, 2
+
+	hlcoord 15, 7
+	lb bc, BAG_FRAME_TILE, 5
+	call DrawTileLine
+	ld a, BAG_FRAME_TILE + 4
+	ldcoord_a 14, 7
+
+	hlcoord 0, 17
+	lb bc, BAG_FRAME_TILE + 3, SCREEN_WIDTH
+	call DrawTileLine
+	ld a, BAG_FRAME_TILE + 12
+	ldcoord_a 0, 17
+	ld a, BAG_FRAME_TILE + 18
+	ldcoord_a 14, 17
+	ret
+
+LoadPokedexFramePalette:
+	ld d, PAL_CINNABAR
+	ld e, 7
+	farcall LoadSGBPalette
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	pop bc
+	ld a, b
+	ldh [rWBK], a
+	ret
+
+SetPokedexFramePaletteMap:
+	; SET_PAL_GENERIC uses a positional map; color only borrowed frame tiles.
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld hl, wTileMap
+	ld de, W2_TilesetPaletteMap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 .loop
-	ld [hl], a
-	add hl, de
-	xor 1 ; toggle between vertical line tile and box tile
-	dec c
+	ld a, [hli]
+	sub BAG_FRAME_TILE
+	cp BAG_FRAME_TILES
+	jr nc, .next
+	ld a, 7
+	ld [de], a
+.next
+	inc de
+	dec bc
+	ld a, b
+	or c
 	jr nz, .loop
+	ld a, 3
+	ld [W2_StaticPaletteMapChanged], a
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	pop bc
+	ld a, b
+	ldh [rWBK], a
 	ret
 
 PokedexSeenText:

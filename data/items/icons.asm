@@ -76,9 +76,9 @@ ItemIconPointers:
 	dw PokeFluteIcon     ; POKE_FLUTE
 	dw LiftKeyIcon       ; LIFT_KEY
 	dw ExpShareIcon      ; EXP_ALL
-	dw OldRodIcon        ; OLD_ROD
-	dw GoodRodIcon       ; GOOD_ROD
-	dw SuperRodIcon      ; SUPER_ROD
+	dw 0                 ; ITEM_4C (was OLD_ROD)
+	dw 0                 ; ITEM_4D (was GOOD_ROD)
+	dw SuperRodIcon      ; FISHING_ROD
 	dw PPMaxIcon         ; PP_MAX
 	dw EtherIcon         ; ETHER
 	dw EtherIcon         ; MAX_ETHER
@@ -175,9 +175,9 @@ ItemIconPalettes:
 	db PAL_REDMON    ; POKE_FLUTE
 	db PAL_VILEPLUME  ; LIFT_KEY
 	db PAL_BLUEMON   ; EXP_ALL
-	db PAL_BROWNMON  ; OLD_ROD
-	db PAL_BROWNMON  ; GOOD_ROD
-	db PAL_REDMON    ; SUPER_ROD
+	db PAL_BLACK     ; ITEM_4C (was OLD_ROD)
+	db PAL_BLACK     ; ITEM_4D (was GOOD_ROD)
+	db PAL_REDMON    ; FISHING_ROD
 	db PAL_PURPLEMON ; PP_MAX
 	db PAL_PURPLEMON ; ETHER
 	db PAL_GREENMON  ; MAX_ETHER
@@ -246,8 +246,6 @@ ItemfinderIcon:   INCBIN "gfx/items/itemfinder.2bpp"
 SilphScopeIcon:   INCBIN "gfx/items/silphscope2.2bpp"
 LiftKeyIcon:      INCBIN "gfx/items/lift_key.2bpp"
 ExpShareIcon:     INCBIN "gfx/items/exp_share.2bpp"
-OldRodIcon:       INCBIN "gfx/items/old_rod.2bpp"
-GoodRodIcon:      INCBIN "gfx/items/good_rod.2bpp"
 SuperRodIcon:     INCBIN "gfx/items/super_rod.2bpp"
 PPMaxIcon:        INCBIN "gfx/items/pp_max.2bpp"
 EtherIcon:        INCBIN "gfx/items/ether.2bpp"

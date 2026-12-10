@@ -255,19 +255,14 @@ _ExpAllDescription::
 	next "USE: toggle on/off"
 	done
 
-_OldRodDescription::
+; _SuperRodDescription::
+; 	text "The best ROD for"
+; 	next "catching #MON."
+; 	done
+
+_FishingRodDescription::
 	text "Use by water to"
 	next "fish for #MON."
-	done
-
-_GoodRodDescription::
-	text "A good ROD for"
-	next "catching #MON."
-	done
-
-_SuperRodDescription::
-	text "The best ROD for"
-	next "catching #MON."
 	done
 
 _PPUpDescription::

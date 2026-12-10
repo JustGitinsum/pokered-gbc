@@ -1,6 +1,6 @@
 ; marcelnote - adapted from PureRGB and shinpokered
 UseSelectButtonItem::
-	ld a, [wSelectButtonItem] ; options are BICYCLE, TOWN_MAP, *_ROD, ITEMFINDER, POKE_FLUTE
+	ld a, [wSelectButtonItem] ; options are BICYCLE, TOWN_MAP, FISHING_ROD, ITEMFINDER, POKE_FLUTE
 	and a
 	ret z ; if NO_ITEM associated, do nothing
 	ld b, a
@@ -60,9 +60,7 @@ CheckIfSelectItem:: ; sets z flag if item in [wCurItem] cannot be associated wit
 SelectItemsList:
 	db BICYCLE
 	db TOWN_MAP
-	db OLD_ROD
-	db GOOD_ROD
-	db SUPER_ROD
+	db FISHING_ROD
 	db ITEMFINDER
 	db POKE_FLUTE
 	db -1

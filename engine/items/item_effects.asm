@@ -92,9 +92,9 @@ ItemUsePtrTable:
 	dw ItemUsePokeFlute  ; POKE_FLUTE
 	dw UnusableItem      ; LIFT_KEY
 	dw ItemUseExpAll     ; EXP_ALL ; marcelnote - ExpAll can be activated/deactivated
-	dw ItemUseOldRod     ; OLD_ROD
-	dw ItemUseGoodRod    ; GOOD_ROD
-	dw ItemUseSuperRod   ; SUPER_ROD
+	dw UnusableItem      ; ITEM_4C (was OLD_ROD)
+	dw UnusableItem      ; ITEM_4D (was GOOD_ROD)
+	dw ItemUseFishingRod ; FISHING_ROD
 	dw ItemUsePPUp       ; PP_MAX
 	dw ItemUsePPRestore  ; ETHER
 	dw ItemUsePPRestore  ; MAX_ETHER
@@ -1927,42 +1927,7 @@ CoinCaseNumCoinsText:
 	text_far _CoinCaseNumCoinsText
 	text_end
 
-ItemUseOldRod:
-	call FishingInit
-	jp c, ItemUseNotTime
-	lb bc, 5, MAGIKARP
-	ld a, $1 ; set bite
-	jr RodResponse
-
-ItemUseGoodRod:
-	call FishingInit
-	jp c, ItemUseNotTime
-.RandomLoop
-	call Random
-	srl a
-	jr c, .SetBite
-	and %11
-	cp 2
-	jr nc, .RandomLoop
-	; choose which monster appears
-	ld hl, GoodRodMons
-	add a
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld b, [hl]
-	inc hl
-	ld c, [hl]
-	and a
-.SetBite
-	ld a, 0
-	rla
-	xor 1
-	jr RodResponse
-
-INCLUDE "data/wild/good_rod.asm"
-
-ItemUseSuperRod:
+ItemUseFishingRod:
 	call FishingInit
 	jp c, ItemUseNotTime
 	call ReadSuperRodData
@@ -1992,7 +1957,7 @@ RodResponse:
 	ld [hl], a
 	ret
 
-; checks if fishing is possible and if so, runs initialization code common to all rods
+; checks if fishing is possible and runs initialization
 ; unsets carry if fishing is possible, sets carry if not
 FishingInit:
 	ld a, [wIsInBattle]
@@ -2003,10 +1968,10 @@ FishingInit:
 .notInBattle
 ;	predef GetTileAndCoordsInFrontOfPlayer ; marcelnote - use items with Select
 	call IsNextTileShoreOrWater
-	jr nc, .nofish
+	jr nc, .cannotFish
 	ld a, [wWalkBikeSurfState]
 	cp 2 ; Surfing?
-	jr z, .surfing
+	jr z, .cannotFish
 	call ItemUseReloadOverworldData
 	ld hl, ItemUseText00
 	call PrintText
@@ -2016,10 +1981,8 @@ FishingInit:
 	call DelayFrames
 	and a
 	ret
-.nofish
-	ret c
-.surfing
-	scf ; can't fish when surfing
+.cannotFish
+	scf
 	ret
 
 ItemUseOaksParcel:
@@ -3139,11 +3102,11 @@ ReadSuperRodData:
 .RandomLoop
 	call Random
 	srl a
-	ret c ; 50% chance of no battle
+	ret c ; 50% chance of no bite on each attempt
 
 	and %11 ; 2-bit random number
 	cp b
-	jr nc, .RandomLoop ; if a is greater than the number of mons, regenerate
+	jr nc, .RandomLoop ; retry if the slot is outside this group
 
 	; get the mon
 	add a

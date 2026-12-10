@@ -308,8 +308,9 @@ ClearBagPocketPreview:
 	push af
 	xor a
 	ldh [hAutoBGTransferEnabled], a
-	hlcoord 1, 13
-	lb bc, 4, 18
+	; TM type and PP icons can extend to both screen edges.
+	hlcoord 0, 13
+	lb bc, 4, SCREEN_WIDTH
 	call ClearScreenArea
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
@@ -414,7 +415,7 @@ DrawBagMenuFrame:
 	hlcoord 5, 2
 	ld de, SCREEN_WIDTH
 	ld b, 5
-	ld a, BAG_FRAME_TILE + 5
+	ld a, BAG_FRAME_TILE + 6
 .divider
 	ld [hl], a
 	add hl, de
@@ -446,11 +447,11 @@ DrawBagMenuFrame:
 	jr nz, .frameRow
 	ret
 .previewFrame
-	db  8,  0,  0,  0,  2,  9
-	db 13, -1, -1, -1, 12, 13
-	db 13, -1, -1, -1, 12, 13
-	db 13, -1, -1, -1, 12, 13
-	db 10,  3,  3,  3, 11, 13
+	db 10,  0,  0,  0,  2, 11
+	db 16, -1, -1, -1, 15, 16
+	db 16, -1, -1, -1, 15, 16
+	db 16, -1, -1, -1, 15, 16
+	db 12,  3,  3,  3, 13, 16
 
 ; Replace the standard description border only in full-screen Bags.
 DrawBagMenuBottomFrame::
@@ -462,16 +463,34 @@ DrawBagMenuBottomFrame::
 	ret z
 	hlcoord 0, 12
 	ld bc, 5
-	ld a, BAG_FRAME_TILE + 6
-	call FillMemory
 	ld a, BAG_FRAME_TILE + 7
+	call FillMemory
+	ld a, BAG_FRAME_TILE + 8
 	ld [hli], a
 	ld bc, SCREEN_WIDTH - 6
 	ld a, BAG_FRAME_TILE
 	call FillMemory
+	ld a, [wBagPocketsFlags]
+	bit BIT_TM_HM_POCKET, a
+	jr z, .clearAllSides
+	ld a, [wCurrentMenuItem]
+	ld b, a
+	ld a, [wListScrollOffset]
+	add b
+	ld b, a
+	ld a, [wListCount]
+	cp b
+	jr z, .clearAllSides
+	jr c, .clearAllSides
+	; A TM preview uses the outermost cells of row 13.
+	hlcoord 0, 14
+	ld b, 3
+	jr .clearSidesStart
+.clearAllSides
 	hlcoord 0, 13
-	ld de, SCREEN_WIDTH - 1
 	ld b, 4
+.clearSidesStart
+	ld de, SCREEN_WIDTH - 1
 	ld a, " "
 .clearSides
 	ld [hl], a

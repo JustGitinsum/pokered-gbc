@@ -8,19 +8,19 @@ VermilionOldRodHouse_TextPointers:
 VermilionOldRodHouseFishingGuruText:
 	text_asm
 	ld a, [wStatusFlags1]
-	bit BIT_GOT_OLD_ROD, a
-	jr nz, .got_old_rod
+	bit BIT_GOT_FISHING_ROD, a
+	jr nz, .got_rod
 	ld hl, .DoYouLikeToFishText
 	call PrintText
 	call YesNoChoice
 	ld a, [wCurrentMenuItem]
 	and a
 	jr nz, .refused
-	lb bc, OLD_ROD, 1
+	lb bc, FISHING_ROD, 1
 	call GiveItem
 	jr nc, .bag_full
 	ld hl, wStatusFlags1
-	set BIT_GOT_OLD_ROD, [hl]
+	set BIT_GOT_FISHING_ROD, [hl]
 	ld hl, .TakeThisText
 	jr .print_text
 .bag_full
@@ -29,7 +29,7 @@ VermilionOldRodHouseFishingGuruText:
 .refused
 	ld hl, .ThatsSoDisappointingText
 	jr .print_text
-.got_old_rod
+.got_rod
 	ld hl, .HowAreTheFishBitingText
 .print_text
 	call PrintText

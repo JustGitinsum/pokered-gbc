@@ -85,7 +85,7 @@ ASSERT W2_BattleTypeIconTiles % $10 == 0 ; GDMA source alignment
 DEF W2_BagSelectPalettesActive    EQU $da60
 DEF W2_BagSelectPaletteCell       EQU $da61 ; static-map address, or zero
 DEF W2_BagPocketSavedTiles         EQU $db50 ; 20 tiles, through $dc8f
-DEF W2_BagFrameSavedTiles          EQU $dc90 ; 14 tiles, through $dd6f
+DEF W2_BagFrameSavedTiles          EQU $dc90 ; 20 tiles, through $ddcf
 ASSERT W2_BattleTypeIconTiles + 8 tiles <= W2_BagPocketSavedTiles
 ASSERT W2_BagSelectPaletteCell + 2 <= W2_BagPocketSavedTiles
 ASSERT W2_BagPocketSavedTiles + 20 tiles <= W2_BagFrameSavedTiles

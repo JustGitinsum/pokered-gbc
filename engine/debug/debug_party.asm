@@ -176,7 +176,6 @@ DebugNewGameItemsList:
 DebugKeyItemsList:    ; new for Key Items pocket
 	db BICYCLE, 1
 	db TOWN_MAP, 1
-	db OLD_ROD, 1
 	db ITEMFINDER, 1
 	db POKE_FLUTE, 1
 	db SECRET_KEY, 1
