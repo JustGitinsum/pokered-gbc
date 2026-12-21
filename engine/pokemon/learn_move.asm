@@ -124,6 +124,11 @@ TryingToLearn:
 	pop hl
 .loop
 	push hl
+	ld a, [wIsInBattle]
+	and a
+	jr z, .clearScreen
+	farcall InitBattleLearnMovePalettes
+.clearScreen
 	call ClearScreen
 	hlcoord 3, 0
 	lb bc, 1, 15
@@ -293,4 +298,12 @@ PrintInfoCurrentMove:
 	ld a, [hl]
 .display
 	ld [wPlayerMoveNum], a
-	farjp DisplayMoveDescription
+	; Move learning uses the boxed panel, even when entered from the TM/HM Bag.
+	ld a, [wBagPocketsFlags]
+	push af
+	res BIT_PRINT_INFO_BOX, a
+	ld [wBagPocketsFlags], a
+	farcall DisplayMoveDescription
+	pop af
+	ld [wBagPocketsFlags], a
+	ret

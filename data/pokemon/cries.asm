@@ -207,6 +207,8 @@ CryData::
 	mon_cry SFX_CRY_1D, $60, $40 ; Mudkip
 	mon_cry SFX_CRY_1D, $20, $40 ; Marshtomp
 	mon_cry SFX_CRY_13, $00, $80 ; Swampert
+	mon_cry SFX_CRY_22, $00, $80 ; Buneary
+	mon_cry SFX_CRY_22, $20, $FF ; Lopunny
 	mon_cry SFX_CRY_0E, $FF, $FF ; Froakie
 	mon_cry SFX_CRY_0E, $77, $60 ; Frogadier
 	mon_cry SFX_CRY_0E, $00, $FF ; Greninja

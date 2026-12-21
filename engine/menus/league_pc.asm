@@ -1,4 +1,10 @@
 PKMNLeaguePC:
+	ld a, [wNumHoFTeams]
+	and a
+	jr nz, .access
+	ld hl, HoFRecordMissingText
+	jp PrintText
+.access
 	ld hl, AccessedHoFPCText
 	call PrintText
 	ld hl, wStatusFlags5
@@ -30,7 +36,16 @@ PKMNLeaguePC:
 	ld a, [wHoFTeamIndex2]
 	ld [wHoFTeamIndex], a
 	farcall LoadHallOfFameTeams
+	ld a, [wHallOfFame]
+	cp $ff
+	jr nz, .showTeam
+	ld hl, HoFRecordMissingText
+	call PrintText
+	and a
+	jr .teamDone
+.showTeam
 	call LeaguePCShowTeam
+.teamDone
 	pop bc
 	jr c, .doneShowingTeams
 	ld hl, wHoFTeamIndex2
@@ -117,4 +132,8 @@ HallOfFameNoText:
 
 AccessedHoFPCText:
 	text_far _AccessedHoFPCText
+	text_end
+
+HoFRecordMissingText:
+	text_far _HoFRecordMissingText
 	text_end

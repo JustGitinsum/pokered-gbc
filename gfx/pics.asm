@@ -222,6 +222,10 @@ GreninjaPicFront::     INCBIN "gfx/pokemon/gsfront/greninja.pic"
 GreninjaPicBack::      INCBIN "gfx/pokemon/gsback/greninjab.pic"
 KleavorPicFront::      INCBIN "gfx/pokemon/gsfront/kleavor.pic"
 KleavorPicBack::       INCBIN "gfx/pokemon/gsback/kleavorb.pic"
+BunearyPicFront::       INCBIN "gfx/pokemon/gsfront/buneary.pic"
+BunearyPicBack::        INCBIN "gfx/pokemon/gsback/bunearyb.pic"
+LopunnyPicFront::       INCBIN "gfx/pokemon/gsfront/lopunny.pic"
+LopunnyPicBack::        INCBIN "gfx/pokemon/gsback/lopunnyb.pic"
 
 SECTION "Pics 5", ROMX
 

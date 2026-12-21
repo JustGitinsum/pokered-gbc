@@ -47,10 +47,8 @@ Route8TrainerHeader7:
 	trainer EVENT_BEAT_ROUTE_8_TRAINER_7, 2, Route8Gambler2BattleText, Route8Gambler2EndBattleText, Route8Gambler2AfterBattleText
 Route8TrainerHeader8:
 	trainer EVENT_BEAT_ROUTE_8_TRAINER_8, 4, Route8CooltrainerF4BattleText, Route8CooltrainerF4EndBattleText, Route8CooltrainerF4AfterBattleText
-	; Preserve the relocated Voltorb's existing Power Plant event bit.
-	def_trainers 5
 Route8VoltorbTrainerHeader:
-	trainer EVENT_BEAT_POWER_PLANT_VOLTORB_4, 0, Route8VoltorbBattleText, Route8VoltorbBattleText, Route8VoltorbBattleText
+	trainer EVENT_BEAT_ROUTE_8_VOLTORB, 0, Route8VoltorbBattleText, Route8VoltorbBattleText, Route8VoltorbBattleText
 	db -1 ; end
 
 Route8SuperNerd1Text:

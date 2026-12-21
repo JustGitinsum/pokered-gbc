@@ -201,6 +201,8 @@ PokedexEntryPointers:
 	dw MudkipDexEntry
 	dw MarshtompDexEntry
 	dw SwampertDexEntry
+	dw BunearyDexEntry
+	dw LopunnyDexEntry
 	dw FroakieDexEntry
 	dw FrogadierDexEntry
 	dw GreninjaDexEntry
@@ -1582,6 +1584,20 @@ SwampertDexEntry:
 	db 4,11
 	dw 1806
 	;text_far _SwampertDexEntry
+	text_end
+
+BunearyDexEntry:
+	db "Rabbit@"
+	db 1,04
+	dw 121
+	;text_far _BunearyDexEntry
+	text_end
+
+LopunnyDexEntry:
+	db "Rabbit@"
+	db 3,11
+	dw 734
+	;text_far _LopunnyDexEntry
 	text_end
 
 FroakieDexEntry:

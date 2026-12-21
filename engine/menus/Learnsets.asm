@@ -510,7 +510,7 @@ LevelUpText:
 ; 	db "Learnset@"
 
 TMPlusHMText:
-	db "TM HM Learnset@"
+	db " TM HM Learnset@"
 
 TMLearnsetListPrint:
 	push hl
@@ -684,7 +684,7 @@ CheckPageLeftRight:
 	ret
 
 WaysToText:
-	db "Evolution Data@"
+	db " Evolution Data@"
 
 EvolveText:
 	db "Evolve@"

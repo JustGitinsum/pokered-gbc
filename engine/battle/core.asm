@@ -2435,7 +2435,12 @@ UseBattleItem:
 	call CopyToStringBuffer
 	xor a
 	ld [wPseudoItemID], a
+	; Party selection temporarily replaces the active species used by the HUD.
+	ld a, [wBattleMonSpecies2]
+	push af
 	call UseItem
+	pop af
+	ld [wBattleMonSpecies2], a
 	call LoadHudTilePatterns
 	call ClearSprites
 	xor a
@@ -3237,7 +3242,12 @@ PrintMenuItem:: ; edited, double colon
 	lb bc, 1, 3
 	call PrintNumber
 	; move type
+	; GetCurrentMove writes wNameBuffer, which shares the current-PP scratch byte.
+	ld a, [wBattleMenuCurrentPP]
+	push af
 	call GetCurrentMove
+	pop af
+	ld [wBattleMenuCurrentPP], a
 	; hlcoord 11, 11
 	; predef PrintMoveType
 	; Publish the icon graphics and palette only with the row-11 tile transfer.

@@ -177,6 +177,8 @@ IF GEN_2_GRAPHICS
 	db PAL_BULBASAUR            ;KIRLIA
 	db PAL_IVYSAUR              ;GARDEVOIR
 	db PAL_LATIOS
+	db PAL_RATICATE				;BUNEARY
+	db PAL_RATICATE               ;LOPUNNY
 	db PAL_GIBLE
 	db PAL_GIBLE                ;GABITE
 	db PAL_POLIWAG              ;GARCHOMP

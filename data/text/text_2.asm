@@ -1541,6 +1541,11 @@ _TossHowManyText::
 	text "How many?"
 	done
 
+_HoFRecordMissingText::
+	text "This HALL OF FAME"
+	line "record is missing."
+	prompt
+
 _AccessedHoFPCText::
 	text "Accessed #MON"
 	line "LEAGUE's site."

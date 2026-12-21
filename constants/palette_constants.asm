@@ -267,6 +267,8 @@ IF GEN_2_GRAPHICS
 	; const PAL_KIRLIA              ; $A0
 	; const PAL_GARDEVOIR           ; $A1
 	const PAL_LATIOS     ; $A1
+	; const PAL_BUNEARY    ; $A2
+	; const PAL_LOPUNNY    ; $A3
 	const PAL_GIBLE      ; $A2
 	; const PAL_GABITE     ; $A3
 	; const PAL_GARCHOMP   ; $A4

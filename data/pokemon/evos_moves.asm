@@ -212,6 +212,8 @@ EvosMovesPointerTable:
 	dw MudkipEvosMoves
 	dw MarshtompEvosMoves
 	dw SwampertEvosMoves
+	dw BunearyEvosMoves
+	dw LopunnyEvosMoves
 	dw FroakieEvosMoves
 	dw FrogadierEvosMoves
 	dw GreninjaEvosMoves
@@ -3304,6 +3306,44 @@ SwampertEvosMoves:
 	db 40, SLUDGE_BOMB
 	db 45, HYDRO_PUMP
 	db 50, EARTHQUAKE
+	db 0
+
+BunearyEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 18, LOPUNNY
+	db 0
+; Learnset ZA
+	db 6, QUICK_ATTACK
+	db 9, DOUBLE_KICK
+	db 12, DOUBLE_TEAM
+	db 14, DRAIN_KISS
+	db 16, SLAM
+	db 20, AGILITY 
+	db 24, FOCUS_ENERGY
+	db 28, SUCKER_PUNCH
+	db 32, HEADBUTT
+	db 42, REFLECT ;COTTON_GUARD
+	db 48, BOUNCE
+	db 52, HI_JUMP_KICK
+	db 0
+
+LopunnyEvosMoves:
+; Evolutions
+	db 0
+; Learnset ZA
+	db 6, QUICK_ATTACK
+	db 9, DOUBLE_KICK
+	db 12, DOUBLE_TEAM
+	db 14, DRAIN_KISS
+	db 16, SLAM
+	db 20, AGILITY 
+	db 24, FOCUS_ENERGY
+	db 28, SUCKER_PUNCH
+	db 32, HEADBUTT
+	db 36, PLAY_ROUGH
+	db 42, REFLECT ;COTTON_GUARD
+	db 48, BOUNCE
+	db 52, HI_JUMP_KICK
 	db 0
 
 FroakieEvosMoves:

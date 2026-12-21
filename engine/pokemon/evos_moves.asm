@@ -168,22 +168,7 @@ Evolution_PartyMonLoop: ; loop over party mons
 	call DelayFrames
 	call ClearScreen
 	call RenameEvolvedMon
-	ld a, [wPokedexNum]
-	push af
-	ld a, [wCurSpecies]
-	ld [wPokedexNum], a
-	predef IndexToPokedex
-	ld a, [wPokedexNum]
-	dec a
-	ld hl, BaseStats
-	ld bc, BASE_DATA_SIZE
-	call AddNTimes
-	ld de, wMonHeader
-	call CopyData
-	ld a, [wCurSpecies]
-	ld [wMonHIndex], a
-	pop af
-	ld [wPokedexNum], a
+	call GetMonHeader
 	ld hl, wLoadedMonHPExp - 1
 	ld de, wLoadedMonStats
 	ld b, $1
@@ -208,13 +193,34 @@ Evolution_PartyMonLoop: ; loop over party mons
 	ld a, [hl]
 	sbc b
 	ld b, a
-	ld hl, wLoadedMonHP + 1
+	ld hl, wLoadedMonHP
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr z, .copyEvolvedMon
+	inc hl
 	ld a, [hl]
 	add c
 	ld [hld], a
 	ld a, [hl]
 	adc b
 	ld [hl], a
+	; A negative max-HP change must not wrap or faint a conscious Pokemon.
+	bit 7, b
+	jr z, .copyEvolvedMon
+	jr nc, .minimumHP
+	or a
+	jr nz, .copyEvolvedMon
+	inc hl
+	ld a, [hld]
+	and a
+	jr nz, .copyEvolvedMon
+.minimumHP
+	ld [hl], 0
+	inc hl
+	ld [hl], 1
+	dec hl
+.copyEvolvedMon
 	dec hl
 	pop bc
 	call CopyData

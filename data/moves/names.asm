@@ -135,7 +135,7 @@ MoveNames::
 	li "Amnesia"
 	li "Calm Mind"
 	li "Softboiled"
-	li "High Jump Kick"
+	li "Hi Jump Kick"
 	li "Glare"
 	li "Dream Eater"
 	li "Poison Gas"

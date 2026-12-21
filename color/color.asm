@@ -563,6 +563,20 @@ LoadMoveCategoryPaletteAt:
 .loadCategoryPalette
     farjp LoadSGBPalette
 
+; Save the battle map before replacing HUD attributes with normal menu text.
+InitBattleLearnMovePalettes:
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	call SaveItemMenuPalettes
+	ld hl, W2_TilesetPaletteMap
+	ld bc, 12 * SCREEN_WIDTH
+	xor a
+	call FillMemory
+	jp ItemMenuPalettesChanged
+
 ; Type (slot 4) and category (slot 5, or 6 for the house move lists).
 SetPal_ItemMenu::
 	ld e, 5

@@ -148,7 +148,7 @@ LassData:
 	trainer_group
 ; Route 3
 	def_trainer 1
-	tr_mon 9, PIDGEY
+	tr_mon 9, BUNEARY
 	tr_mon 9, TORCHIC
 	end_trainer
 	def_trainer 2
@@ -175,7 +175,7 @@ LassData:
 ; Route 24
 	def_trainer 7
 	tr_mon 16, MAREEP
-	tr_mon 16, NIDORAN_F
+	tr_mon 16, BUNEARY
 	end_trainer
 	def_trainer 8
 	tr_mon 14, TORCHIC
@@ -1003,7 +1003,7 @@ BeautyData:
 	def_trainer 4
 	tr_mon 27, FLAAFFY
 	tr_mon 27, PIKACHU
-	tr_mon 27, RATTATA
+	tr_mon 27, LOPUNNY
 	end_trainer
 	def_trainer 5
 	tr_mon 29, CLEFAIRY

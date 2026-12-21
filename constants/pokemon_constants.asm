@@ -209,6 +209,8 @@
 	const MUDKIP
 	const MARSHTOMP
 	const SWAMPERT
+	const BUNEARY            
+	const LOPUNNY            
 	const FROAKIE
 	const FROGADIER
 	const GRENINJA

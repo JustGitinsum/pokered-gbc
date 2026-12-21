@@ -274,16 +274,7 @@ PrintItemMoveDescription:
 	ldh [hUILayoutFlags], a
 	ld a, [wPlayerMoveNum]
 	call GetMoveDescriptionPointer
-	bccoord 1, 14
-	ld a, [wListMenuID]
-	cp ITEMLISTMENU
-	jr nz, .print
-	ld a, [wBagPocketsFlags]
-	and (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
-	cp (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
-	jr nz, .print
 	bccoord 1, 15
-.print
 	call TextCommandProcessor
 	pop af
 	ldh [hUILayoutFlags], a

@@ -201,6 +201,8 @@ MonsterNames::
 	db "Mudkip@@@@"
 	db "Marshtomp@"
 	db "Swampert@@"
+	db "Buneary@@@"
+	db "Lopunny@@@"
 	db "Froakie@@@"
 	db "Frogadier@"
 	db "Greninja@@"

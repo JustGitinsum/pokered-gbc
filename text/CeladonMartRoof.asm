@@ -27,10 +27,10 @@ _CeladonMartRoofLittleGirlTM13ExplanationText::
 	para "@"
 	text_ram wStringBuffer
 	text " contains"
-	line "THUNDERPUNCH!@"
+	line "THUNDERPUNCH!"
 
-	para "It may paralyze th"
-	line "target sometimes!@"
+	para "It may paralyze"
+	line "the target!@"
 	text_end
 
 _CeladonMartRoofLittleGirlYaySodaPopText::
@@ -60,7 +60,7 @@ _CeladonMartRoofLittleGirlTM48ExplanationText::
 	line "ICE PUNCH!"
 
 	para "It may freeze the"
-	line "target sometimes!@"
+	line "the target!@"
 	text_end
 
 _CeladonMartRoofLittleGirlYayLemonadeText::
@@ -84,6 +84,9 @@ _CeladonMartRoofLittleGirlTM49ExplanationText::
 
 	para "TM49 contains"
 	line "FIRE PUNCH!@"
+
+	para "It may burn"
+	line "the target!@"
 	text_end
 
 _CeladonMartRoofLittleGirlNoRoomText::

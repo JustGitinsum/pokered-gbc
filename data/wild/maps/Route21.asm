@@ -1,15 +1,15 @@
 Route21WildMons:
 	def_grass_wildmons 25 ; encounter rate
-	db 21, RATTATA
-	db 23, PIDGEY
-	db 30, RATICATE
-	db 23, RATTATA
-	db 21, PIDGEY
-	db 30, PIDGEOTTO
-	db 32, PIDGEOTTO
-	db 28, TANGELA
+	db 21, LOPUNNY
+	db 23, KINGLER
 	db 30, TANGELA
-	db 32, TANGELA
+	db 23, LOPUNNY
+	db 21, KINGLER
+	db 30, EXEGGUTOR
+	db 32, EXEGGUTOR
+	db 28, KLEAVOR
+	db 30, TANGELA
+	db 32, KLEAVOR
 	end_grass_wildmons
 
 	def_water_wildmons 5 ; encounter rate
