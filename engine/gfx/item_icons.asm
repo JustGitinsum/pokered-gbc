@@ -176,8 +176,14 @@ DrawPartyItemIcon::
 		ENDR
 	ENDR
 
-ClearPartyItemIcon::
+FinishPartyItemMenuSelection::
 	call RecordPartyItemMenuSelection
+	bit 1, a ; cancelled selection
+	jr nz, HidePartyItemIcon
+	; The prompt still owns the icon until a result box replaces it.
+	ld hl, wPartyItemMenuState
+	set BIT_PARTY_ITEM_ICON_PENDING, [hl]
+	ret
 HidePartyItemIcon::
 	ld hl, wPartyItemMenuState
 	res BIT_PARTY_ITEM_ICON_PENDING, [hl]

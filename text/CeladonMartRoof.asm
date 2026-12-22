@@ -59,7 +59,7 @@ _CeladonMartRoofLittleGirlTM48ExplanationText::
 	text " contains"
 	line "ICE PUNCH!"
 
-	para "It may freeze the"
+	para "It may freeze"
 	line "the target!@"
 	text_end
 
@@ -83,7 +83,7 @@ _CeladonMartRoofLittleGirlTM49ExplanationText::
 	text_start
 
 	para "TM49 contains"
-	line "FIRE PUNCH!@"
+	line "FIRE PUNCH!"
 
 	para "It may burn"
 	line "the target!@"

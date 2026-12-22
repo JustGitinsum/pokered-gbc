@@ -1,3 +1,5 @@
+DEF STATUS_STAT_BONUS_PLUS_TILE EQU $d2
+
 DrawHP:
 ; Draws the HP bar in the stats screen
 	call GetPredefRegisters
@@ -95,7 +97,7 @@ StatusScreen:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	ld de, StatExpPrompt
 	ld hl, vFont tile 75
-	lb bc, BANK(StatExpPrompt), 7
+	lb bc, BANK(StatExpPrompt), (StatExpPromptEnd - StatExpPrompt) / 8
 	call CopyVideoDataDouble
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	ldh a, [hTileAnimations]
@@ -328,24 +330,7 @@ PrintStatsBox:
 	hlcoord 15, 2
 	jp PrintStatusStatsValues
 .statExp
-	hlcoord 11, 8
-	lb bc, 2, 5
-	ld de, wLoadedMonAttackExp
-	call PrintStat
-	ld de, wLoadedMonDefenseExp
-	call PrintStat
-	ld de, wLoadedMonSpclAtkExp
-	call PrintStat
-	ld de, wLoadedMonSpclDefExp
-	call PrintStat
-	ld de, wLoadedMonSpeedExp
-	call PrintNumber
-	push bc
-	call .clearHPRow
-	pop bc
-	hlcoord 11, 4
-	ld de, wLoadedMonHPExp
-	call PrintNumber
+	farcall PrintStatusStatExpBonuses
 .printDVs
 	hlcoord 17, 8
 	ld a, [wLoadedMonDVs]
@@ -421,6 +406,69 @@ PrintStatsBox:
 	db "─────", $CB, $CC, $CD
 .expPrompt
 	db "─", $CB, $CC, $CE, $CF, "─", $D0, $D1
+
+PUSHS
+SECTION "Status Stat EXP Bonuses", ROMX
+
+PrintStatusStatExpBonuses:
+	ld a, [wCurEnemyLevel]
+	push af
+	ld a, [wLoadedMonLevel]
+	ld [wCurEnemyLevel], a
+	hlcoord 14, 8
+	ld c, STAT_ATTACK
+	call .printRow
+	ld c, STAT_DEFENSE
+	call .printRow
+	ld c, STAT_SPCLATK
+	call .printRow
+	ld c, STAT_SPCLDEF
+	call .printRow
+	ld c, STAT_SPEED
+	call .printBonus
+	hlcoord 11, 4
+	lb bc, 1, 8
+	call ClearScreenArea
+	hlcoord 14, 4
+	ld c, STAT_HEALTH
+	call .printBonus
+	pop af
+	ld [wCurEnemyLevel], a
+	ret
+.printRow
+	push hl
+	call .printBonus
+	pop hl
+	ld de, SCREEN_WIDTH * 2
+	add hl, de
+	ret
+.printBonus
+	push hl
+	; Subtract complete stat calculations so level rounding and the cap agree.
+	ld hl, wLoadedMonHPExp - 1
+	ld b, 1
+	call CalcStat
+	ldh a, [hMultiplicand + 2]
+	ld e, a
+	dec b
+	call CalcStat
+	ldh a, [hMultiplicand + 2]
+	ld b, a
+	ld a, e
+	sub b
+	ld [wStringBuffer], a
+	pop hl
+	cp 10
+	jr c, .placePlus
+	dec hl
+.placePlus
+	ld [hl], STATUS_STAT_BONUS_PLUS_TILE
+	inc hl
+	ld de, wStringBuffer
+	lb bc, LEFT_ALIGN | 1, 2
+	jp PrintNumber
+
+POPS
 
 PrintStat:
 	push hl

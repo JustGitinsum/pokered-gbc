@@ -677,7 +677,20 @@ TypeIcon4TileEnd::
 ASSERT TypeIcon4TileEnd - TypeIcon4Tile == 20 * 4 tiles
 LearnsetMenuUI2BPP:: INCBIN "gfx/pokedex/learnset_menu_2bpp.2bpp"
 LearnsetMenuUI1BPP:: INCBIN "gfx/pokedex/learnset_menu_1bpp.1bpp"
+; Seven prompt tiles ($cb-$d1), followed by the bonus "+" ($d2).
 StatExpPrompt:: INCBIN "gfx/font/stat_exp.1bpp"
+StatusStatBonusPlus::
+	db %00000000
+	db %00010000
+	db %00010000
+	db %01111100
+	db %00010000
+	db %00010000
+	db %00000000
+	db %00000000
+StatExpPromptEnd::
+ASSERT StatusStatBonusPlus - StatExpPrompt == 7 * 8
+ASSERT StatExpPromptEnd - StatExpPrompt == 8 * 8
 ; The first nine tiles are unused previous/next navigation graphics.
 MovedexCategoryIcons:: INCBIN "gfx/movedex/movedex_ui.2bpp", 9 tiles
 MovedexCategoryIconsEnd::

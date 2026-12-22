@@ -1,6 +1,15 @@
 ; function to draw various text boxes
 DisplayTextBoxID_::
 	ld a, [wTextBoxID]
+	cp MESSAGE_BOX
+	jr nz, .drawTextBox
+	; A result message replaces the party item's sprite-backed prompt.
+	ld a, [wPartyItemMenuState]
+	bit BIT_PARTY_ITEM_ICON_PENDING, a
+	jr z, .drawTextBox
+	farcall HidePartyItemIcon
+.drawTextBox
+	ld a, [wTextBoxID]
 	cp TWO_OPTION_MENU
 	jp z, DisplayTwoOptionMenu
 	ld c, a

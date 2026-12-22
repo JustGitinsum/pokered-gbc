@@ -3139,6 +3139,8 @@ PrintMenuItem:: ; edited, double colon
 	ld a, BATTLE_MON_DATA
 	ld [wMonDataLocation], a
 	callfar GetMaxPP
+	; Look up the name before loading PP: wNameBuffer aliases its scratch byte.
+	call GetCurrentMove
 	ld hl, wCurrentMenuItem
 	ld c, [hl]
 	inc [hl]
@@ -3148,15 +3150,6 @@ PrintMenuItem:: ; edited, double colon
 	ld a, [hl]
 	and PP_MASK
 	ld [wBattleMenuCurrentPP], a
-; to update move power and accuracy ; maybe some parts redundant with above?
-	ld de, wPlayerMoveNum
-	ld a, [wPlayerSelectedMove]
-	dec a
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes ; adds bc to hl a times
-	ld a, BANK(Moves)
-	call FarCopyData ; copies bc bytes from a:hl to de
 ; print TYPE/<type> and <curPP>/<maxPP> ; marcelnote - changed the contents, now also Power and Accuracy
 	; hlcoord 1, 9
 	; ld de, PowerText
@@ -3236,18 +3229,12 @@ PrintMenuItem:: ; edited, double colon
 	ld bc, 255
 	add hl, bc     ; add 255 for rounding correctly
 	ld a, h        ; effectively divides hl by 256
-	ld [wStringBuffer], a
+	ld [wPlayerMoveAccuracyPercent], a
 	hlcoord 15, 15
-	ld de, wStringBuffer
+	ld de, wPlayerMoveAccuracyPercent
 	lb bc, 1, 3
 	call PrintNumber
 	; move type
-	; GetCurrentMove writes wNameBuffer, which shares the current-PP scratch byte.
-	ld a, [wBattleMenuCurrentPP]
-	push af
-	call GetCurrentMove
-	pop af
-	ld [wBattleMenuCurrentPP], a
 	; hlcoord 11, 11
 	; predef PrintMoveType
 	; Publish the icon graphics and palette only with the row-11 tile transfer.

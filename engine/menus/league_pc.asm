@@ -41,7 +41,9 @@ PKMNLeaguePC:
 	jr nz, .showTeam
 	ld hl, HoFRecordMissingText
 	call PrintText
-	and a
+	ldh a, [hJoyHeld]
+	rrca
+	rrca ; B is bit 1; return it in carry like LeaguePCShowTeam.
 	jr .teamDone
 .showTeam
 	call LeaguePCShowTeam

@@ -109,9 +109,13 @@ The Pokemon status screen displays Attack, Defense, Sp.Atk, Sp.Def, and Speed
 in the right-hand panel, with types and trainer details on the left without
 a vertical divider.
 STATUS/OK is omitted; ailments and fainting appear beside the level.
-SELECT toggles a view with stat experience on the left and DVs on the right,
-including HP; Special Attack and Special Defence share the same DV. The
-panel's top border shows STATS initially and STAT EXP/DVS in the alternate view.
+SELECT toggles a view with Stat EXP bonuses on the left and DVs on the right,
+including HP; Special Attack and Special Defence share the same DV. Bonuses
+are prefixed with "+" and show extra stat points at the Pokemon's current level
+compared with zero
+Stat EXP, including rounding and the stat cap. This view does not change the
+Pokemon's stored stats or training. The panel's top border shows STATS initially
+and STAT EXP/DVS in the alternate view.
 RIGHT (or A) opens the moves page; LEFT returns to stats from the moves page.
 Returning with LEFT redraws the page without fading or replaying the cry.
 The Pokedex shows compact four-tile type badges below the name, with base

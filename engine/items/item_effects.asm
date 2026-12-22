@@ -892,7 +892,7 @@ ItemUseMedicine:
 	farcall SavePartyItemInfo
 	call DisplayPartyItemMenu
 	push af
-	farcall ClearPartyItemIcon
+	farcall FinishPartyItemMenuSelection
 	pop af
 .getPartyMonDataAddress
 	jp c, .canceledItemUse
@@ -1314,6 +1314,7 @@ ItemUseMedicine:
 .showHealingItemMessage
 	xor a
 	ldh [hAutoBGTransferEnabled], a
+	farcall HidePartyItemIcon
 	call ClearScreen
 	dec a
 	ld [wUpdateSpritesEnabled], a
@@ -2062,7 +2063,7 @@ ItemUsePPRestore:
 	ld [wPartyMenuTypeOrMessageID], a
 	call DisplayPartyItemMenu
 	push af
-	farcall ClearPartyItemIcon
+	farcall FinishPartyItemMenuSelection
 	pop af
 	jr nc, .chooseMove
 	jp .itemNotUsed
