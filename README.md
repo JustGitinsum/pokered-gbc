@@ -1,5 +1,12 @@
 # pokered-gbc
 
+Hilda's walking and biking overworld sprites use the existing purple palette
+for their upper tiles and blue palette for their lower tiles. Rosa uses brown
+upper tiles and blue lower tiles. Misty's lower overworld tiles also use blue.
+Her battle portrait uses PAL_JUGGLER on a centered 3-by-5-tile area and a
+two-tile sleeve strip, leaving her head and hands unchanged. Other player
+characters, surfing, and flying retain their original palettes.
+
 When a capture attempt finds both the party and current PC box full, it
 automatically switches to the next box with space, wrapping from Box 12 to
 Box 1. If all boxes are full, the ball is not used. This also applies to
@@ -112,10 +119,9 @@ STATUS/OK is omitted; ailments and fainting appear beside the level.
 SELECT toggles a view with Stat EXP bonuses on the left and DVs on the right,
 including HP; Special Attack and Special Defence share the same DV. Bonuses
 are prefixed with "+" and show extra stat points at the Pokemon's current level
-compared with zero
-Stat EXP, including rounding and the stat cap. This view does not change the
-Pokemon's stored stats or training. The panel's top border shows STATS initially
-and STAT EXP/DVS in the alternate view.
+compared with zero Stat EXP, including rounding and the stat cap. This view
+does not change the Pokemon's stored stats or training. The panel's top border
+shows STATS initially and STAT EXP/DVS in the alternate view.
 RIGHT (or A) opens the moves page; LEFT returns to stats from the moves page.
 Returning with LEFT redraws the page without fading or replaying the cry.
 The Pokedex shows compact four-tile type badges below the name, with base

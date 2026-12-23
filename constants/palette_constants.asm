@@ -48,6 +48,7 @@ DEF PIC_CONTEXT_EVOLUTION EQU $03
 	const TRAINER_PIC_CARD
 	const TRAINER_PIC_HOF
 	const TRAINER_PIC_LINK_BATTLE
+	const TRAINER_PIC_BATTLE
 
 ; sgb palettes
 ; SuperPalettes indexes (see data/sgb/sgb_palettes.asm)

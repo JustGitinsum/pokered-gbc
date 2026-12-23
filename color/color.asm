@@ -362,6 +362,8 @@ ENDC
 	ld e, TRAINER_PIC_LINK_BATTLE
 	call SetPal_PlayerFrontPic
 
+	call ApplyTrainerBattlePicPaletteRects
+
 	callfar CaptureBattlePicturePalette
 	callfar RefreshBattleStatusIconColors
 
@@ -376,6 +378,35 @@ ENDC
 	ld a, SET_PAL_BATTLE
 	ld [wDefaultPaletteCommand], a
 
+	ret
+
+; Trainer state is in WRAM bank 0; restore the caller's bank before using the stack.
+ApplyTrainerBattlePicPaletteRects:
+	ldh a, [rWBK]
+	ld c, a
+	xor a
+	ldh [rWBK], a
+	ld a, [wIsTrainerBattle]
+	and a
+	jr z, .restoreWRAMBank
+	ld a, [wLinkState]
+	and a
+	jr nz, .restoreWRAMBank
+	; Species 0 marks trainer portraits; later palette resets use the actual mon.
+	ld a, [wEnemyMonSpecies2]
+	and a
+	jr nz, .restoreWRAMBank
+	ld a, [wTrainerClass]
+	ld b, a
+	ld a, c
+	ldh [rWBK], a
+	ld a, TRAINER_PIC_BATTLE
+	ld hl, TrainerPicPaletteRects
+	ld de, W2_TilesetPaletteMap + 12
+	jp ApplyPokemonPicPaletteRectsAtDE
+.restoreWRAMBank
+	ld a, c
+	ldh [rWBK], a
 	ret
 
 SetPal_MovePreview::
@@ -2256,6 +2287,7 @@ LoadTitleMonTilesAndPalettes:
 	ret
 
 ; E = TRAINER_PIC_* context. Preserves the caller's WRAM bank.
+; Trainer battle rectangles are class-keyed and applied separately.
 SetPal_PlayerFrontPic:
 	ld a, [wOnSGB]
 	and a
@@ -2439,7 +2471,7 @@ ApplyPokemonPicPaletteRectsAtDE:
 PUSHS
 SECTION "Trainer Picture Palette Rectangles", ROMX
 ; Same format as PokemonPicPaletteRects. Non-card offsets are picture-relative;
-; SetPal_PlayerFrontPic normalizes their contexts to TRAINER_PIC_INTRO.
+; battle rectangles start at the enemy trainer picture's map origin.
 TrainerPicPaletteRects:
 	db TRAINER_PIC_INTRO, PLAYER_RED, PAL_POLIWRATH, 6
 	dw 4 * SCREEN_WIDTH + 3
@@ -2484,6 +2516,14 @@ ENDC
 	db TRAINER_PIC_INTRO, PLAYER_BRENDAN, PAL_YOUNGSTER, 6
 	dw 6 * SCREEN_WIDTH + 2
 	db 1, 3
+
+	; Slot 6 isolates these accents from the portrait's base palette in slot 1.
+	db TRAINER_PIC_BATTLE, MISTY, PAL_JUGGLER, 6
+	dw 2 * SCREEN_WIDTH + 2
+	db 5, 3
+	db TRAINER_PIC_BATTLE, MISTY, PAL_JUGGLER, 6
+	dw 2 * SCREEN_WIDTH + 1
+	db 2, 1
 
 	; The Trainer Card uses tile-based palettes and removes the first pic column.
 	db TRAINER_PIC_CARD, PLAYER_RED, PAL_POLIWRATH, 6

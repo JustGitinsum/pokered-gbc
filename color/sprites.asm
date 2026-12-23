@@ -103,6 +103,7 @@ ColorOverworldSprite::
 	push af
 	push bc
 	push de
+	ld c, a ; Keep pseudo-OAM flags; hl's OAM table is in another ROM bank.
 	and $f8
 	ld b, a
 
@@ -110,6 +111,8 @@ ColorOverworldSprite::
 	ld e, a
 	ld d, wSpriteStateData1 >> 8
 	ld a, [de] ; Load A with picture ID
+	cp SPRITE_MISTY
+	jr z, .colorMisty
 	dec a
 
 	ld de, SpritePaletteAssignments
@@ -147,6 +150,14 @@ ColorOverworldSprite::
 	pop af
 	ret
 
+.colorMisty
+	; Misty's upper tiles keep orange; her lower tiles use blue.
+	bit BIT_SPRITE_UNDER_GRASS, c
+	ld a, SPR_PAL_ORANGE
+	jr z, .norandomColor
+	ld a, SPR_PAL_BLUE
+	jr .norandomColor
+
 .colorHero
 	ld a, [wWalkBikeSurfState]
 	cp a, 2
@@ -154,6 +165,21 @@ ColorOverworldSprite::
 	ld a, [wPlayerFlying]
 	cp a, $1
 	jr z, .flying
+	; Walking and biking OAM mark both lower tiles UNDER_GRASS, even off grass.
+	bit BIT_SPRITE_UNDER_GRASS, c
+	jr z, .upperHero
+	ld a, [wPlayerGender]
+	cp PLAYER_HILDA
+	jr nz, .defaultHero
+	ld a, SPR_PAL_BLUE
+	jr .norandomColor
+.upperHero
+	ld a, [wPlayerGender]
+	cp PLAYER_ROSA
+	jr nz, .defaultHero
+	ld a, SPR_PAL_BROWN
+	jr .norandomColor
+.defaultHero
 	push hl
 	push bc
 	farcall GetPlayerPalettes

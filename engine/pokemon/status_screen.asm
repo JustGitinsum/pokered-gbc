@@ -411,6 +411,7 @@ PUSHS
 SECTION "Status Stat EXP Bonuses", ROMX
 
 PrintStatusStatExpBonuses:
+	; CalcStat reads wCurEnemyLevel even when calculating a party Pokemon.
 	ld a, [wCurEnemyLevel]
 	push af
 	ld a, [wLoadedMonLevel]
