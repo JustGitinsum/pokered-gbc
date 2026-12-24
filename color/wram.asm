@@ -82,12 +82,14 @@ DEF W2_BattleTypePalette          EQU $d9d0 ; queued shared EXP/type palette, 8 
 ASSERT HIGH(W2_BattleTypePalette) == HIGH(W2_BattleTypePalette + 7)
 DEF W2_BattleTypeIconTiles        EQU $d9e0 ; 8 queued tiles, through $da5f
 ASSERT W2_BattleTypeIconTiles % $10 == 0 ; GDMA source alignment
-DEF W2_BagSelectPalettesActive    EQU $da60
-DEF W2_BagSelectPaletteCell       EQU $da61 ; static-map address, or zero
+DEF W2_BagSelectPalettesActive    EQU $da60 ; 0: inactive, 1: active, 2: battle badge palette pending
+DEF W2_BagSelectPaletteCell       EQU $da61 ; two static-map addresses, or zero
+DEF W2_BagSelectPaletteCellEnd    EQU W2_BagSelectPaletteCell + 4
+ASSERT HIGH(W2_BagSelectPaletteCell) == HIGH(W2_BagSelectPaletteCellEnd)
 DEF W2_BagPocketSavedTiles         EQU $db50 ; 20 tiles, through $dc8f
 DEF W2_BagFrameSavedTiles          EQU $dc90 ; 20 tiles, through $ddcf
 ASSERT W2_BattleTypeIconTiles + 8 tiles <= W2_BagPocketSavedTiles
-ASSERT W2_BagSelectPaletteCell + 2 <= W2_BagPocketSavedTiles
+ASSERT W2_BagSelectPaletteCellEnd <= W2_BagPocketSavedTiles
 ASSERT W2_BagPocketSavedTiles + 20 tiles <= W2_BagFrameSavedTiles
 ASSERT W2_BagFrameSavedTiles + BAG_FRAME_TILES tiles < $df00
 

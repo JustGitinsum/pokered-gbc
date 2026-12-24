@@ -75,7 +75,7 @@ ItemPrices::
 	bcd3 0     ; POKE_FLUTE
 	bcd3 0     ; LIFT_KEY
 	bcd3 0     ; EXP_ALL
-	bcd3 0     ; ITEM_4C (was OLD_ROD)
+	bcd3 0     ; DEX_NAV
 	bcd3 0     ; ITEM_4D (was GOOD_ROD)
 	bcd3 0     ; FISHING_ROD
 	bcd3 0     ; PP_MAX

@@ -443,6 +443,13 @@ DrawListMenuWithItemPreview::
 	call IsUnboxedItemMenu
 	ret nz
 .preview
+	ld a, [wListMenuID]
+	cp ITEMLISTMENU
+	jr nz, .drawPreview
+	; Publish the new pocket's heading before its item icon and list rows.
+	xor a ; TRANSFERTOP
+	ldh [hAutoBGTransferPortion], a
+.drawPreview
 	; Complete the preview before its tilemap is transferred to the display.
 	call PlaceMenuCursor
 	jr UpdateItemMenuPreview
@@ -547,6 +554,7 @@ IsUnboxedItemMenu:
 	ret
 
 LoadItemListMenuPalettes::
+	farcall FinishBattleBagSelectPalette
 	call LoadGBPal
 	call IsUnboxedItemMenu
 	ret nz

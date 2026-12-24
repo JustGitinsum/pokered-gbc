@@ -305,6 +305,12 @@ LoadMoveDexMoveData:
 	jp FarCopyData ; copy the move's stats
 
 DrawDataBorder: ; doesn't change between moves
+	call DrawPokedexDataFrame
+	hlcoord 0, 9
+	ld de, MovedexTitleDividerLine
+	jp PlaceString ; draw horizontal divider line
+
+DrawPokedexDataFrame:
 	hlcoord 0, 0
 	ld de, 1
 	lb bc, $64, SCREEN_WIDTH
@@ -319,6 +325,11 @@ DrawDataBorder: ; doesn't change between moves
 	ld b, $67
 	call DrawTileLine ; draw right border
 
+	hlcoord 0, 17
+	ld de, 1
+	lb bc, $6f, SCREEN_WIDTH
+	call DrawTileLine
+
 	ld a, $63 ; upper left corner tile
 	ldcoord_a 0, 0
 	ld a, $65 ; upper right corner tile
@@ -329,9 +340,6 @@ DrawDataBorder: ; doesn't change between moves
 	ldcoord_a 19, 17
 
 	hlcoord 0, 2
-	ld de, MovedexTitleDividerLine
-	call PlaceString ; draw horizontal divider line
-	hlcoord 0, 9
 	ld de, MovedexTitleDividerLine
 	jp PlaceString ; draw horizontal divider line
 

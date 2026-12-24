@@ -75,7 +75,7 @@ KeyItemFlags:
 	dbit TRUE  ; POKE_FLUTE
 	dbit TRUE  ; LIFT_KEY
 	dbit TRUE  ; EXP_ALL
-	dbit FALSE ; ITEM_4C (was OLD_ROD)
+	dbit TRUE  ; DEX_NAV
 	dbit FALSE ; ITEM_4D (was GOOD_ROD)
 	dbit TRUE  ; FISHING_ROD
 	dbit FALSE ; PP_MAX

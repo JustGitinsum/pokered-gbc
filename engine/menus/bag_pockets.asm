@@ -1,5 +1,6 @@
 DEF BAG_SELECT_ICON_TILE EQU $6b
 DEF BAG_EXP_ALL_ICON_TILE EQU $69
+ASSERT BAG_SELECT_ICON_TILE == BAG_EXP_ALL_ICON_TILE + 2
 DEF BAG_POCKET_ICON_TILE EQU $40
 DEF BAG_POCKET_ICON_TILES EQU 20
 ; Water animation can rotate tile $14; frame tile 4 must stay solid.
@@ -312,6 +313,33 @@ ClearBagPocketPreview:
 	hlcoord 0, 13
 	lb bc, 4, SCREEN_WIDTH
 	call ClearScreenArea
+	; The next pocket reuses the visible item's graphics and badge palette.
+	hlcoord 1, 8
+	lb bc, 3, 3
+	call ClearScreenArea
+	ld a, [wBagPocketsFlags]
+	bit BIT_KEY_ITEMS_POCKET, a
+	jr z, .publish
+	hlcoord 0, 2
+	ld bc, 10 * SCREEN_WIDTH
+.clearBadge
+	ld a, [hl]
+	cp BAG_SELECT_ICON_TILE
+	jr z, .clearBadgeTiles
+	cp BAG_EXP_ALL_ICON_TILE
+	jr nz, .nextTile
+.clearBadgeTiles
+	ld [hl], " "
+	inc hl
+	ld [hl], " "
+	dec hl
+.nextTile
+	inc hl
+	dec bc
+	ld a, b
+	or c
+	jr nz, .clearBadge
+.publish
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3

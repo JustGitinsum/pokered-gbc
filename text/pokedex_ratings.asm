@@ -37,7 +37,7 @@ _DexRatingText_Own20To29::
 _DexRatingText_Own30To39::
 	text "Good, you're"
 	line "trying hard!"
-	cont "Get an ITEMFINDER"
+	cont "Get a DEX NAV"
 	cont "from my AIDE!"
 	done
 

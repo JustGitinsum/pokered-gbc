@@ -166,24 +166,11 @@ ColorOverworldSprite::
 	cp a, $1
 	jr z, .flying
 	; Walking and biking OAM mark both lower tiles UNDER_GRASS, even off grass.
-	bit BIT_SPRITE_UNDER_GRASS, c
-	jr z, .upperHero
-	ld a, [wPlayerGender]
-	cp PLAYER_HILDA
-	jr nz, .defaultHero
-	ld a, SPR_PAL_BLUE
-	jr .norandomColor
-.upperHero
-	ld a, [wPlayerGender]
-	cp PLAYER_ROSA
-	jr nz, .defaultHero
-	ld a, SPR_PAL_BROWN
-	jr .norandomColor
-.defaultHero
 	push hl
 	push bc
-	farcall GetPlayerPalettes
-	ld a, e ; overworld sprite palette
+	ld e, c
+	call GetPlayerOverworldTilePalette
+	ld a, e
 	pop bc
 	pop hl
 	jr .norandomColor
@@ -203,6 +190,24 @@ ColorOverworldSprite::
 	pop bc
 	pop hl
 	jr .norandomColor
+
+; e = pseudo-OAM flags; returns the walking/biking palette in e.
+GetPlayerOverworldTilePalette::
+	bit BIT_SPRITE_UNDER_GRASS, e
+	jr z, .upper
+	ld a, [wPlayerGender]
+	cp PLAYER_HILDA
+	ld e, SPR_PAL_BLUE
+	ret z
+	jr .default
+.upper
+	ld a, [wPlayerGender]
+	cp PLAYER_ROSA
+	ld e, SPR_PAL_BROWN
+	ret z
+.default
+	farjp GetPlayerPalettes
+
 ; This is called whenever [wUpdateSpritesEnabled] != 1 (overworld sprites not enabled?).
 ;
 ; This sometimes does occur on the overworld, such as when exclamation marks appear, and

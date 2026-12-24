@@ -87,7 +87,7 @@ DEF SAFARI_ROCK EQU CASCADEBADGE ; overload
 	const POKE_FLUTE    ; $49
 	const LIFT_KEY      ; $4A
 	const EXP_ALL       ; $4B
-	const ITEM_4C       ; $4C ; unused (was OLD_ROD)
+	const DEX_NAV       ; $4C
 	const ITEM_4D       ; $4D ; unused (was GOOD_ROD)
 	const FISHING_ROD   ; $4E ; was SUPER_ROD
 	const PP_MAX         ; $4F

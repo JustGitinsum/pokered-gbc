@@ -625,14 +625,19 @@ SetPal_ItemMenu::
 	ld d, a
 	ld a, [wPlayerMoveCategory]
 	ld c, a
+	ld a, [wBagPocketsFlags]
+	ld h, a
 	ldh a, [rWBK]
 	ld b, a
 	ld a, 2
 	ldh [rWBK], a
 	push bc
+	push hl
 	push de
 	call SaveItemMenuPalettes
 	pop de
+	pop hl
+	ld c, h
 	push de
 	ld a, [W2_TileBasedPalettes]
 	and a
@@ -658,7 +663,7 @@ SetPal_ItemMenu::
 	ld a, [wListMenuID]
 	cp ITEMLISTMENU
 	jr nz, .staticTypePosition
-	ld a, [wBagPocketsFlags]
+	ld a, c
 	and (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
 	cp (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
 	jr nz, .staticTypePosition
@@ -943,6 +948,12 @@ SetPal_BagSelectMarker::
 	bit BIT_PRINT_INFO_BOX, a
 	ret z
 	ld c, a
+	res 7, c
+	ld a, [wIsInBattle]
+	and a
+	jr z, .battleStateReady
+	set 7, c
+.battleStateReady
 	ldh a, [rWBK]
 	ld b, a
 	ld a, 2
@@ -950,7 +961,7 @@ SetPal_BagSelectMarker::
 	push bc
 	ld a, c
 	bit BIT_KEY_ITEMS_POCKET, a
-	jr z, .leaveKeyPocket
+	jp z, .leaveKeyPocket
 	call SaveItemMenuPalettes
 	ld a, [W2_BagSelectPalettesActive]
 	and a
@@ -975,8 +986,17 @@ SetPal_BagSelectMarker::
 	jr nz, .replaceSlot
 	xor a
 	ld [W2_BagSelectPaletteCell + 1], a
+	ld [W2_BagSelectPaletteCell + 3], a
 	inc a
 	ld [W2_BagSelectPalettesActive], a
+	pop bc
+	push bc
+	bit 7, c
+	jr z, .loadMarkerPalette
+	inc a
+	ld [W2_BagSelectPalettesActive], a
+	jr .setMarker
+.loadMarkerPalette
 	ld d, PAL_REDTEXT
 	ld e, 3
 	farcall LoadSGBPalette
@@ -984,35 +1004,50 @@ SetPal_BagSelectMarker::
 	ld a, [W2_TileBasedPalettes]
 	and a
 	jr z, .staticMap
-	ld hl, W2_TilesetPaletteMap + BAG_SELECT_ICON_TILE
+	ld hl, W2_TilesetPaletteMap + BAG_EXP_ALL_ICON_TILE
 	ld a, 3
+	ld [hli], a
+	ld [hli], a
 	ld [hli], a
 	ld [hl], a
 	jp ItemMenuPalettesChanged
 .staticMap
-	call RestoreBagSelectPaletteCell
+	call RestoreBagSelectPaletteCells
 	hlcoord 0, 2
 	ld bc, 10 * SCREEN_WIDTH
+	ld de, W2_BagSelectPaletteCell
 .findMarker
 	ld a, [hli]
+	cp BAG_EXP_ALL_ICON_TILE
+	jr z, .foundMarker
 	cp BAG_SELECT_ICON_TILE
 	jr z, .foundMarker
+.nextMarker
 	dec bc
 	ld a, b
 	or c
 	jr nz, .findMarker
 	jp ItemMenuPalettesChanged
 .foundMarker
+	push hl
+	push bc
 	dec hl
 	ld bc, W2_TilesetPaletteMap - wTileMap
 	add hl, bc
 	ld a, l
-	ld [W2_BagSelectPaletteCell], a
+	ld [de], a
+	inc de
 	ld a, h
-	ld [W2_BagSelectPaletteCell + 1], a
+	ld [de], a
+	inc de
 	ld a, 3
 	ld [hli], a
 	ld [hl], a
+	pop bc
+	pop hl
+	ld a, e
+	cp LOW(W2_BagSelectPaletteCellEnd)
+	jr nz, .nextMarker
 	jp ItemMenuPalettesChanged
 .leaveKeyPocket
 	ld a, [W2_ItemMenuPalettesActive]
@@ -1021,7 +1056,7 @@ SetPal_BagSelectMarker::
 	ld a, [W2_BagSelectPalettesActive]
 	and a
 	jp z, RestoreItemMenuWRAMBank
-	call RestoreBagSelectPaletteCell
+	call RestoreBagSelectPaletteCells
 	ld hl, W2_TilesetPaletteMap
 	ld de, W2_ItemMenuSavedPaletteMap
 	ld bc, $180
@@ -1043,9 +1078,9 @@ SetPal_BagSelectMarker::
 	ld a, [W2_TileBasedPalettes]
 	and a
 	jr z, .restoreColors
-	ld hl, W2_ItemMenuSavedPaletteMap + BAG_SELECT_ICON_TILE
-	ld de, W2_TilesetPaletteMap + BAG_SELECT_ICON_TILE
-	ld bc, 2
+	ld hl, W2_ItemMenuSavedPaletteMap + BAG_EXP_ALL_ICON_TILE
+	ld de, W2_TilesetPaletteMap + BAG_EXP_ALL_ICON_TILE
+	ld bc, 4
 	call CopyData
 .restoreColors
 	ld hl, W2_ItemMenuSavedBgPalettes + 8
@@ -1057,13 +1092,19 @@ SetPal_BagSelectMarker::
 	jp ItemMenuPalettesChanged
 
 ; Restore the previous marker cells after the list has been redrawn.
-RestoreBagSelectPaletteCell:
-	ld a, [W2_BagSelectPaletteCell + 1]
-	and a
-	ret z
-	ld h, a
-	ld a, [W2_BagSelectPaletteCell]
+RestoreBagSelectPaletteCells:
+	ld de, W2_BagSelectPaletteCell
+	ld c, 2
+.nextCell
+	ld a, [de]
 	ld l, a
+	inc de
+	ld a, [de]
+	and a
+	jr z, .cellRestored
+	ld h, a
+	xor a
+	ld [de], a
 	ld b, 2
 .loop
 	call GetOriginalItemMenuPalette
@@ -1074,9 +1115,28 @@ RestoreBagSelectPaletteCell:
 	ld [hli], a
 	dec b
 	jr nz, .loop
-	xor a
-	ld [W2_BagSelectPaletteCell + 1], a
+.cellRestored
+	inc de
+	dec c
+	jr nz, .nextCell
 	ret
+
+; Publish the battle badge color after the new pocket has reached the screen.
+FinishBattleBagSelectPalette:
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld a, [W2_BagSelectPalettesActive]
+	cp 2
+	jp nz, RestoreItemMenuWRAMBank
+	dec a
+	ld [W2_BagSelectPalettesActive], a
+	ld d, PAL_REDTEXT
+	ld e, 3
+	farcall LoadSGBPalette
+	jp ItemMenuPalettesChanged
 
 POPS
 
@@ -1177,13 +1237,25 @@ SetPal_TownMap:
 	ld a, [wWalkBikeSurfState]
 	cp a, 2
 	jr z, .surfMap
-	farcall GetPlayerPalettes
+	; Capture both halves before selecting palette WRAM, which hides player data.
+	ld e, 0
+	farcall GetPlayerOverworldTilePalette
+	ld a, e
+	push af
+	ld e, UNDER_GRASS
+	farcall GetPlayerOverworldTilePalette
+	pop af
+	ld d, a
 	ld a, 2
 	ldh [rSVBK], a
 	ld hl, W2_SpritePaletteMap
-	ld bc, $4
-	ld a, e ; overworld sprite palette
-	jr .doneMap
+	ld a, d
+	ld [hli], a
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	ld [hli], a
+	jr .playerMapDone
 .surfMap
 	ld a, 2
 	ldh [rSVBK], a
@@ -1191,8 +1263,8 @@ SetPal_TownMap:
 	ld a, l
 	ld hl, W2_SpritePaletteMap
 	ld bc, $4
-.doneMap
 	call FillMemory
+.playerMapDone
 	push hl
 	farcall GetFlyingMonSpriteData
 	ld a, l
@@ -1822,6 +1894,55 @@ SetPal_Movedex:
 	ldh [rWBK], a
 	ret
 
+SetPal_DexNav:
+	ld a, [wOnSGB]
+	and a
+	ret z
+	lb de, PAL_TOWNMAP, 0
+	farcall LoadSGBPalette
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld hl, W2_TilesetPaletteMap
+	ld bc, $180
+	xor a
+	call FillMemory
+	ld [W2_TileBasedPalettes], a
+	ld a, 3
+	ld [W2_StaticPaletteMapChanged], a
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	pop af
+	ldh [rWBK], a
+	ret
+
+SetPal_DexNavCategory:
+	ld a, [wOnSGB]
+	and a
+	ret z
+	ld a, [wDexNavCategory]
+	ld d, PAL_TOWNMAP
+	and a
+	jr z, .load
+	ld d, PAL_BLUEMON
+	dec a
+	jr z, .load
+	ld d, PAL_REDMON
+.load
+	ld e, 0
+	farcall LoadSGBPalette
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	ld a, b
+	ldh [rWBK], a
+	ret
+
 POPS
 
 ; HL = top-left palette-map address, C = palette slot for a 2x2 BG icon.
@@ -1842,6 +1963,16 @@ SetPal_MenuIcon:
 	pop af
 	ldh [rWBK], a
 	ret
+
+SetPal_DexNavUnknownIcon:
+	farcall IsDexNavInPokemonTower
+	jr c, SetPal_GhostMonIconSprite
+	ld a, PAL_BLACK
+	jr SetMonIconSpritePalette
+
+SetPal_GhostMonIconSprite:
+	ld a, PAL_GASTLY
+	jr SetMonIconSpritePalette
 
 ; wPokedexNum = dex number, de = first of the icon's eight sprite tiles.
 ; Each visible row has its own palette; slot 0 remains available to other sprites.

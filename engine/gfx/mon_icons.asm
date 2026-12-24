@@ -470,6 +470,15 @@ SECTION "Menu Mon Icon Graphics", ROMX
 LoadBattleInfoMonIcon:
 	jr LoadPartyMonSpriteFromWram
 
+LoadBattleInfoGhostIcon:
+	push de
+	farcall SetPal_GhostMonIconSprite
+	pop de
+	ld hl, GhostMonIcon
+	ld a, BANK(GhostMonIcon)
+	ld bc, 8 tiles
+	jp FarCopyData
+
 LoadLearnsetMonIcon:
 	ld de, vChars1 tile $57
 	; fall through
@@ -480,6 +489,133 @@ LoadPartyMonSpriteFromWram:
 	call GetPartyMonSpriteGfx
 	ld bc, 8 tiles
 	jp FarCopyData
+
+DrawDexNavMonIcons::
+	ld a, [wPokedexNum]
+	push af
+	ld a, [wListScrollOffset]
+	ld c, a
+	ld b, 0
+	ld hl, wBuffer
+	add hl, bc
+	ld a, [wDexNavMonCount]
+	sub c
+	cp DEX_NAV_PAGE_SIZE
+	jr c, .gotCount
+	ld a, DEX_NAV_PAGE_SIZE
+.gotCount
+	push af
+	ld c, a
+	ld b, 0
+	and a
+	jr z, .loaded
+.loadLoop
+	; Load into the buffer not currently shown by the sprite hardware.
+	push bc
+	push hl
+	ld a, [wDexNavIconBuffer]
+	add b
+	ld b, a
+	srl a
+	add HIGH(vSprites)
+	ld d, a
+	ld a, b
+	and 1
+	rrca
+	ld e, a
+	ld a, [hl]
+	call GetDexNavMonSpriteGfx
+	ld b, a
+	ld c, 6
+	push de
+	ld d, h
+	ld e, l
+	pop hl
+	call CopyVideoData
+	pop hl
+	pop bc
+	inc hl
+	inc b
+	dec c
+	jr nz, .loadLoop
+.loaded
+	call ClearSprites
+	call DelayFrame
+	CALL_INDIRECT ClearSpritePaletteMap
+	; Use the same palette slots for either graphics buffer.
+	pop af
+	push af
+	and a
+	jr z, .palettesDone
+	ld c, a
+	ld b, 0
+	ld a, [wListScrollOffset]
+	ld e, a
+	ld d, 0
+	ld hl, wBuffer
+	add hl, de
+.paletteLoop
+	push bc
+	push hl
+	ld a, b
+	srl a
+	add HIGH(vSprites)
+	ld d, a
+	ld a, b
+	and 1
+	rrca
+	ld e, a
+	ld a, [hl]
+	call IsDexNavMonSeen
+	jr z, .unknownPalette
+	farcall SetPal_MonIconSprite
+	jr .paletteSet
+.unknownPalette
+	farcall SetPal_DexNavUnknownIcon
+.paletteSet
+	pop hl
+	pop bc
+	inc hl
+	inc b
+	dec c
+	jr nz, .paletteLoop
+.palettesDone
+	farcall SetPal_DexNavCategory
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call Delay3
+	pop af
+	and a
+	jr z, .done
+	swap a
+	ld c, a
+	ld b, 0
+	ld hl, DexNavMonOAM
+	ld a, [wDexNavIconBuffer]
+	and a
+	jr z, .copyOAM
+	ld hl, DexNavMonOAM + DEX_NAV_PAGE_SIZE * 16
+.copyOAM
+	ld de, wShadowOAM
+	call CopyData
+.done
+	ld a, [wDexNavIconBuffer]
+	xor DEX_NAV_PAGE_SIZE
+	ld [wDexNavIconBuffer], a
+	pop af
+	ld [wPokedexNum], a
+	ret
+
+DexNavMonOAM:
+	; The second buffer keeps these palette attributes instead of tile mappings.
+	FOR buffer, 0, 2
+		FOR slot, 0, DEX_NAV_PAGE_SIZE
+			db (DEX_NAV_LIST_Y + 2) * 8 + slot * 16, 24, buffer * DEX_NAV_PAGE_SIZE * 8 + slot * 8,     slot + 1
+			db (DEX_NAV_LIST_Y + 2) * 8 + slot * 16, 32, buffer * DEX_NAV_PAGE_SIZE * 8 + slot * 8 + 1, slot + 1
+			db (DEX_NAV_LIST_Y + 3) * 8 + slot * 16, 24, buffer * DEX_NAV_PAGE_SIZE * 8 + slot * 8 + 4, slot + 1
+			db (DEX_NAV_LIST_Y + 3) * 8 + slot * 16, 32, buffer * DEX_NAV_PAGE_SIZE * 8 + slot * 8 + 5, slot + 1
+		ENDR
+	ENDR
 
 ; Refresh each icon without hiding the existing party sprites or disabling the LCD.
 LoadPartyMonSpritesDuringVBlank::
@@ -541,6 +677,10 @@ UnknownEvolutionIcon:
 	INCBIN "gfx/icons/wtp.2bpp"
 	ASSERT @ - UnknownEvolutionIcon == 8 tiles
 
+GhostMonIcon:
+	INCBIN "gfx/icons/ghost.2bpp"
+	ASSERT @ - GhostMonIcon == 8 tiles
+
 ; a = species, de = destination; returns a:hl = graphics, de = destination.
 GetPartyMonSpriteGfx:
 	push de
@@ -550,7 +690,22 @@ GetPartyMonSpriteGfx:
 	pop de
 	push de
 	farcall SetPal_MonIconSprite
+	jr GetIndexedPartyMonSpriteGfx
 
+GetDexNavMonSpriteGfx:
+	push de
+	call IsDexNavMonSeen
+	jr nz, GetIndexedPartyMonSpriteGfx
+	call IsDexNavInPokemonTower
+	ld hl, UnknownEvolutionIcon
+	jr nc, .gotUnknownIcon
+	ld hl, GhostMonIcon
+.gotUnknownIcon
+	ld a, BANK(UnknownEvolutionIcon)
+	pop de
+	ret
+
+GetIndexedPartyMonSpriteGfx:
 	; Each icon occupies 128 bytes: bit 0 becomes L's high bit.
 	ld a, [wPokedexNum]
 	dec a
@@ -570,6 +725,29 @@ GetPartyMonSpriteGfx:
 
 .gotBank
 	pop de
+	ret
+
+; a = internal species; preserve the icon destination in de.
+IsDexNavMonSeen:
+	push de
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexSeen
+	predef FlagActionPredef
+	ld a, c
+	and a
+	pop de
+	ret
+
+; Carry is set on any floor of Pokemon Tower.
+IsDexNavInPokemonTower:
+	ld a, [wCurMap]
+	sub POKEMON_TOWER_1F
+	cp POKEMON_TOWER_7F - POKEMON_TOWER_1F + 1
 	ret
 
 POPS

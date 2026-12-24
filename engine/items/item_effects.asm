@@ -92,7 +92,7 @@ ItemUsePtrTable:
 	dw ItemUsePokeFlute  ; POKE_FLUTE
 	dw UnusableItem      ; LIFT_KEY
 	dw ItemUseExpAll     ; EXP_ALL ; marcelnote - ExpAll can be activated/deactivated
-	dw UnusableItem      ; ITEM_4C (was OLD_ROD)
+	dw ItemUseDexNav     ; DEX_NAV
 	dw UnusableItem      ; ITEM_4D (was GOOD_ROD)
 	dw ItemUseFishingRod ; FISHING_ROD
 	dw ItemUsePPUp       ; PP_MAX
@@ -2009,6 +2009,437 @@ ItemUseItemfinder:
 	ld hl, ItemfinderFoundItemText
 .printText
 	jp PrintText
+
+ItemUseDexNav:
+	ld a, [wIsInBattle]
+	and a
+	jp nz, ItemUseNotTime
+	call GBPalWhiteOut
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	ld a, [wUpdateSpritesEnabled]
+	ld hl, wBagPocketsFlags
+	bit BIT_PRINT_INFO_BOX, [hl]
+	jr z, .saveSpriteState
+	ld a, 1
+.saveSpriteState
+	push af
+	xor a
+	ld [wUpdateSpritesEnabled], a
+	call HideSprites
+	ld a, [wBagPocketsFlags]
+	bit BIT_PRINT_INFO_BOX, a
+	jr z, .hideWindow
+	; Restore the Bag's borrowed graphics without revealing the overworld.
+	call GBPalWhiteOutWithDelay3
+	farcall RestoreBagItemPreview
+	jr .screenPrepared
+.hideWindow
+	; Publish the window only after all of its tilemap thirds are ready.
+	ld a, SCREEN_HEIGHT_PX
+	ldh [hWY], a
+	call DelayFrame
+	ld a, [wFontLoaded]
+	bit BIT_FONT_LOADED, a
+	jr nz, .screenPrepared
+	; Direct Select use has no dialogue font loaded yet.
+	call DisableLCD
+	call LoadFontTilePatterns
+	call EnableLCD
+.screenPrepared
+	ld a, [wStatusFlags5]
+	push af
+	set BIT_NO_TEXT_DELAY, a
+	ld [wStatusFlags5], a
+	ldh a, [hJoy7]
+	push af
+	ld a, [wAnimCounter]
+	push af
+	ld a, 1
+	ldh [hJoy7], a
+	xor a
+	ld [wDexNavCategory], a
+	ld [wDexNavIconBuffer], a
+	ld [wListScrollOffset], a
+	call DexNavBuildList
+	call DexNavInitScreen
+.redraw
+	xor a
+	ld [wAnimCounter], a
+	call DexNavDraw
+	; Unflashed caves darken sprite palettes as well as the overworld.
+	call GBPalNormal
+	ldh [rOBP1], a
+	xor a
+	ldh [hWY], a
+	call DexNavUpdateArrow
+.loop
+	call DelayFrame
+	call DexNavUpdateArrow
+	call JoypadLowSensitivity
+	ldh a, [hJoy5]
+	bit B_PAD_B, a
+	jr nz, .exit
+	bit B_PAD_RIGHT, a
+	jr nz, .right
+	bit B_PAD_LEFT, a
+	jr nz, .left
+	bit B_PAD_UP, a
+	jr nz, .up
+	bit B_PAD_DOWN, a
+	jr nz, .down
+	jr .loop
+.right
+	ld a, [wDexNavCategory]
+	inc a
+	cp 3
+	jr c, .setCategory
+	xor a
+	jr .setCategory
+.left
+	ld a, [wDexNavCategory]
+	and a
+	jr z, .leftWrap
+	dec a
+	jr .setCategory
+.leftWrap
+	ld a, 2
+.setCategory
+	ld [wDexNavCategory], a
+	xor a
+	ld [wListScrollOffset], a
+	call DexNavBuildList
+	jr .redraw
+.up
+	ld a, [wListScrollOffset]
+	and a
+	jr z, .loop
+	sub DEX_NAV_PAGE_SIZE
+	ld [wListScrollOffset], a
+	jr .redraw
+.down
+	ld a, [wListScrollOffset]
+	add DEX_NAV_PAGE_SIZE
+	ld b, a
+	ld a, [wDexNavMonCount]
+	cp b
+	jr c, .loop
+	jr z, .loop
+	ld a, b
+	ld [wListScrollOffset], a
+	jr .redraw
+.exit
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	call ClearSprites
+	ld a, SCREEN_HEIGHT_PX
+	ldh [hWY], a
+	call RunDefaultPaletteCommand
+	call LoadGBPal
+	call DelayFrame
+	ld de, TextBoxGraphics tile (DEX_NAV_FRAME_TILE - $60)
+	ld hl, vChars2 tile DEX_NAV_FRAME_TILE
+	lb bc, BANK(TextBoxGraphics), DEX_NAV_FRAME_TILES
+	call CopyVideoData
+	call LoadCurrentMapView
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call ReloadMapSpriteTilePatternsWithoutFont
+	pop af
+	ld [wAnimCounter], a
+	pop af
+	ldh [hJoy7], a
+	pop af
+	ld [wStatusFlags5], a
+	pop af
+	ld [wUpdateSpritesEnabled], a
+	jp UpdateSprites
+
+DexNavInitScreen:
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
+	call ClearScreenArea
+	ld de, PokedexTileGraphics tile (DEX_NAV_FRAME_TILE - $60)
+	ld hl, vChars2 tile DEX_NAV_FRAME_TILE
+	lb bc, BANK(PokedexTileGraphics), DEX_NAV_FRAME_TILES
+	call CopyVideoData
+	farcall SetPal_DexNav
+	farcall DrawPokedexDataFrame
+	farjp DrawDexNavMapName
+
+DexNavDraw:
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	hlcoord 1, 1
+	lb bc, 1, 18
+	call ClearScreenArea
+	hlcoord 1, DEX_NAV_LIST_Y
+	lb bc, 2 * DEX_NAV_PAGE_SIZE, 18
+	call ClearScreenArea
+	ld a, [wDexNavCategory]
+	ld de, DexNavLandText
+	and a
+	jr z, .placeCategory
+	ld de, DexNavSeaText
+	dec a
+	jr z, .placeCategory
+	ld de, DexNavFishingText
+.placeCategory
+	hlcoord 3, 1
+	call PlaceString
+
+	ld hl, wBuffer
+	ld a, [wListScrollOffset]
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld c, a
+	ld b, DEX_NAV_PAGE_SIZE
+	ld e, DEX_NAV_LIST_Y
+.listLoop
+	ld a, [wDexNavMonCount]
+	cp c
+	jr z, .noneCheck
+	jr c, .noneCheck
+	ld a, [hl]
+	and a
+	jr z, .noneCheck
+	push hl
+	push bc
+	push de
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	; Pokedex flags use Pokedex numbers, not internal species IDs.
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexSeen
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jr nz, .checkOwned
+	ld hl, DexNavUnseenName
+	ld de, wNameBuffer
+	ld bc, NAME_LENGTH
+	call CopyData
+.checkOwned
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	pop de
+	push de
+	ld a, c
+	push af
+	ld a, e
+	sub DEX_NAV_LIST_Y
+	hlcoord 5, DEX_NAV_LIST_Y
+	ld bc, SCREEN_WIDTH
+	call AddNTimes
+	pop af
+	and a
+	jr z, .placeName
+	ld [hl], DEX_NAV_OWNED_TILE
+.placeName
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	ld de, wNameBuffer
+	call PlaceString
+	pop de
+	pop bc
+	pop hl
+	inc hl
+	inc c
+	inc e
+	inc e
+	dec b
+	jr nz, .listLoop
+	jr .done
+.noneCheck
+	ld a, [wDexNavMonCount]
+	and a
+	jr nz, .done
+	ld de, DexNavNoneText
+	hlcoord 2, DEX_NAV_LIST_Y
+	call PlaceString
+.done
+	farjp DrawDexNavMonIcons
+
+DexNavUpdateArrow:
+	ld hl, wAnimCounter
+	inc [hl]
+	ld a, [wListScrollOffset]
+	add DEX_NAV_PAGE_SIZE
+	ld b, a
+	ld a, [wDexNavMonCount]
+	cp b
+	ld a, " "
+	jr c, .place
+	jr z, .place
+	bit 4, [hl]
+	jr nz, .place
+	ld a, "▼"
+.place
+	hlcoord 17, DEX_NAV_LIST_Y + 2 * DEX_NAV_PAGE_SIZE - 1
+	ld [hl], a
+	ret
+
+DexNavBuildList:
+	ASSERT NUM_WILDMONS + MAX_OBJECT_EVENTS <= 30 ; wBuffer
+	ld hl, wBuffer
+	ld c, NUM_WILDMONS + MAX_OBJECT_EVENTS
+.clearLoop
+	ld [hl], 0
+	inc hl
+	dec c
+	jr nz, .clearLoop
+	xor a
+	ld [wDexNavMonCount], a
+
+	ld a, [wDexNavCategory]
+	and a
+	jr z, .land
+	dec a
+	jr z, .surf
+	jr .fishing
+.land
+	ld hl, wGrassRate
+	call .wild
+	jp DexNavAddOverworldMons
+.surf
+	ld hl, wWaterRate
+.wild
+	; Both encounter tables store a rate followed by level/species pairs.
+	ld a, [hli]
+	and a
+	ret z
+	ld b, NUM_WILDMONS
+.addLoop
+	inc hl
+	ld a, [hli]
+	push hl
+	push bc
+	call DexNavAddMon
+	pop bc
+	pop hl
+	dec b
+	jr nz, .addLoop
+	ret
+.fishing
+	ld a, [wCurMap]
+	ld de, 3
+	ld hl, SuperRodData
+	call IsInArray
+	jr nc, .done
+	inc hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld b, [hl]
+	inc hl
+	jr .addLoop
+.done
+	ret
+
+DexNavAddOverworldMons:
+	ldh a, [hIsHiddenMissableObject]
+	push af
+	ldh a, [hCurrentSpriteOffset]
+	push af
+	ld a, [wNumSprites]
+	and a
+	jr z, .done
+	ld b, a
+	ld d, $10
+	ld hl, wMapSpriteExtraData
+.loop
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	and OW_POKEMON
+	jr nz, .checkHidden
+	; Snorlax battles are scripted instead of marked as OW_POKEMON.
+	push hl
+	ld h, HIGH(wSpriteStateData1)
+	ld l, d
+	ld a, [hl]
+	pop hl
+	cp SPRITE_SNORLAX
+	jr nz, .next
+	ld c, SNORLAX
+.checkHidden
+	push bc
+	push de
+	push hl
+	ld a, d
+	ldh [hCurrentSpriteOffset], a
+	predef IsObjectHidden
+	ldh a, [hIsHiddenMissableObject]
+	and a
+	pop hl
+	pop de
+	pop bc
+	jr nz, .next
+	push bc
+	push de
+	push hl
+	ld a, c
+	call DexNavAddMon
+	pop hl
+	pop de
+	pop bc
+.next
+	ld a, d
+	add $10
+	ld d, a
+	dec b
+	jr nz, .loop
+.done
+	pop af
+	ldh [hCurrentSpriteOffset], a
+	pop af
+	ldh [hIsHiddenMissableObject], a
+	ret
+
+DexNavAddMon:
+; Append each species only once, including overworld encounters.
+	ld c, a
+	ld hl, wBuffer
+	ld a, [wDexNavMonCount]
+	ld b, a
+.checkLoop
+	ld a, b
+	and a
+	jr z, .store
+	dec b
+	ld a, [hl]
+	cp c
+	ret z
+	inc hl
+	jr .checkLoop
+.store
+	ld a, [wDexNavMonCount]
+	cp NUM_WILDMONS + MAX_OBJECT_EVENTS
+	ret nc
+	ld [hl], c
+	inc a
+	ld [wDexNavMonCount], a
+	ret
+
+DexNavLandText:
+	db "◀   LAND    ▶@"
+DexNavSeaText:
+	db "◀    SEA    ▶@"
+DexNavFishingText:
+	db "◀  FISHING  ▶@"
+DexNavNoneText:
+	db "NONE@"
+DexNavUnseenName:
+	db "----------@"
 
 ItemfinderFoundItemText:
 	text_far _ItemfinderFoundItemText

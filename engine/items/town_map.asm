@@ -666,6 +666,15 @@ LoadTownMapEntry:
 	ld l, a
 	ret
 
+DrawDexNavMapName::
+	ld a, [wCurMap]
+	ld de, wNameBuffer
+	call LoadTownMapEntry
+	ld d, h
+	ld e, l
+	hlcoord 1, 3
+	jp PlaceString
+
 INCLUDE "data/maps/town_map_entries.asm"
 
 INCLUDE "data/maps/names.asm"

@@ -76,7 +76,7 @@ ItemIconPointers:
 	dw PokeFluteIcon     ; POKE_FLUTE
 	dw LiftKeyIcon       ; LIFT_KEY
 	dw ExpShareIcon      ; EXP_ALL
-	dw 0                 ; ITEM_4C (was OLD_ROD)
+	dw DexNavIcon        ; DEX_NAV
 	dw 0                 ; ITEM_4D (was GOOD_ROD)
 	dw SuperRodIcon      ; FISHING_ROD
 	dw PPMaxIcon         ; PP_MAX
@@ -132,7 +132,7 @@ ItemIconPalettes:
 	db PAL_BULBASAUR ; REPEL
 	db PAL_YELLOWMON ; OLD_AMBER
 	db PAL_MOLTRES   ; FIRE_STONE
-	db PAL_ZAPDOS    ; THUNDER_STONE
+	db PAL_BELLSPROUT    ; THUNDER_STONE
 	db PAL_BLUEMON   ; WATER_STONE
 	db PAL_PURPLEMON ; HP_UP
 	db PAL_REDMON    ; PROTEIN
@@ -175,7 +175,7 @@ ItemIconPalettes:
 	db PAL_REDMON    ; POKE_FLUTE
 	db PAL_VILEPLUME  ; LIFT_KEY
 	db PAL_BLUEMON   ; EXP_ALL
-	db PAL_BLACK     ; ITEM_4C (was OLD_ROD)
+	db PAL_CINNABAR    ; DEX_NAV
 	db PAL_BLACK     ; ITEM_4D (was GOOD_ROD)
 	db PAL_REDMON    ; FISHING_ROD
 	db PAL_PURPLEMON ; PP_MAX
@@ -241,6 +241,7 @@ SSTicketIcon:     INCBIN "gfx/items/s_s_ticket.2bpp"
 GoldTeethIcon:    INCBIN "gfx/items/gold_teeth.2bpp"
 OaksParcelIcon:   INCBIN "gfx/items/oaks_parcel.2bpp"
 PokeFluteIcon:    INCBIN "gfx/items/poke_flute.2bpp"
+DexNavIcon:       INCBIN "gfx/items/dex_nav.2bpp"
 CoinCaseIcon:     INCBIN "gfx/items/coin_case.2bpp"
 ItemfinderIcon:   INCBIN "gfx/items/itemfinder.2bpp"
 SilphScopeIcon:   INCBIN "gfx/items/silphscope2.2bpp"

@@ -1,15 +1,7 @@
-_Route11Gate2FOaksAideItemfinderDescriptionText::
-	text "There are items on"
-	line "the ground that"
-	cont "can't be seen."
-
-	para "ITEMFINDER will"
-	line "detect an item"
-	cont "close to you."
-
-	para "It can't pinpoint"
-	line "it, so you have"
-	cont "to look yourself!"
+_Route11Gate2FOaksAideDexNavDescriptionText::
+	text "Use the DEX NAV to"
+	line "see which wild"
+	cont "#MON are nearby"
 	done
 
 _Route11Gate2FLeftBinocularsSnorlaxText::

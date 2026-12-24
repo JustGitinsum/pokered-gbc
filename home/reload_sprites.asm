@@ -1,6 +1,11 @@
 ; Copy the current map's sprites' tile patterns to VRAM again after they have
 ; been overwritten by other tile patterns.
 ReloadMapSpriteTilePatterns::
+	call ReloadMapSpriteTilePatternsWithoutFont
+	call LoadFontTilePatterns
+	jp UpdateSprites
+
+ReloadMapSpriteTilePatternsWithoutFont::
 	ld hl, wFontLoaded
 	ld a, [hl]
 	push af
@@ -14,6 +19,4 @@ ReloadMapSpriteTilePatterns::
 	pop hl
 	pop af
 	ld [hl], a
-	call LoadPlayerSpriteGraphics
-	call LoadFontTilePatterns
-	jp UpdateSprites
+	jp LoadPlayerSpriteGraphics

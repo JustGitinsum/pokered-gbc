@@ -5,4 +5,5 @@ UsableItems_CloseMenu:
 	db ITEMFINDER
 	db POKE_FLUTE
 	db FISHING_ROD
+	db DEX_NAV
 	db -1 ; end

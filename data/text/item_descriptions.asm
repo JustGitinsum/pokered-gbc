@@ -567,3 +567,8 @@ _MaxElixerDescription::
 _UnusedItemDescription::
 	text "?"
 	done
+
+_DexNavDescription::
+	text "Lists wild #MON"
+	next "in the area."
+	done

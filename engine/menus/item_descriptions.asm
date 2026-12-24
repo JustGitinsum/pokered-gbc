@@ -335,7 +335,7 @@ ItemDescriptionPointers:
 	text_end
 	text_far _ExpAllDescription
 	text_end
-	text_far _UnusedItemDescription ; ITEM_4C (was OLD_ROD)
+	text_far _DexNavDescription
 	text_end
 	text_far _UnusedItemDescription ; ITEM_4D (was GOOD_ROD)
 	text_end

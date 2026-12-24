@@ -27,7 +27,7 @@ SpritePalettes: ; Taken from pokemon GSC.
 ; PAL_OW_PURPLE
 	RGB 27,31,27
 	RGB 31,19,10
-	RGB 18,4,18
+	RGB 25,3,12
 	RGB 0,0,0
 
 ; PAL_OW_EMOJI

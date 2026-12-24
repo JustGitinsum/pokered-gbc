@@ -1,12 +1,27 @@
 ; marcelnote - adapted from PureRGB and shinpokered
 UseSelectButtonItem::
-	ld a, [wSelectButtonItem] ; options are BICYCLE, TOWN_MAP, FISHING_ROD, ITEMFINDER, POKE_FLUTE
+	ld a, [wSelectButtonItem]
 	and a
 	ret z ; if NO_ITEM associated, do nothing
 	ld b, a
 	call IsItemInBag
 	ret z ; if associated item is not in bag, do nothing
 
+	; Dex Nav owns its screen and restores the map without dialogue setup.
+	ld a, [wSelectButtonItem]
+	cp DEX_NAV
+	jr nz, .checkBicycle
+	ld a, [wIsInBattle]
+	and a
+	jr nz, .normalPath
+	ld a, DEX_NAV
+	ld [wCurItem], a
+	call UseItem
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	ret
+
+.checkBicycle
 	; Fast path: getting on/off the bike prints no text, so skip the text box
 	; setup/teardown (screen copies, font and sprite reloads) that causes a pause.
 	ld a, [wSelectButtonItem]
@@ -63,4 +78,5 @@ SelectItemsList:
 	db FISHING_ROD
 	db ITEMFINDER
 	db POKE_FLUTE
+	db DEX_NAV
 	db -1

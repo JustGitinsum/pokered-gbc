@@ -209,16 +209,24 @@ InitBattleInfoPalettes:
 
 DrawBattleInfoSide:
 	call DisableLCD
+	ld de, vSprites
 	ld a, [wBattleInfoSide]
 	and a
+	jr nz, .playerIcon
+	farcall IsGhostBattle
+	jr z, .ghostIcon
 	ld a, [wEnemyMonSpecies]
-	ld de, vSprites
-	jr z, .icon
+	jr .icon
+.playerIcon
 	ld a, [wBattleMonSpecies]
 	ld de, vSprites tile 8
 .icon
 	ld [wPokedexNum], a
 	farcall LoadBattleInfoMonIcon
+	jr .iconLoaded
+.ghostIcon
+	farcall LoadBattleInfoGhostIcon
+.iconLoaded
 	call EnableLCD
 	ld a, [wBattleInfoSide]
 	ld hl, BattleInfoMonOAM
@@ -263,10 +271,14 @@ BattleInfoSpriteOffset:
 	ret
 
 DrawBattleInfoTypes:
-	ld hl, wEnemyMonType1
 	ld a, [wBattleInfoSide]
 	and a
-	jr z, .types
+	jr nz, .playerTypes
+	farcall IsGhostBattle
+	ret z
+	ld hl, wEnemyMonType1
+	jr .types
+.playerTypes
 	ld hl, wBattleMonType1
 .types
 	ld a, [hli]

@@ -222,6 +222,10 @@ wMenuWatchedKeys:: db
 ; id of previously selected menu item
 wLastMenuItem:: db
 
+wDexNavCategory:: db
+wDexNavMonCount:: db
+wDexNavIconBuffer:: db
+
 ; It is mainly used by the party menu to remember the cursor position while the
 ; menu isn't active.
 ; It is also used to remember the cursor position of mon lists (for the
