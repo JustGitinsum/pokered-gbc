@@ -306,7 +306,8 @@ StruggleAnim:
 	db -1 ; end
 
 KarateChopAnim:
-	battle_anim KARATE_CHOP, SUBANIM_0_STAR_DESCENDING, 0, 8
+	battle_anim KARATE_CHOP, SUBANIM_3_CHOP_DESCENDING, 3, 8
+	; battle_anim KARATE_CHOP, SUBANIM_0_STAR_DESCENDING, 0, 8
 	db -1 ; end
 
 DoubleSlapAnim:
@@ -315,8 +316,8 @@ DoubleSlapAnim:
 	db -1 ; end
 
 CometPunchAnim:
-	battle_anim COMET_PUNCH, SUBANIM_0_STAR_THRICE, 0, 4
-	battle_anim COMET_PUNCH, SUBANIM_0_STAR_THRICE, 0, 4
+	battle_anim COMET_PUNCH, SUBANIM_0_PUNCH_THRICE, 3, 4
+	battle_anim COMET_PUNCH, SUBANIM_0_PUNCH_THRICE, 3, 4
 	db -1 ; end
 
 AerialAceAnim:
@@ -471,20 +472,22 @@ VineWhipAnim:
 	db -1 ; end
 
 StompAnim:
-	battle_anim STOMP, SUBANIM_1_STAR_BIG, 1, 8
+	battle_anim STOMP, SUBANIM_1_KICK_BIG, 3, 6
+	battle_anim NO_MOVE, SUBANIM_1_STAR_BIG, 1, 4
 	db -1 ; end
 
 DoubleKickAnim:
-	battle_anim DOUBLE_KICK, SUBANIM_0_STAR_TWICE, 0, 8
-	battle_anim DOUBLE_KICK, SUBANIM_0_STAR_TWICE, 0, 8
+	battle_anim DOUBLE_KICK, SUBANIM_3_DOUBLE_KICK_TWICE, 3, 8
+	battle_anim DOUBLE_KICK, SUBANIM_3_DOUBLE_KICK_TWICE, 3, 8
 	db -1 ; end
 
 CloseCombatAnim:
-	battle_anim CLOSE_COMBAT, SUBANIM_1_STAR_BIG_MOVING, 1, 6
+	battle_anim CLOSE_COMBAT, SUBANIM_0_PUNCH_THRICE, 3, 4
+	battle_anim NO_MOVE, SE_SHAKE_SCREEN
 	db -1 ; end
 
 JumpKickAnim:
-	battle_anim JUMP_KICK, SUBANIM_1_STAR_BIG_MOVING, 1, 6
+	battle_anim JUMP_KICK, SUBANIM_3_KICK_GRAPHIC_MOVING, 3, 6
 	db -1 ; end
 
 BrickBreakAnim:
@@ -751,7 +754,7 @@ ExtremeSpeedAnim:
 
 LowSweepAnim:
 	battle_anim LOW_SWEEP, SE_SLIDE_MON_OFF
-	battle_anim NO_MOVE, SUBANIM_1_STAR_BIG_MOVING, 1, 6
+	battle_anim NO_MOVE, SUBANIM_3_KICK_GRAPHIC_THRICE, 3, 6
 	battle_anim NO_MOVE, SE_SHOW_MON_PIC
 	db -1 ; end
 
@@ -816,8 +819,12 @@ RazorLeafAnim:
 	battle_anim AIR_SLASH, SUBANIM_0_SLICE, 0, 1
 	db -1 ; end
 
-SignalBeamAnim:
 EnergyBallAnim:
+	battle_anim NO_MOVE, SE_SPIRAL_BALLS_INWARD
+	battle_anim ENERGY_BALL, SUBANIM_0_AURA_SPHERE, 0, 2
+	db -1 ; end
+
+SignalBeamAnim:
 	battle_anim ENERGY_BALL, SUBANIM_0_BEAM, 0, 6
 	battle_anim NO_MOVE, SUBANIM_0_STAR_TWICE, 0, 6
 	db -1 ; end
@@ -1201,7 +1208,8 @@ SoftboiledAnim:
 	db -1 ; end
 
 HiJumpKickAnim:
-	battle_anim HI_JUMP_KICK, SUBANIM_1_STAR_BIG_MOVING, 1, 6
+	battle_anim HI_JUMP_KICK, SUBANIM_3_KICK_GRAPHIC_MOVING, 3, 6
+	battle_anim NO_MOVE, SE_SHAKE_SCREEN
 	db -1 ; end
 
 GlareAnim:
@@ -1439,7 +1447,7 @@ AuraSphereAnim:
 	battle_anim GROWTH, SUBANIM_0_CIRCLES_CENTERING, 0, 6
 	battle_anim NO_MOVE, SE_DELAY_ANIMATION_10
 	battle_anim NO_MOVE, SE_DARK_SCREEN_FLASH
-	battle_anim SEISMIC_TOSS, SUBANIM_0_BEAM, 0, 2
+	battle_anim SEISMIC_TOSS, SUBANIM_0_AURA_SPHERE, 0, 2
 	db -1 ; end
 
 HeatCrashAnim:

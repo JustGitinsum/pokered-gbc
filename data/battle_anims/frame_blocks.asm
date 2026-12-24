@@ -126,6 +126,7 @@ FrameBlockPointers:
 	dw FrameBlock90
 	dw FrameBlock66bis ; new
 	dw FrameBlock66ter ; new
+	dw FrameBlockKickGraphic
 	assert_table_length NUM_FRAMEBLOCKS
 
 FrameBlock01:
@@ -1260,6 +1261,13 @@ FrameBlock7f:
 	dbsprite  1,  0,  0,  0, $02, OAM_XFLIP
 	dbsprite  0,  1,  0,  0, $02, OAM_YFLIP
 	dbsprite  1,  1,  0,  0, $02, OAM_XFLIP | OAM_YFLIP
+
+FrameBlockKickGraphic:
+	db 4 ; #
+	dbsprite  0,  0,  0,  0, $02, 0
+	dbsprite  1,  0,  0,  0, $02, OAM_XFLIP
+	dbsprite  0,  1,  0,  0, $12, 0
+	dbsprite  1,  1,  0,  0, $12, OAM_XFLIP
 
 INCLUDE "data/battle_anims/base_coords.asm"
 
