@@ -207,6 +207,9 @@ PokedexEntryPointers:
 	dw FrogadierDexEntry
 	dw GreninjaDexEntry
 	dw KleavorDexEntry
+	dw VaroomDexEntry
+	dw RevavroomDexEntry
+	dw CyclizarDexEntry
 	assert_table_length NUM_POKEMON_INDEXES
 
 ; string: species name
@@ -1630,6 +1633,27 @@ KleavorDexEntry:
 	db 5,11
 	dw 1962
 	; ;text_far _KleavorDexEntry
+	text_end
+
+VaroomDexEntry:
+	db "Single Cyl@"
+	db 3,03
+	dw 772
+	; ;text_far _VaroomDexEntry
+	text_end
+
+RevavroomDexEntry:
+	db "Multi Cyl@"
+	db 5,11
+	dw 2646
+	; ;text_far _RevavroomDexEntry
+	text_end
+
+CyclizarDexEntry:
+	db "Mount@"
+	db 5,03
+	dw 1389
+	; ;text_far _CyclizarDexEntry
 	text_end
 
 AnnihilapeDexEntry:

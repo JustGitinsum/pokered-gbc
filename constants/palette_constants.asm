@@ -296,6 +296,9 @@ IF GEN_2_GRAPHICS
 	; const PAL_CHARCADET
     ; const PAL_ARMAROUGE
     ; const PAL_CERULEDGE
+	; const PAL_VAROOM
+	; const PAL_REVAVROOM
+	; const PAL_CYCLIZAR
 	; const PAL_ANNIHILAPE
 	const PAL_YOUNGSTER     ; $BC
 	const PAL_BUGCATCHER    ; $BD

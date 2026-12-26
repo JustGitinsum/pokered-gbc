@@ -215,6 +215,9 @@
 	const FROGADIER
 	const GRENINJA
 	const KLEAVOR              
+	const VAROOM
+	const REVAVROOM
+	const CYCLIZAR
 
 DEF NUM_POKEMON_INDEXES EQU const_value - 1
 

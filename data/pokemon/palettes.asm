@@ -205,6 +205,9 @@ IF GEN_2_GRAPHICS
 	db PAL_RAPIDASH				;CHARCADET
 	db PAL_RAPIDASH				;ARMAROUGE
 	db PAL_GASTLY				;CERULEDGE
+	db PAL_MEWTWO               ;VAROOM
+	db PAL_MEWTWO               ;REVAVROOM
+	db PAL_ODDISH               ;CYCLIZAR
 	db PAL_VILEPLUME            ;PAL_ANNIHILAPE
 TrainerPalettes: ; Gen II trainer sprites are given their own palettes
 	db PAL_HERO

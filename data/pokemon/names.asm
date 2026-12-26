@@ -207,4 +207,7 @@ MonsterNames::
 	db "Frogadier@"
 	db "Greninja@@"
 	db "Kleavor@@@"
+	db "Varoom@@@@"
+	db "Revavroom@"
+	db "Cyclizar@@"
 	assert_table_length NUM_POKEMON_INDEXES

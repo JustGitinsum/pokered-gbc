@@ -218,6 +218,9 @@ EvosMovesPointerTable:
 	dw FrogadierEvosMoves
 	dw GreninjaEvosMoves
 	dw KleavorEvosMoves
+	dw VaroomEvosMoves
+	dw RevavroomEvosMoves
+	dw CyclizarEvosMoves
 	assert_table_length NUM_POKEMON_INDEXES
 
 RhydonEvosMoves:
@@ -3416,4 +3419,63 @@ KleavorEvosMoves:
 	db 42, SWORDS_DANCE
 	db 46, LUNGE
 	db 50, ROCK_SLIDE
+	db 0
+
+VaroomEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 40, REVAVROOM
+	db 0
+; Learnset SV
+	db 4, SMOG
+	db 7, SONICBOOM
+	db 10, BULLDOZE
+	db 13, SLUDGE
+	db 17, POISON_GAS
+	db 21, HEADBUTT
+	db 25, SCREECH
+	db 28, IRON_HEAD
+	db 32, SUPERSONIC
+	db 36, POISON_JAB
+	db 41, HAZE
+	db 46, OUTRAGE
+	db 50, HEAT_CRASH
+	db 0
+
+RevavroomEvosMoves:
+; Evolutions
+	db 0
+; Learnset SV
+	db 4, SMOG
+	db 7, SONICBOOM
+	db 10, BULLDOZE
+	db 13, SLUDGE
+	db 17, POISON_GAS
+	db 21, HEADBUTT
+	db 25, SCREECH
+	db 28, IRON_HEAD
+	db 32, SUPERSONIC
+	db 36, POISON_JAB
+	db 46, HAZE
+	db 52, OUTRAGE
+	db 58, HEAT_CRASH
+	db 0
+
+CyclizarEvosMoves:
+; Evolutions
+	db 0
+; Learnset ZA
+	db 6, RAPID_SPIN
+	db 11, SAND_ATTACK
+	db 14, DRAGON_RAGE
+	db 18, QUICK_ATTACK
+	db 23, BITE
+	db 25, BULLDOZE
+	db 27, AGILITY
+	db 31, SUBSTITUTE
+	db 36, DRAGON_CLAW
+	db 40, IRON_HEAD
+	db 45, DRAGON_PULSE
+	db 51, DOUBLE_EDGE
+	db 55, DRAGON_DANCE
+	db 57, OUTRAGE
 	db 0

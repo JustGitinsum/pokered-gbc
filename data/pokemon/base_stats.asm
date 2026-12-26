@@ -203,5 +203,8 @@ INCLUDE "data/pokemon/base_stats/zoroark_h.asm"
 INCLUDE "data/pokemon/base_stats/charcadet.asm"
 INCLUDE "data/pokemon/base_stats/armarouge.asm"
 INCLUDE "data/pokemon/base_stats/ceruledge.asm"
+INCLUDE "data/pokemon/base_stats/varoom.asm"
+INCLUDE "data/pokemon/base_stats/revavroom.asm"
+INCLUDE "data/pokemon/base_stats/cyclizar.asm"
 INCLUDE "data/pokemon/base_stats/annihilape.asm"
 	assert_table_length NUM_POKEMON

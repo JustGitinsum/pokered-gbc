@@ -213,6 +213,9 @@ CryData::
 	mon_cry SFX_CRY_0E, $77, $60 ; Frogadier
 	mon_cry SFX_CRY_0E, $00, $FF ; Greninja
 	mon_cry SFX_CRY_14, $00, $80 ; Kleavor
+	mon_cry SFX_CRY_06, $ED, $80 ; Varoom
+	mon_cry SFX_CRY_06, $A8, $90 ; Revavroom
+	mon_cry SFX_CRY_04, $20, $40 ; Cyclizar
 
 
 	assert_table_length NUM_POKEMON_INDEXES

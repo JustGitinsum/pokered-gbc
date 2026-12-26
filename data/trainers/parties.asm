@@ -622,7 +622,7 @@ BikerData:
 	end_trainer
 ; Route 14
 	def_trainer 2
-	tr_mon 29, KOFFING
+	tr_mon 29, VAROOM
 	tr_mon 29, GRIMER
 	end_trainer
 ; Route 15
@@ -644,11 +644,11 @@ BikerData:
 	tr_mon 29, KOFFING
 	end_trainer
 	def_trainer 6
-	tr_mon 33, WEEZING
+	tr_mon 33, CYCLIZAR
 	end_trainer
 	def_trainer 7
 	tr_mon 26, GRIMER
-	tr_mon 26, GRIMER
+	tr_mon 26, VAROOM
 	tr_mon 26, GRIMER
 	tr_mon 26, GRIMER
 	end_trainer
@@ -937,7 +937,7 @@ CueBallData:
 	end_trainer
 	def_trainer 8
 	tr_mon 29, PRIMEAPE
-	tr_mon 29, MACHOKE
+	tr_mon 29, CYCLIZAR
 	end_trainer
 ; Route 21
 	def_trainer 9
@@ -1902,7 +1902,7 @@ KogaData:
 	def_trainer 1
 	tr_mon 37, KOFFING
 	tr_mon 39, MUK
-	tr_mon 37, KOFFING
+	tr_mon 37, REVAVROOM
 	tr_mon 43, WEEZING
 		tr_move 3, TOXIC
 	end_trainer

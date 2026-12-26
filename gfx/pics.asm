@@ -226,6 +226,12 @@ BunearyPicFront::       INCBIN "gfx/pokemon/gsfront/buneary.pic"
 BunearyPicBack::        INCBIN "gfx/pokemon/gsback/bunearyb.pic"
 LopunnyPicFront::       INCBIN "gfx/pokemon/gsfront/lopunny.pic"
 LopunnyPicBack::        INCBIN "gfx/pokemon/gsback/lopunnyb.pic"
+VaroomPicFront::        INCBIN "gfx/pokemon/gsfront/varoom.pic"
+VaroomPicBack::         INCBIN "gfx/pokemon/gsback/varoomb.pic"
+RevavroomPicFront::     INCBIN "gfx/pokemon/gsfront/revavroom.pic"
+RevavroomPicBack::      INCBIN "gfx/pokemon/gsback/revavroomb.pic"
+CyclizarPicFront::      INCBIN "gfx/pokemon/gsfront/cyclizar.pic"
+CyclizarPicBack::       INCBIN "gfx/pokemon/gsback/cyclizarb.pic"
 
 SECTION "Pics 5", ROMX
 

@@ -206,6 +206,9 @@
 	const DEX_CHARCADET              ; $AF
 	const DEX_ARMAROUGE              ; $B0
 	const DEX_CERULEDGE              ; $B1
-	const DEX_ANNIHILAPE             ; $B2
+	const DEX_VAROOM
+	const DEX_REVAVROOM
+	const DEX_CYCLIZAR               ; $B2
+	const DEX_ANNIHILAPE             ; $B3
 	
 DEF NUM_POKEMON EQU const_value - 1
