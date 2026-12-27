@@ -3,8 +3,6 @@ DEF BAG_EXP_ALL_ICON_TILE EQU $69
 ASSERT BAG_SELECT_ICON_TILE == BAG_EXP_ALL_ICON_TILE + 2
 DEF BAG_POCKET_ICON_TILE EQU $40
 DEF BAG_POCKET_ICON_TILES EQU 20
-; Water animation can rotate tile $14; frame tile 4 must stay solid.
-DEF BAG_FRAME_TILE EQU $10
 
 ; Pocket IDs are encoded by bits 1-0: Items=0, Key Items=1, TM/HMs=2.
 ; Returns the count-byte address for the currently selected pocket in HL.
@@ -24,6 +22,9 @@ GetCurrentBagList::
 	ret
 
 DrawBagMenuBackground::
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	ret z
 	ld a, [wBagPocketsFlags]
 	bit BIT_PRINT_INFO_BOX, a
 	jr nz, .bagBackground

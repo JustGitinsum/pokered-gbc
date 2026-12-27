@@ -191,10 +191,7 @@ UpdateItemMenuCursorInfo:
 	ld a, [wListMenuID]
 	cp PRICEDITEMLISTMENU
 	jr nz, .findItem
-	hlcoord 0, 0
-	lb bc, 1, 8
-	call TextBoxBorder
-	hlcoord 1, 1
+	hlcoord 1, 0
 	ld de, OwnedText
 	call PlaceString
 .findItem
@@ -230,10 +227,11 @@ UpdateItemMenuCursorInfo:
 	ld a, b
 	call GetOwnedItemQuantity
 	ld [wTempByteValue], a
-	hlcoord 6, 1
+	hlcoord 6, 0
 	ld de, wTempByteValue
 	lb bc, LEADING_ZEROES | 1, 2
 	call PrintNumber
+	farcall DrawShopPartyPreviewBackground
 .description
 	farjp DisplayItemMenuDescription
 .cancel
@@ -242,13 +240,11 @@ UpdateItemMenuCursorInfo:
 	ld a, [wListMenuID]
 	cp PRICEDITEMLISTMENU
 	jr nz, .exitDescription
-	hlcoord 1, 1
+	hlcoord 1, 0
 	lb bc, 1, 8
 	call ClearScreenArea
 .exitDescription
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call TextBoxBorder
+	farcall DrawItemMenuDescriptionBorder
 	hlcoord 1, 14
 	ld de, ItemMenuExitDescription
 	jp PlaceString
@@ -272,6 +268,8 @@ ClearBagMenuCursors::
 GetItemListMaxMenuItem::
 	ld b, 2
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr z, .shopLimit
 	cp PCWITHDRAWLISTMENU
 	jr z, .withdraw
 	cp ITEMLISTMENU
@@ -283,6 +281,9 @@ GetItemListMaxMenuItem::
 	jr .limit
 .withdraw
 	ld b, 3
+	jr .limit
+.shopLimit
+	ld b, 4
 .limit
 	ld a, [wListCount]
 	cp b
@@ -294,6 +295,8 @@ GetItemListMaxMenuItem::
 
 ClearItemListArea::
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr z, .shopList
 	cp ITEMLISTMENU
 	jr nz, .boxed
 	ld a, [wBagPocketsFlags]
@@ -305,6 +308,10 @@ ClearItemListArea::
 .boxed
 	hlcoord 4, 3
 	lb bc, 9, 15
+	jp ClearScreenArea
+.shopList
+	hlcoord 7, 2
+	lb bc, 10, 12
 	jp ClearScreenArea
 
 ; de = item-name position; the caller buffered the stack count.
@@ -364,8 +371,10 @@ GetItemListScrollArrowPosition::
 	ret
 
 BlinkListMenuScrollArrow::
-	hlcoord 18, 11
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	ret z
+	hlcoord 18, 11
 	cp MOVESLISTMENU
 	jr nz, .notMovesList
 	hlcoord 18, 10
@@ -396,11 +405,14 @@ GetItemOrMoveListNamePosition::
 	hlcoord 0, 3
 	jr .rowReady
 .notMovesList
+	cp PRICEDITEMLISTMENU
+	jr z, .wideList
 	cp ITEMLISTMENU
 	jr nz, .rowReady
 	ld a, [wBagPocketsFlags]
 	bit BIT_PRINT_INFO_BOX, a
 	jr z, .rowReady
+.wideList
 	hlcoord 0, 2
 .rowReady
 	add hl, bc
@@ -417,15 +429,19 @@ DrawListMenuWithItemPreview::
 .unboxed
 	ld a, [wListMenuID]
 	cp ITEMLISTMENU
-	ld a, 5
-	jr nz, .cursorColumn
+	jr z, .wideList
+	cp PRICEDITEMLISTMENU
+	jr nz, .otherMenu
+.wideList
 	ld a, 2
 	ld [wTopMenuItemY], a
+	ld a, 6
+	jr .cursorColumn
+.otherMenu
 	ld a, 5
-	inc a
 .cursorColumn
 	ld [wTopMenuItemX], a
-	; Borderless lists reach one tile beyond the shared item-list clear.
+	; Clear the rightmost tile beyond the shared item-list area.
 	hlcoord 19, 3
 	lb bc, 9, 1
 	call ClearScreenArea

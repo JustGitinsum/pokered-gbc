@@ -11,11 +11,6 @@ DrawItemMenuIcon::
 	cp PRICEDITEMLISTMENU
 	jr nz, .itemIcon
 	call HideSprites
-	ld a, [wCurItem]
-	cp HM01
-	jr c, .itemIcon
-	cp TM01 + NUM_TMS
-	jr c, .partyIcons
 .itemIcon
 	ld a, [wCurItem]
 	ld hl, ItemIconPointers
@@ -63,8 +58,14 @@ DrawItemMenuIcon::
 	add hl, de
 	dec b
 	jr nz, .row
-	ret
-.partyIcons
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	ret nz
+	ld a, [wCurItem]
+	cp HM01
+	ret c
+	cp TM01 + NUM_TMS
+	ret nc
 	farjp DrawBuyMenuPartyIcons
 
 ClearItemMenuIcon::
@@ -79,10 +80,15 @@ ClearItemMenuIcon::
 	jp ClearScreenArea
 
 GetItemMenuIconPosition:
-	hlcoord 1, 4
+	hlcoord 1, 2
 	ld a, [wListMenuID]
 	cp ITEMLISTMENU
-	ret nz
+	jr z, .bagIcon
+	cp PRICEDITEMLISTMENU
+	ret z
+	hlcoord 1, 4
+	ret
+.bagIcon
 	hlcoord 1, 8
 	ret
 

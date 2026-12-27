@@ -322,7 +322,6 @@ SetMoveTeachingPartyIconPalette:
 	ret
 
 DrawBuyMenuPartyIcons::
-	farcall ClearItemMenuIcon
 	ld a, [wPokedexNum]
 	push af
 	ld a, [wMoveNum]
@@ -456,10 +455,10 @@ AnimateBuyMenuPartyIcons::
 BuyMenuPartyMonOAM:
 	; Party order runs across each row, matching the two-column grid.
 	FOR slot, 0, PARTY_LENGTH
-		db 40 + slot / 2 * 24,  8 + slot % 2 * 24, slot * 8,     slot + 1
-		db 40 + slot / 2 * 24, 16 + slot % 2 * 24, slot * 8 + 1, slot + 1
-		db 48 + slot / 2 * 24,  8 + slot % 2 * 24, slot * 8 + 4, slot + 1
-		db 48 + slot / 2 * 24, 16 + slot % 2 * 24, slot * 8 + 5, slot + 1
+		db 64 + slot / 2 * 16, 16 + slot % 2 * 16, slot * 8,     slot + 1
+		db 64 + slot / 2 * 16, 24 + slot % 2 * 16, slot * 8 + 1, slot + 1
+		db 72 + slot / 2 * 16, 16 + slot % 2 * 16, slot * 8 + 4, slot + 1
+		db 72 + slot / 2 * 16, 24 + slot % 2 * 16, slot * 8 + 5, slot + 1
 	ENDR
 
 POPS

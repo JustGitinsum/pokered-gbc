@@ -3,6 +3,7 @@ DEF BAG_KEY_ITEM_CAPACITY EQU 20 ; marcelnote - new for bag pockets, a bit less 
 DEF BAG_TM_HM_CAPACITY EQU 55 ; one slot for each TM/HM
 DEF BAG_LIST_VISIBLE_ROWS EQU 5
 DEF BAG_FRAME_TILES EQU 20
+DEF BAG_FRAME_TILE EQU $10 ; Water animation can rotate tile $14; frame tile 4 must stay solid.
 DEF DEX_NAV_PAGE_SIZE EQU 6
 DEF DEX_NAV_LIST_Y EQU 5
 DEF DEX_NAV_FRAME_TILE EQU $63

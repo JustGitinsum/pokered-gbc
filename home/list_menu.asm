@@ -283,22 +283,10 @@ DisplayListMenuIDLoop::
 	jp DisplayListMenuIDLoop
 .notPCScroll
 	ld b, a
-	ld a, [wListMenuID]
-	cp PCWITHDRAWLISTMENU
-	jr z, .extraScrollRow
-	cp ITEMLISTMENU
-	jr nz, .normalScrollRows
-	ld a, [wBagPocketsFlags]
-	bit BIT_PRINT_INFO_BOX, a
-	jr z, .normalScrollRows
-.extraScrollRow
-	ld a, b
+	; The next scroll must keep the bottom selectable row at or before CANCEL.
+	ld a, [wMaxMenuItem]
 	inc a
-	jr .addScrollRows
-.normalScrollRows
-	ld a, b
-.addScrollRows
-	add 3
+	add b
 	ld b, a
 	ld a, [wListCount]
 	cp b ; will going down scroll past the Cancel button?
@@ -434,11 +422,14 @@ PrintListMenuEntries::
 	farcall GetItemOrMoveListNamePosition
 	pop bc
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr z, .fiveNames
 	cp ITEMLISTMENU
 	jr nz, .loop
 	ld a, [wBagPocketsFlags]
 	bit BIT_PRINT_INFO_BOX, a
 	jr z, .loop
+.fiveNames
 	ld b, BAG_LIST_VISIBLE_ROWS
 .loop
 	ld a, b
@@ -496,13 +487,13 @@ PrintListMenuEntries::
 	ld a, [wListMenuID]
 	cp PRICEDITEMLISTMENU
 	jr nz, .itemPriceOnSecondLine
-	; TM prices share their item-name row; all other prices stay on the next row.
-	ld a, [wNamedObjectIndex]
-	cp TM01
+	ld a, [wCurItem]
+	cp HM01
 	jr c, .itemPriceOnSecondLine
 	cp TM01 + NUM_TMS
 	jr nc, .itemPriceOnSecondLine
-	ld bc, 5 ; same line, 5 columns right
+	; TM/HM prices share the name row; regular items use the row below.
+	ld bc, 5
 	jr .placeItemPrice
 .itemPriceOnSecondLine
 	ld bc, SCREEN_WIDTH + 5 ; 1 row down and 5 columns right
@@ -611,6 +602,8 @@ PrintListMenuEntries::
 	add hl, bc
 	jr .placeScrollArrow
 .notWithdrawArrow
+	cp PRICEDITEMLISTMENU
+	ret z
 	push de
 	ld d, h
 	ld e, l

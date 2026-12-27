@@ -477,6 +477,23 @@ ENDR
 	jr nz, .drawRow
 
 .palettesDone:
+	ld a, [hAutoBGTransferPortion]
+	cp TRANSFERBOTTOM
+	jr nz, .restoreBank
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .restoreBank
+	ld a, [wPrintItemPrices]
+	and a
+	jr z, .restoreBank
+	ld a, [wTileMap + 12 * SCREEN_WIDTH + 5]
+	cp BAG_FRAME_TILE + 1
+	jr nz, .restoreBank
+	; Flip only the shop's lower divider junction, not every use of tile 01.
+	ld a, [W2_ScreenPalettesBuffer + 5]
+	or BG_YFLIP
+	ld [W2_ScreenPalettesBuffer + 5], a
+.restoreBank
 	pop af
 	ldh [rWBK], a
 	ret

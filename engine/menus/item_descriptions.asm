@@ -29,9 +29,7 @@ DisplayMoveDescription::
 	push af
 	set BIT_NO_TEXT_DELAY, a
 	ld [wStatusFlags5], a
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call TextBoxBorder
+	farcall DrawItemMenuDescriptionBorder
 	ld a, [wPlayerMoveNum]
 	dec a
 	ld hl, Moves
@@ -45,7 +43,7 @@ DisplayMoveDescription::
 	ld e, $c9
 	farcall LoadTypeIcon4TileAt
 	hlcoord 1, 13
-	call ShiftTMHMBagPositionLeft
+	call ShiftMoveStatPositionLeft
 	ld a, $c9
 	REPT 4
 		ld [hli], a
@@ -55,11 +53,11 @@ DisplayMoveDescription::
 	ld de, SwordText3
 	call PlaceString
 	hlcoord 14, 13
-	call ShiftTMHMBagPositionRight
+	call ShiftMoveStatPositionRight
 	ld de, PercentText3
 	call PlaceString
 	hlcoord 18, 13
-	call ShiftTMHMBagPositionRight
+	call ShiftMoveStatPositionRight
 	ld de, PPText3
 	call PlaceString
 	hlcoord 7, 13
@@ -85,7 +83,7 @@ DisplayMoveDescription::
 .category
 	push bc
 	hlcoord 5, 13
-	call ShiftTMHMBagPositionLeft
+	call ShiftMoveStatPositionLeft
 	call PlaceString
 	pop hl
 	ASSERT BANK(LoadPhysicalMoveIcon) == BANK(LoadSpecialMoveIcon) \
@@ -104,13 +102,13 @@ DisplayMoveDescription::
 	ld a, h        ; effectively divides hl by 256
 	ld [wPlayerMoveAccuracyPercent], a
 	hlcoord 11, 13
-	call ShiftTMHMBagPositionRight
+	call ShiftMoveStatPositionRight
 	ld de, wPlayerMoveAccuracyPercent
 	lb bc, 1, 3
 	call PrintNumber
 	; place Max PP value
 	hlcoord 16, 13
-	call ShiftTMHMBagPositionRight
+	call ShiftMoveStatPositionRight
 	ld de, wPlayerMoveMaxPP ; wMaxPP
 	lb bc, 1, 2
 	call PrintNumber
@@ -119,22 +117,28 @@ DisplayMoveDescription::
 	ld [wStatusFlags5], a
 	ret
 
-; Only the full-screen TM/HM Bag uses the wider move-stat row.
-ShiftTMHMBagPositionLeft:
-	call IsTMHMBagPocket
+; The shop and full-screen TM/HM Bag use the wider move-stat row.
+ShiftMoveStatPositionLeft:
+	call IsWideMoveStatRow
 	ret nz
 	dec hl
 	ret
 
-ShiftTMHMBagPositionRight:
-	call IsTMHMBagPocket
+ShiftMoveStatPositionRight:
+	call IsWideMoveStatRow
 	ret nz
 	inc hl
 	ret
 
-; z if the full-screen Bag is displaying the TM/HM pocket.
-IsTMHMBagPocket:
+; z for the shop or the full-screen Bag's TM/HM pocket.
+IsWideMoveStatRow:
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .checkBag
+	ld a, [wPrintItemPrices]
+	dec a ; Buy sets 1; the sell quantity menu uses the same ID with 0.
+	ret
+.checkBag
 	cp ITEMLISTMENU
 	ret nz
 	ld a, [wBagPocketsFlags]
@@ -157,9 +161,7 @@ DisplayItemMenuDescription::
 	pop af
 	call GetItemDescriptionPointer
 	push hl
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call TextBoxBorder
+	farcall DrawItemMenuDescriptionBorder
 	pop hl
 	jp PrintText_NoCreatingTextBox
 

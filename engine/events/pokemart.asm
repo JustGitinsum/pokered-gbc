@@ -138,9 +138,9 @@ DisplayPokemartDialogue_::
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
-	ld a, MONEY_BOX
-	ld [wTextBoxID], a
-	call DisplayTextBoxID
+	ld a, PRICEDITEMLISTMENU
+	ld [wListMenuID], a
+	farcall DrawShopBuyMenuBackground
 	ld hl, wItemList
 	ld a, l
 	ld [wListPointer], a
@@ -148,8 +148,6 @@ DisplayPokemartDialogue_::
 	ld [wListPointer + 1], a
 	ld a, 1
 	ld [wPrintItemPrices], a
-	ld a, PRICEDITEMLISTMENU
-	ld [wListMenuID], a
 	call DisplayListMenuID
 	jp c, .returnFromBuyMenu ; if the player closed the menu
 	; The live cursor preview remains visible underneath the quantity menu.
@@ -179,11 +177,11 @@ DisplayPokemartDialogue_::
 
 .buyItem
 	call .isThereEnoughMoney
-	jr c, .notEnoughMoney
+	jp c, .notEnoughMoney
 	; Purchased TMs go directly into the TM/HM pocket.
 	farcall GetBagItemList
 	call AddItemToInventory
-	jr nc, .bagFull
+	jp nc, .bagFull
 	call SubtractAmountPaidFromMoney
 	ld a, [wBoughtOrSoldItemInMart]
 	and a
@@ -201,6 +199,9 @@ DisplayPokemartDialogue_::
 	call GBPalWhiteOutWithDelay3
 	farcall ClearItemMenuIcon
 	call HideSprites
+	xor a
+	ld [wPrintItemPrices], a
+	farcall RestoreBagPocketTiles
 	call ReloadMapSpriteTilePatterns
 	farcall RestoreOverworldSpritePalettes
 	jr .restoreMainPokemartMenu

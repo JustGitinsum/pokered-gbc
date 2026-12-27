@@ -661,12 +661,20 @@ SetPal_ItemMenu::
 	jr nz, .restoreStaticCell
 	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH + 1
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .checkBagTypePosition
+	ld a, [wPrintItemPrices]
+	and a
+	jr nz, .wideStaticTypePosition
+	jr .staticTypePosition
+.checkBagTypePosition
 	cp ITEMLISTMENU
 	jr nz, .staticTypePosition
 	ld a, c
 	and (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
 	cp (1 << BIT_PRINT_INFO_BOX) | (1 << BIT_TM_HM_POCKET)
 	jr nz, .staticTypePosition
+.wideStaticTypePosition
 	dec hl
 .staticTypePosition
 	ld bc, 4
@@ -762,6 +770,11 @@ SetPal_ItemMenuIcon::
 .staticMap
 	ld hl, W2_TilesetPaletteMap + 4 * SCREEN_WIDTH + 1
 	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .checkBagIconPosition
+	ld hl, W2_TilesetPaletteMap + 2 * SCREEN_WIDTH + 1
+	jr .iconPosition
+.checkBagIconPosition
 	cp ITEMLISTMENU
 	jr nz, .iconPosition
 	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH + 1
@@ -896,6 +909,182 @@ SetPal_BagPocketIcon::
 PUSHS
 SECTION "Bag SELECT Palette", ROMX, BANK[$1c]
 
+DrawShopBuyMenuBackground::
+	call HideSprites
+	farcall DrawBagPocketIcon
+	hlcoord 6, 1
+	lb bc, 10, 12
+	call DrawShopHorizontalRules
+	hlcoord 0, 1
+	lb bc, 3, 4
+	call DrawShopHorizontalRules
+	hlcoord 0, 1
+	ld bc, SCREEN_WIDTH
+	ld a, BAG_FRAME_TILE
+	call FillMemory
+	ld a, BAG_FRAME_TILE + 1
+	ldcoord_a 5, 1
+	hlcoord 5, 2
+	ld de, SCREEN_WIDTH
+	ld b, 11
+	ld a, BAG_FRAME_TILE + 6
+.shopDivider
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .shopDivider
+	hlcoord 0, 5
+	ld a, BAG_FRAME_TILE + 10
+	ld [hli], a
+	ld a, BAG_FRAME_TILE
+	ld b, 4
+.partyDivider
+	ld [hli], a
+	dec b
+	jr nz, .partyDivider
+	ld a, BAG_FRAME_TILE + 14
+	ld [hl], a
+	hlcoord 0, 6
+	ld de, SCREEN_WIDTH
+	ld b, 6
+	ld a, BAG_FRAME_TILE + 16
+.partyAreaDivider
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .partyAreaDivider
+	ld a, [wStatusFlags5]
+	push af
+	set BIT_NO_TEXT_DELAY, a
+	ld [wStatusFlags5], a
+	hlcoord 12, 0
+	ld de, wPlayerMoney
+	ld c, 3 | LEADING_ZEROES | MONEY_SIGN
+	call PrintBCDNumber
+	pop af
+	ld [wStatusFlags5], a
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	call SaveItemMenuPalettes
+	xor a
+	ld c, a
+	; The shared exit consumes the saved bank, so this must be a tail jump.
+	jp SetPal_BagFrame
+
+DrawShopHorizontalRules:
+	push hl
+	ld a, "─"
+	ld d, c
+	inc d
+	inc d
+.topRow
+	ld [hli], a
+	dec d
+	jr nz, .topRow
+	pop hl
+	ld de, SCREEN_WIDTH
+	inc b
+.bottomRowPosition
+	add hl, de
+	dec b
+	jr nz, .bottomRowPosition
+	ret
+
+DrawShopPartyPreviewBackground::
+	ld a, [wCurItem]
+	cp HM01
+	jr c, .regularItem
+	cp TM01 + NUM_TMS
+	jr nc, .regularItem
+	ld d, 0
+	ld a, " "
+	jr .fill
+.regularItem
+	ld d, 1
+	ld a, BAG_FRAME_TILE + 5
+.fill
+	push de
+	hlcoord 1, 6
+	lb bc, 6, 4
+	call FillBox
+	pop de
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld a, [W2_TileBasedPalettes]
+	and a
+	jp nz, ItemMenuPalettesChanged
+	ld hl, W2_TilesetPaletteMap + 6 * SCREEN_WIDTH + 1
+	ld a, d
+	and a
+	jr z, .restorePalettes
+	lb bc, 6, 4
+	ld a, 7
+	call FillBox
+	jp ItemMenuPalettesChanged
+.restorePalettes
+	ld b, 6
+.row
+	push bc
+	push hl
+	ld b, 4
+.cell
+	call GetOriginalItemMenuPalette
+	ld [hli], a
+	dec b
+	jr nz, .cell
+	pop hl
+	ld de, SCREEN_WIDTH
+	add hl, de
+	pop bc
+	dec b
+	jr nz, .row
+	jp ItemMenuPalettesChanged
+
+DrawItemMenuDescriptionBorder::
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .boxed
+	; Sell quantity menus reuse the priced-list ID but keep their boxed panel.
+	ld a, [wPrintItemPrices]
+	and a
+	jr nz, .shop
+.boxed
+	hlcoord 0, 12
+	lb bc, 4, 18
+	jp TextBoxBorder
+.shop
+	hlcoord 0, 13
+	lb bc, 4, SCREEN_WIDTH
+	call ClearScreenArea
+	hlcoord 0, 12
+	ld bc, SCREEN_WIDTH
+	ld a, BAG_FRAME_TILE
+	call FillMemory
+	ld a, BAG_FRAME_TILE + 8
+	ldcoord_a 0, 12
+	ld a, BAG_FRAME_TILE + 1
+	ldcoord_a 5, 12
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	push bc
+	ld a, [W2_TileBasedPalettes]
+	and a
+	jr nz, .paletteReady
+	ld hl, W2_TilesetPaletteMap + 12 * SCREEN_WIDTH
+	ld bc, SCREEN_WIDTH
+	ld a, 7
+	call FillMemory
+.paletteReady
+	jp ItemMenuPalettesChanged
+
 ; Bank 2 is selected and the caller's bank is already on its stack.
 SetPal_BagFrame:
 	ld a, [W2_TileBasedPalettes]
@@ -926,6 +1115,9 @@ SetPal_BagFrame:
 .load
 	pop bc
 	push bc
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr z, .shopPalette
 	ld a, c
 	and (1 << BIT_KEY_ITEMS_POCKET) | (1 << BIT_TM_HM_POCKET)
 	ld c, a
@@ -933,6 +1125,10 @@ SetPal_BagFrame:
 	ld hl, .palettes
 	add hl, bc
 	ld d, [hl]
+	jr .loadPalette
+.shopPalette
+	ld d, PAL_INDIGO
+.loadPalette
 	ld e, 7
 	farcall LoadSGBPalette
 	jp ItemMenuPalettesChanged
@@ -1138,8 +1334,7 @@ FinishBattleBagSelectPalette:
 	farcall LoadSGBPalette
 	jp ItemMenuPalettesChanged
 
-POPS
-
+; Keep this in the bank $1c palette section, away from fixed-address code.
 ; CANCEL clears the item preview, but the pocket graphic remains.
 RestoreItemMenuCursorPalettes::
 	ldh a, [rWBK]
@@ -1169,6 +1364,10 @@ RestoreItemMenuCursorPalettes::
 .staticMap
 	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH + 1
 	ld b, 3
+	ld a, [wListMenuID]
+	cp PRICEDITEMLISTMENU
+	jr nz, .row
+	ld hl, W2_TilesetPaletteMap + 2 * SCREEN_WIDTH + 1
 .row
 	push bc
 	push hl
@@ -1186,6 +1385,8 @@ RestoreItemMenuCursorPalettes::
 	jr nz, .row
 .refresh
 	jp ItemMenuPalettesChanged
+
+POPS
 
 ; hl = screen palette-map cell, WRAM bank 2 selected; preserves bc/de/hl.
 GetOriginalItemMenuPalette:
@@ -1511,9 +1712,9 @@ ENDC
 	jr nz, .pokeLoop
 
 IF GEN_2_GRAPHICS
-	; Compact type badges sit side by side beneath the Pokemon's name.
-	ld hl, W2_TilesetPaletteMap + 3 * SCREEN_WIDTH + 9
-	ld b, 4
+	; Full-width badges occupy the two type rows to the left of the stats.
+	ld hl, W2_TilesetPaletteMap + 11 * SCREEN_WIDTH + 2
+	ld b, 8
 	ld a, 5
 .type1IconPaletteLoop
 	ld [hli], a
@@ -1525,8 +1726,8 @@ IF GEN_2_GRAPHICS
 	ld a, [wMonHType2]
 	cp b
 	jr z, .noType2IconPalette
-	ld hl, W2_TilesetPaletteMap + 3 * SCREEN_WIDTH + 13
-	ld b, 4
+	ld hl, W2_TilesetPaletteMap + 14 * SCREEN_WIDTH + 2
+	ld b, 8
 	ld a, 6
 .type2IconPaletteLoop
 	ld [hli], a

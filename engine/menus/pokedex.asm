@@ -526,19 +526,15 @@ ShowPokedexDataInternal:
 	ld a, $6e ; lower right corner tile
 	ldcoord_a 19, 17
 
-	hlcoord 0, 9
-	ld de, PokedexDataDividerLine
-	call PlaceString ; draw horizontal divider line
-
-	hlcoord 9, 6
+	hlcoord 9, 4
 	ld de, HeightText
 	call PlaceString
-	hlcoord 9, 7
+	hlcoord 9, 5
 	ld de, WeightText
 	call PlaceString
 
 	call GetMonName
-	hlcoord 9, 2
+	hlcoord 9, 1
 	call PlaceString
 
 	ld hl, PokedexEntryPointers
@@ -552,7 +548,7 @@ ShowPokedexDataInternal:
 	ld e, a
 	ld d, [hl] ; de = address of pokedex entry
 
-	hlcoord 9, 4
+	hlcoord 9, 3
 	call PlaceString ; print species name
 
 	ld h, b
@@ -584,9 +580,12 @@ ShowPokedexDataInternal:
 	push de
 	push hl
 
+	; Assemble all labels before revealing the screen or transferring graphics.
+	call GetMonHeader
+	call DrawPokedexBaseStatsPanel
+	call PrintDexTypeLabels
 	call Delay3
 	call GBPalNormal
-	call GetMonHeader ; load pokemon picture location
 	hlcoord 1, 1
 	call LoadFlippedFrontSpriteByMonIndex ; draw pokemon picture
 	pop hl
@@ -601,17 +600,16 @@ ShowPokedexDataInternal:
 	pop bc
 	ld a, c
 	and a
-	jp z, .dataReady ; unseen ownership data stays hidden; types appear below the name
+	jp z, .dataReady ; Only owned entries replace the question-mark values.
 	inc de ; de = address of feet (height)
-	ld a, [de] ; reads feet, but a is overwritten without being used
-	hlcoord 12, 6
+	hlcoord 12, 4
 	lb bc, 1, 2
 	call PrintNumber ; print feet (height)
 	ld a, "′"
 	ld [hl], a
 	inc de
 	inc de ; de = address of inches (height)
-	hlcoord 15, 6
+	hlcoord 15, 4
 	lb bc, LEADING_ZEROES | 1, 2
 	call PrintNumber ; print inches (height)
 	ld a, "″"
@@ -633,10 +631,10 @@ ShowPokedexDataInternal:
 	ld a, [de] ; a = lower byte of weight
 	ld [hl], a ; store lower byte of weight in [hDexWeight + 1]
 	ld de, hDexWeight
-	hlcoord 11, 7
+	hlcoord 11, 5
 	lb bc, 2, 5 ; 2 bytes, 5 digits
 	call PrintNumber ; print weight
-	hlcoord 14, 7
+	hlcoord 14, 5
 	ldh a, [hDexWeight + 1]
 	sub 10
 	ldh a, [hDexWeight]
@@ -663,54 +661,33 @@ ShowPokedexDataInternal:
 	; jp z, .clearLetterPrintingFlags ; don't display this new third page if we're showing the starters before getting the pokedex.
 	; ld hl, PromptText
 	; call TextCommandProcessor
-	hlcoord 1, 10
-	lb bc, 7, 18
-	call ClearScreenArea
 	; print mon base stats
-	hlcoord 2, 10
-	ld de, BaseStatsText
-	call PlaceString
-	ldh a, [hUILayoutFlags]
-	push af
-	res BIT_SINGLE_SPACED_LINES, a
-	ldh [hUILayoutFlags], a
-	hlcoord 2, 12
-	ld de, DexLeftStatsText
-	call PlaceString
-	hlcoord 11, 12
-	ld de, DexRightStatsText
-	call PlaceString
-	pop af
-	ldh [hUILayoutFlags], a
-	ld de, DexBaseStatPositions
-	ld a, NUM_STATS
+	; Stat rows are consecutive; the offsets reorder the header's speed field.
+	hlcoord 16, 9
+	ld de, DexBaseStatOffsets
+	ld b, NUM_STATS
 .printBaseStat
-	push af
+	push bc
 	push de
+	push hl
 	ld a, [de]
 	ld hl, wMonHBaseStats
 	ld b, 0
 	ld c, a
 	add hl, bc
-	ld b, h
-	ld c, l
-	; Each entry pairs a base-stat offset with its number's tile-map position.
+	ld d, h
+	ld e, l
 	pop hl
 	push hl
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld d, b
-	ld e, c
 	lb bc, 1, 3
-	call PrintNumber
+	call PrintDexStatNumber
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
 	pop de
 	inc de
-	inc de
-	inc de
-	pop af
-	dec a
+	pop bc
+	dec b
 	jr nz, .printBaseStat
 	; calculate the base stat total to print it
 	ld hl, wMonHBaseStats
@@ -730,9 +707,9 @@ ShowPokedexDataInternal:
 	ld a, e
 	ld [wSum+1], a
 	ld de, wSum
-	hlcoord 15, 10
+	hlcoord 16, 16
 	lb bc, 2, 3
-	call PrintNumber
+	call PrintDexStatNumber
 .clearLetterPrintingFlags
 ;;;;;;;;;;
 	xor a
@@ -758,8 +735,48 @@ ShowPokedexDataInternal:
 	ldh [rAUDVOL], a
 	ret
 
+PrintDexStatNumber:
+	; PrintNumber skips leading spaces rather than overwriting the placeholders.
+	push hl
+	ld a, " "
+	REPT 3
+	ld [hli], a
+	ENDR
+	pop hl
+	jp PrintNumber
+
+DrawPokedexBaseStatsPanel:
+	hlcoord 9, 7
+	ld de, BaseStatsText
+	call PlaceString
+	ldh a, [hUILayoutFlags]
+	push af
+	set BIT_SINGLE_SPACED_LINES, a
+	ldh [hUILayoutFlags], a
+	hlcoord 11, 9
+	ld de, DexStatsText
+	call PlaceString
+	pop af
+	ldh [hUILayoutFlags], a
+	hlcoord 10, 16
+	ld de, DexTotalText
+	jp PlaceString
+
+PrintDexTypeLabels:
+	hlcoord 1, 10
+	ld de, DexType1Text
+	call PlaceString
+	ld a, [wMonHType1]
+	ld b, a
+	ld a, [wMonHType2]
+	cp b
+	ret z
+	hlcoord 1, 13
+	ld de, DexType2Text
+	jp PlaceString
+
 PrintMonTypes:
-	hlcoord 9, 3
+	hlcoord 2, 11
 	ld a, [wMonHType1]
 	ld c, $c9
 	call PrintDexTypeIcon
@@ -768,9 +785,9 @@ PrintMonTypes:
 	ld a, [wMonHType2]
 	cp b
 	jr z, .done
-	hlcoord 13, 3
+	hlcoord 2, 14
 	ld a, [wMonHType2]
-	ld c, $cd
+	ld c, $d1
 	call PrintDexTypeIcon
 .done
 	ret
@@ -781,14 +798,16 @@ PrintDexTypeIcon:
 	push bc
 	ld d, a
 	ld e, c
-	call LoadTypeIcon4TileAt
+	call LoadTypeIcon8TileAt
 	pop bc
 	pop hl
-	REPT 4
+	ld b, 8
+.tile
 	ld a, c
 	ld [hli], a
 	inc c
-	ENDR
+	dec b
+	jr nz, .tile
 	ret
 
 HeightText:
@@ -800,12 +819,6 @@ WeightText:
 ; XXX does anything point to this?
 PokeText:
 	db "#@"
-
-; horizontal line that divides the pokedex text description from the rest of the data
-PokedexDataDividerLine:
-	db $68, $69, $6B, $69, $6B, $69, $6B, $69, $6B, $6B
-	db $6B, $6B, $69, $6B, $69, $6B, $69, $6B, $69, $6A
-	db "@"
 
 ; draws a line of tiles
 ; INPUT:
@@ -869,32 +882,33 @@ PromptText:
 	text_end
 
 BaseStatsText:
-	db "Base Stats:@"
+	db "Base Stats@"
 
-DexLeftStatsText:
-	db   " HP"
-	next "Atk"
-	next "Def@"
+DexType1Text:
+	db "TYPE1/@"
 
-DexRightStatsText:
-	db   " Spd"
-	next "SAtk"
-	next "SDef@"
+DexType2Text:
+	db "TYPE2/@"
 
-DexBaseStatPositions:
-	table_width 3
+DexTotalText:
+	db "Total ???@"
+
+DexStatsText:
+	db   " HP   ??"
+	next "Atk   ??"
+	next "Def   ??"
+	next "SAtk  ??"
+	next "SDef  ??"
+	next "Spd   ??@"
+
+DexBaseStatOffsets:
+	table_width 1
 	db BASE_HP - BASE_HP
-	dwcoord 6, 12
 	db BASE_ATK - BASE_HP
-	dwcoord 6, 14
 	db BASE_DEF - BASE_HP
-	dwcoord 6, 16
-	db BASE_SPD - BASE_HP
-	dwcoord 16, 12
 	db BASE_SAT - BASE_HP
-	dwcoord 16, 14
 	db BASE_SDF - BASE_HP
-	dwcoord 16, 16
+	db BASE_SPD - BASE_HP
 	assert_table_length NUM_STATS
 
 
