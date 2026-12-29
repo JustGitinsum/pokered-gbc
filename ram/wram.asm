@@ -1119,11 +1119,10 @@ UNION
 wPartyMenuBlkPacket:: ds $30
 
 NEXTU
-; the total amount of exp a mon gained
-; marcelnote - moved into same union as wStringBuffer because gets clobbered when a Mon learns a move
+; EXP bookkeeping is separate from wStringBuffer, which move-learning text uses.
 wExpAmountGained:: dw
-wGainBoostedExp:: db
-wExpAmountPerShare:: dw  ; marcelnote - new for ExpAll
+wExpAllHealthyCount:: db ; used only when ExpAll is active
+wExpAmountPerShare:: dw  ; base EXP with ExpAll, participant share otherwise
 wNumSharesExp:: db       ; marcelnote - new for ExpAll
 	ds 23
 ; storage buffer for various strings

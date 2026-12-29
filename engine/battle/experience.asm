@@ -1,13 +1,13 @@
 GainExperience: ; marcelnote - refactored
 ; Without ExpAll, exp is split across battle participants as in vanilla
-; With ExpAll, exp is split into equal shares so that battle participants get two shares and nonparticipants one
+; With ExpAll, participants receive 75% of EXP and stat EXP, and other healthy
+; party members receive 50%. A lone healthy party member receives the full amount.
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
 
 ; Compute total exp obtained from opponent and store it.
 	xor a
-	ld [wGainBoostedExp], a
 	ldh [hMultiplicand], a
 	ldh [hMultiplicand + 1], a
 	ld a, [wEnemyMonBaseExp]
@@ -19,27 +19,32 @@ GainExperience: ; marcelnote - refactored
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide                  ; (base exp) * level / 7
-	ld a, [wStatusFlags1]        ; if ExpAll is activated
-	bit BIT_EXP_ALL_ACTIVE, a
-	jr nz, .SkipTrainerBoost
 	ld a, [wIsInBattle]
 	dec a
 	call nz, BoostExp            ; boost total exp if trainer battle
-.SkipTrainerBoost
 	ld hl, wExpAmountGained
 	ldh a, [hQuotient + 2]
 	ld [hli], a
 	ldh a, [hQuotient + 3]
 	ld [hl], a
-	ld a, [wStatusFlags1]        ; if ExpAll is activated, print a single message
-	bit BIT_EXP_ALL_ACTIVE, a    ; saying how much total Exp there is to share
+	ld a, [wStatusFlags1]
+	bit BIT_EXP_ALL_ACTIVE, a
 	jr z, .skipPrintTotalExp
+	; Keep the base EXP separately: individual awards overwrite the message value.
+	ld hl, wExpAmountPerShare
+	ldh a, [hQuotient + 2]
+	ld [hli], a
+	ldh a, [hQuotient + 3]
+	ld [hl], a
 	ld hl, ExpAllSharedText
 	call PrintText
+	; Level-ups cannot change which party members are healthy.
+	call CountHealthyPartyMons
+	ld [wExpAllHealthyCount], a
+	jp .startDistribution
 .skipPrintTotalExp
 
-; Compute number of shares of exp
-; Number of shares = (Number of Mons who fought) + (ExpAll is on) x (Number of nonfainted Mons in party)
+; Count battle participants when ExpAll is off.
 	ld a, [wPartyGainExpFlags]
 	ld c, a    ; c = [wPartyGainExpFlags]
 	xor a      ; a = 0
@@ -50,46 +55,12 @@ GainExperience: ; marcelnote - refactored
 	adc d      ; adc 0 but faster/lighter with register
 	dec b
 	jr nz, .countBattleParticipantsLoop
-	ld c, a    ; c = running total
-	ld a, [wStatusFlags1]
-	bit BIT_EXP_ALL_ACTIVE, a ; is ExpAll activated?
-	jr z, .gotNumberShares    ; if not, proceed
-	; if yes, count non-fainted party mons and add them to c
-	ld a, [wPartyCount]
-	ld b, a
-	ld hl, wPartyMon1HP
-	ld e, PARTYMON_STRUCT_LENGTH - 1 ; d = 0 already, so de = PARTYMON_STRUCT_LENGTH - 1
-.countNonFaintedLoop
-	ld a, [hli]    ; a = [wPartyMon<n>HP] (high HP byte)
-	or [hl]        ; OR [wPartyMon<n>HP + 1] (low HP byte)
-	jr z, .fainted ; skip if fainted
-	inc c
-.fainted
-	add hl, de     ; hl = wPartyMon<n+1>HP
-	dec b
-	jr nz, .countNonFaintedLoop
-.gotNumberShares
+	and a
+	jp z, .done ; no eligible participants
+	ld c, a
 	dec c
 	jr z, .setExpPerShare   ; skip divisions if only one share
 	inc c
-
-; Divide Stat Exp in place by number of shares
-; 	ld hl, wEnemyMonBaseStats
-; 	ld b, NUM_STATS
-; 	xor a
-; 	ldh [hDividend], a
-; 	ldh [hDividend + 1], a
-; 	ldh [hDividend + 2], a
-; .divideStatExpLoop
-; 	ld a, [hl]
-; 	ldh [hDividend + 3], a ; [hDividend + 3] = stat to be divided
-; 	ld a, c
-; 	ldh [hDivisor], a      ; [hDivisor] = number of exp shares
-; 	call Divide
-; 	ldh a, [hQuotient + 3]
-; 	ld [hli], a            ; [hl] <- [hl] / c
-; 	dec b
-; 	jr nz, .divideStatExpLoop
 
 ; Divide total Exp by number of shares and store it
 	ld hl, wExpAmountGained
@@ -109,6 +80,7 @@ GainExperience: ; marcelnote - refactored
 	ld [hl], a
 
 
+.startDistribution
 ; Distribute exp across Mons
 	ld hl, wPartyMon1HP
 	xor a
@@ -145,12 +117,34 @@ GainExperience: ; marcelnote - refactored
 	add hl, de     ; hl = wPartyMon<n>HPExp + 1
 	ld de, wEnemyMonBaseStats
 	ld b, NUM_STATS
-.gainStatExpOuterLoop
-	ld a, [wNumSharesExp] ; a = 1 or 2
+.gainStatExpLoop
+	ld a, [de]
 	ld c, a
-.gainStatExpInnerLoop
-	ld a, [de]     ; a = [wEnemyMonBaseStats + (NUM_STATS - b)]
-	add [hl]       ; add enemy mon base stat to stat exp (low byte)
+	ld a, [wStatusFlags1]
+	bit BIT_EXP_ALL_ACTIVE, a
+	jr z, .fullStatExp
+	ld a, [wExpAllHealthyCount]
+	cp 1
+	jr z, .fullStatExp
+	ld a, [wNumSharesExp]
+	cp 2
+	ld a, c
+	jr nz, .halfStatExp
+; floor(3 * base / 4) = base - ceil(base / 4); carry preserves base + 3.
+	add 3
+	rra
+	srl a
+	ld c, a
+	ld a, [de]
+	sub c
+	jr .addStatExp
+.halfStatExp
+	srl a
+	jr .addStatExp
+.fullStatExp
+	ld a, c
+.addStatExp
+	add [hl]       ; add stat exp (low byte)
 	ld [hl], a
 	jr nc, .nextBaseStat
 	dec hl         ; hl = stat exp (high byte)
@@ -161,76 +155,29 @@ GainExperience: ; marcelnote - refactored
 	ld [hld], a    ; low byte
 	ld [hli], a    ; high byte
 .nextBaseStat
-	dec c
-	jr nz, .gainStatExpInnerLoop ; would it be better to double stat to add directly instead of doing two passes?
 	dec b
 	jr z, .statExpDone
 	inc de     ; move to next enemy mon base stat
 	inc hl
 	inc hl     ; move to next stat exp (low byte)
-	jr .gainStatExpOuterLoop
+	jr .gainStatExpLoop
 
 .statExpDone   ; hl = wPartyMon<n>SpclDefExp + 1
-	ld a, [wStatusFlags1]
-	bit BIT_EXP_ALL_ACTIVE, a
-	jr z, .DivideEXPwithoutEXPALL
 	xor a
-	ldh [hMultiplicand], a
-	ldh [hMultiplicand + 1], a
-	ld a, [wEnemyMonBaseExp]
-	ldh [hMultiplicand + 2], a
-	ld a, [wEnemyMonLevel]
-	ldh [hMultiplier], a
-	call Multiply
-	ld a, 7
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-	jr .checkExpBoosts
-
-.DivideEXPwithoutEXPALL
-	ld a, [wNumSharesExp]
-	ld c, a
-	xor a
+	ldh [hDividend], a
 	ldh [hMultiplicand], a
 	ld a, [wExpAmountPerShare]
 	ldh [hMultiplicand + 1], a
 	ld a, [wExpAmountPerShare + 1]
 	ldh [hMultiplicand + 2], a
-
-	dec c      ; only one share of Exp?
-	jr z, .checkExpBoosts
-	add a      ; if two shares, multiply exp by 2
-	ldh [hMultiplicand + 2], a
-	ldh a, [hMultiplicand + 1]
-	adc a
-	ldh [hMultiplicand + 1], a   ; can't overflow the second byte
-
-.checkExpBoosts   ; hl = wPartyMon<n>SpclDefExp + 1
-	ld de, wPartyMon1OTID - (wPartyMon1SpclDefExp + 1)
-	add hl, de    ; hl = wPartyMon<n>OTID
-	; upgraded exp all?
-	ld a, [wGainBoostedExp]
-	dec a                     ; have we already boosted exp at beginning for exp all?
-	jr z, .skipTradedMonBoost ; if yes, traded mon boost does not stack with upgraded exp all boost
-	; traded mon?
-; 	ld a, [wPlayerID]
-; 	sub [hl]
-; 	inc hl      ; hl = wPartyMon<n>OTID + 1
-; 	jr nz, .tradedMon
-; 	ld [wGainBoostedExp], a ; here a = 0
-; 	ld a, [wPlayerID + 1]
-; 	sub [hl]
-; 	jr z, .addGainedExp
-; .tradedMon
-; 	call BoostExp ; traded mon exp boost
-; 	ld a, 2
-; 	ld [wGainBoostedExp], a
-; 	jr .addGainedExp
-.skipTradedMonBoost
-	inc hl      ; hl = wPartyMon<n>OTID + 1
+	ld a, [wStatusFlags1]
+	bit BIT_EXP_ALL_ACTIVE, a
+	call nz, CalcExpAllAward
 
 .addGainedExp
+	ld de, (MON_OTID + 1) - (MON_SDF_EXP + 1)
+	add hl, de    ; hl = wPartyMon<n>OTID + 1
+	call ApplyLevelExpModifier
 	inc hl
 	inc hl
 	inc hl            ; hl = wPartyMon<n>Exp + 2 (low byte)
@@ -307,17 +254,18 @@ GainExperience: ; marcelnote - refactored
 	pop hl             ; restore hl = wPartyMon<n>Level
 	ld a, [hl]         ; a = current level
 	cp d
-	jp z, .nextMon ; if level didn't change, go to next mon
-;;;;;;;;;;;;;;;; joenote - ADDED: animate the exp bar
+	jp nc, .nextMon ; don't loop if stored EXP is below the current level
+	ld a, [wCurEnemyLevel]
+	push af
+	ld a, d
+	push af            ; save the final level across the level-up sequence
+.levelUp
 	push hl
 	callfar KeepEXPBarFull
 	pop hl
-;;;;;;;;;;;;;;;;
-	ld a, [wCurEnemyLevel]
-	push af
-	ld a, d            ; a = new level
+	inc [hl]
+	ld a, [hl]
 	ld [wCurEnemyLevel], a
-	ld [hl], a
 	ld bc, MON_SPECIES - MON_LEVEL
 	add hl, bc         ; hl = wPartyMon<n>Species
 	ld a, [hl]
@@ -412,6 +360,16 @@ GainExperience: ; marcelnote - refactored
 	ld c, a
 	ld b, FLAG_SET
 	predef FlagActionPredef
+	ld a, [wWhichPokemon]
+	ld hl, wPartyMon1Level
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	pop af             ; final level
+	cp [hl]
+	jr z, .finishedLevelUps
+	push af
+	jp .levelUp
+.finishedLevelUps
 	pop af
 	ld [wCurEnemyLevel], a
 
@@ -441,6 +399,85 @@ GainExperience: ; marcelnote - refactored
 	predef_jump FlagActionPredef ; set the fought current enemy flag for the mon that is currently out
 
 
+CountHealthyPartyMons:
+	push hl
+	ld a, [wPartyCount]
+	ld b, a
+	ld hl, wPartyMon1HP
+	ld de, PARTYMON_STRUCT_LENGTH - 1
+	ld c, 0
+.countHealthy
+	ld a, [hli]
+	or [hl]
+	jr z, .next
+	inc c
+.next
+	add hl, de
+	dec b
+	jr nz, .countHealthy
+	pop hl
+	ld a, c
+	ret
+
+; hQuotient is the base EXP; wNumSharesExp distinguishes participants.
+CalcExpAllAward:
+	ld a, [wExpAllHealthyCount]
+	cp 1
+	ret z
+	ld a, [wNumSharesExp]
+	cp 2
+	ld a, 2
+	jr nz, .divide
+	ld a, 3
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 4
+.divide
+	ldh [hDivisor], a
+	ld b, 4
+	jp Divide
+
+; Adjust EXP by 10% per level of difference above one, up to 50% either way.
+; hl points to the second byte of the receiving party mon's OT ID.
+ApplyLevelExpModifier:
+	push hl
+	ld bc, MON_LEVEL - (MON_OTID + 1)
+	add hl, bc
+	ld a, [wEnemyMonLevel]
+	ld b, a
+	ld a, [hl]
+	pop hl
+	sub b
+	jr c, .underlevelled
+	cp 2
+	ret c
+	cp 6
+	jr c, .getMultiplier
+	ld a, 6
+.getMultiplier
+	ld b, a
+	ld a, 11
+	sub b
+	jr .apply
+.underlevelled
+	cpl
+	inc a
+	cp 2
+	ret c
+	cp 6
+	jr c, .boostMultiplier
+	ld a, 6
+.boostMultiplier
+	add 9
+.apply
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 10
+	ldh [hDivisor], a
+	ld b, 4
+	jp Divide
+
+
 ; multiplies exp by 1.5
 BoostExp:
 	ldh a, [hQuotient + 2]
@@ -458,27 +495,18 @@ BoostExp:
 
 GainedText: ; marcelnote - removed ExpAll messages
 	text_far _GainedText
-	text_asm
-	ld hl, ExpPointsText
-	ld a, [wGainBoostedExp]
-	and a
-	ret z
-	ld hl, BoostedText
-	ret
+	text_far _ExpPointsText
+	text_end
 
 ExpAllSharedText: ; marcelnote - shortened ExpAll messages
 	text_far _ExpAllSharedText
-	text_asm
-	ld hl, ExpPointsText
-	ret
-
-BoostedText:
-	text_far _BoostedText
-	; fallthrough
-
-ExpPointsText:
 	text_far _ExpPointsText
 	text_end
+
+; BoostedText:
+; 	text_far _BoostedText
+; 	text_far _ExpPointsText
+; 	text_end
 
 GrewLevelText:
 	text_far _GrewLevelText

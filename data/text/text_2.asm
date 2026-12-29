@@ -1210,14 +1210,14 @@ _GainedText::
 ; 	prompt
 
 _ExpAllSharedText:: ; marcelnote - shortened ExpAll messages
-	text "Party gained"
+	text "Party shared"
 	line "@"
 	text_end
 
-_BoostedText::
-	text "a boosted"
-	cont "@"
-	text_end
+; _BoostedText::
+; 	text "a boosted"
+; 	cont "@"
+; 	text_end
 
 _ExpPointsText::
 	text_decimal wExpAmountGained, 2, 4

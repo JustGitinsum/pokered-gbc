@@ -7693,6 +7693,25 @@ CalcEXPBarPixelLength:
 	ld de, wEXPBarNeededEXP
 	call SubThreeByteNum
 
+	; A multi-level gain can already exceed the next level's threshold.
+	ld hl, wEXPBarCurEXP
+	ld de, wEXPBarNeededEXP
+	ld b, 3
+.compareEXP
+	ld a, [de]
+	cp [hl]
+	jr c, .fullBar
+	jr nz, .scaleEXP
+	inc de
+	inc hl
+	dec b
+	jr nz, .compareEXP
+.fullBar
+	ld a, $40
+	ldh [hQuotient + 3], a
+	ret
+
+.scaleEXP
 	; make the divisor an 8-bit number
 	ld hl, wEXPBarNeededEXP
 	ld de, wEXPBarCurEXP + 1
