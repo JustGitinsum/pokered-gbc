@@ -564,6 +564,11 @@ GbcVBlankHook::
 	jr z, .skipLearnsetIcon
 	farcall AnimateLearnsetMonIcon
 .skipLearnsetIcon
+	ld a, [wNextTrainerMonIconAnimationCounter]
+	and a
+	jr z, .skipNextTrainerMonIcon
+	farcall AnimateNextTrainerMonIcon
+.skipNextTrainerMonIcon
 	ld a, [wBuyMenuPartyIconAnimationMask]
 	bit 7, a
 	ret z

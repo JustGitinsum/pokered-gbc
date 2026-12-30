@@ -898,7 +898,10 @@ ReplaceFaintedEnemyMon:
 	ld hl, wEnemyHPBarColor
 	ld e, $30
 	call GetBattleHealthBarColor
+	farcall ShouldShowTrainerSwitchPrompt
+	jr nz, .pokeballsDeferred
 	callfar DrawEnemyPokeballs
+.pokeballsDeferred
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jr nz, .notLinkBattle
@@ -1367,7 +1370,15 @@ EnemySendOutFirstMon:
 	ld a, [hl]
 	ld [wEnemyMonSpecies2], a
 	ld [wCurPartySpecies], a
+	farcall ShouldShowTrainerSwitchPrompt
+	; Keep the same decision for loading and displaying the prompt.
+	push af
+	jr nz, .loadEnemyMonWithoutSeenMark
 	call LoadEnemyMonData
+	jr .enemyMonDataLoaded
+.loadEnemyMonWithoutSeenMark
+	call LoadEnemyMonDataWithoutSeenMark
+.enemyMonDataLoaded
 	ld hl, wEnemyMonHP
 	ld a, [hli]
 	ld [wLastSwitchInEnemyMonHP], a
@@ -1375,28 +1386,58 @@ EnemySendOutFirstMon:
 	ld [wLastSwitchInEnemyMonHP + 1], a
 	ld a, 1
 	ld [wCurrentMenuItem], a
-	ld a, [wFirstMonsNotOutYet]
-	dec a
-	jr z, .next4
-	ld a, [wPartyCount]
-	dec a
-	jr z, .next4
-	ld a, [wLinkState]
-	cp LINK_STATE_BATTLING
-	jr z, .next4
-	ld a, [wOptions]
-	bit BIT_BATTLE_SHIFT, a
-	jr nz, .next4
+	pop af
+	jp z, .next4
+.showNextUp
+	ldh a, [hAutoBGTransferEnabled]
+	push af
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	hlcoord 1, 0
+	ld de, NextUpText
+	call PlaceString
+	hlcoord 4, 1
+	ld de, wEnemyMonNick
+	call PlaceString
+	farcall DrawNextTrainerMonTypes
+	; Publish the prepared top third in the same VBlank as the ball sprites.
+	ld a, 2
+	ldh [rWBK], a
+	xor a
+	ld [W2_UpdatedWindowPortion], a
+	ldh [hAutoBGTransferPortion], a
+	ldh [rWBK], a
+	callfar DrawEnemyPokeballsTopRight
+	pop af
+	ldh [hAutoBGTransferEnabled], a
+	ld a, 1
+	ld [wNextTrainerMonIconAnimationCounter], a
 	ld hl, TrainerAboutToUseText
+	ld a, [wOptions]
+	and TEXT_DELAY_MASK
+	jr nz, .printSwitchPrompt
+	ld hl, TrainerSwitchQuestionText
+.printSwitchPrompt
 	call PrintText
 	hlcoord 0, 7
 	lb bc, 8, 1
 	ld a, TWO_OPTION_MENU
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
+	xor a
+	ld [wNextTrainerMonIconAnimationCounter], a
+	hlcoord 2, 1
+	lb bc, 1, 2
+	call ClearScreenArea
+	hlcoord 2, 2
+	lb bc, 1, 10
+	call ClearScreenArea
+	call Delay3
+	ld b, SET_PAL_BATTLE
+	call RunPaletteCommand
 	ld a, [wCurrentMenuItem]
 	and a
-	jr nz, .next4
+	jr nz, .clearNextUp
 	ld a, BATTLE_PARTY_MENU
 	ld [wPartyMenuTypeOrMessageID], a
 	call DisplayPartyMenu
@@ -1422,6 +1463,12 @@ EnemySendOutFirstMon:
 	call GBPalWhiteOut
 	call LoadHudTilePatterns
 	call LoadScreenTilesFromBuffer1
+.clearNextUp
+	hlcoord 0, 0
+	lb bc, 2, 14
+	call ClearScreenArea
+	; A previously unseen species is revealed only after the switch decision.
+	call MarkEnemyMonSeen
 .next4
 	call ClearSprites
 	hlcoord 0, 0
@@ -1457,6 +1504,13 @@ EnemySendOutFirstMon:
 TrainerAboutToUseText:
 	text_far _TrainerAboutToUseText
 	text_end
+
+TrainerSwitchQuestionText:
+	text_far _TrainerSwitchQuestionText
+	text_end
+
+NextUpText:
+	db "Next up:@"
 
 TrainerSentOutText:
 	text_far _TrainerSentOutText
@@ -6588,6 +6642,12 @@ LoadEnemyMonData:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jp z, LoadEnemyMonFromParty
+	ld a, 1
+	jr LoadEnemyMonDataCommon
+LoadEnemyMonDataWithoutSeenMark:
+	xor a
+LoadEnemyMonDataCommon:
+	push af
 	ld a, [wEnemyMonSpecies2]
 	ld [wEnemyMonSpecies], a
 	ld [wCurSpecies], a
@@ -6734,18 +6794,10 @@ LoadEnemyMonData:
 	ld de, wEnemyMonNick
 	ld bc, NAME_LENGTH
 	call CopyData
-	; Hidden encounters must not reveal their species on the next encounter.
-	call IsGhostBattle
+	pop af
+	and a
 	jr z, .skipPokedexSeen
-	ld a, [wEnemyMonSpecies2]
-	ld [wPokedexNum], a
-	predef IndexToPokedex
-	ld a, [wPokedexNum]
-	dec a
-	ld c, a
-	ld b, FLAG_SET
-	ld hl, wPokedexSeen
-	predef FlagActionPredef ; mark this mon as seen in the pokedex
+	call MarkEnemyMonSeen
 .skipPokedexSeen
 	ld hl, wEnemyMonLevel
 	ld de, wEnemyMonUnmodifiedLevel
@@ -6758,6 +6810,21 @@ LoadEnemyMonData:
 	ld [hli], a
 	dec b
 	jr nz, .statModLoop
+	ret
+
+MarkEnemyMonSeen:
+	; Hidden encounters must not reveal their species on the next encounter.
+	call IsGhostBattle
+	ret z
+	ld a, [wEnemyMonSpecies2]
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_SET
+	ld hl, wPokedexSeen
+	predef FlagActionPredef ; mark this mon as seen in the pokedex
 	ret
 
 ; calls BattleTransition to show the battle transition animation and initializes some battle variables

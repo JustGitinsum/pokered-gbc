@@ -916,7 +916,9 @@ _TrainerAboutToUseText::
 	text_ram wEnemyMonNick
 	text "!"
 
-	para "Will <PLAYER>"
+	para "@"
+_TrainerSwitchQuestionText::
+	text "Will <PLAYER>"
 	line "change #MON?"
 	done
 

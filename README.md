@@ -174,6 +174,10 @@ briefly using the other's colors.
 Move-preview tile transfers remain disabled until the palette is queued.
 Changing the move cursor also commits the type icon's graphics and palette
 together, so the new type never briefly inherits the previous type's colors.
+The trainer switch prompt shows the incoming Pokemon's animated icon, name and
+type icons. If the species has not been seen before, the icon is replaced by
+the unknown icon and its types are hidden. At Fast text speed, it skips the
+introductory announcement and goes straight to the switch question.
 START in the normal battle command menu opens battle info; B returns without
 taking a turn. The opponent is above the player, with animated species icons,
 current levels/types/statuses, and party balls in trainer battles only.
@@ -223,9 +227,9 @@ same screens.
 Brendan's front picture uses `PAL_YOUNGSTER` on the selected upper-body and
 shoe tiles in those same screens.
 
-Debug Pokédex completion sets only real species flags. Pokédex ratings ignore
-unused padding bits, including those left in older debug saves, so the Hall of
-Fame rating stays within its text table.
+Debug new games currently leave the Pokédex incomplete, apart from the granted
+party. Pokédex ratings ignore unused padding bits, including those left in
+older debug saves, so the Hall of Fame rating stays within its text table.
 
 LevelUp and TM/HM learnsets show move names only for Pokemon registered as
 owned in the Pokedex. Seen-but-unowned Pokemon show dashed move names and

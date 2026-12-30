@@ -3012,6 +3012,20 @@ MoveTypeExpBarPalette:
 
     assert_table_length NUM_TYPES
 
+SetPal_NextTrainerMonIcon:
+	farcall IsNextTrainerMonSeen
+	ld d, PAL_BLACK
+	jr z, .loadPalette
+	ld a, [wPokedexNum]
+	ld c, a
+	ld b, 0
+	ld hl, MonsterPalettes
+	add hl, bc
+	ld d, [hl]
+.loadPalette
+	ld e, 1
+	jpfar LoadSGBPalette
+
 GetBattleInfoTypePalette:
 	ld hl, MoveTypeExpBarPalette
 	ld b, 0

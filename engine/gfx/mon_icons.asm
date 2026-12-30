@@ -616,6 +616,24 @@ DexNavMonOAM:
 		ENDR
 	ENDR
 
+IsNextTrainerMonSeen:
+	ld a, [wPokedexNum]
+	push af
+	ld a, [wEnemyMonSpecies2]
+	call IsDexNavMonSeen
+	pop bc
+	ld a, b
+	ld [wPokedexNum], a
+	ret
+
+; de = background tile destination for the selected incoming enemy.
+LoadNextTrainerMonIcon:
+	ld a, [wEnemyMonSpecies2]
+	call IsDexNavMonSeen
+	jr z, CopyUnknownMonIconDuringVBlank
+	ld a, [wEnemyMonSpecies2]
+	jr CopyMonIconDuringVBlank
+
 ; Refresh each icon without hiding the existing party sprites or disabling the LCD.
 LoadPartyMonSpritesDuringVBlank::
 	ld de, vSprites
@@ -644,6 +662,7 @@ LoadPartyMonSpritesDuringVBlank::
 LoadEvolutionMonIcon:
 	call EvolutionIconDestination
 	ld a, [wPokedexNum]
+CopyMonIconDuringVBlank:
 	call GetPartyMonSpriteGfx
 	ld b, a
 	ld c, 8
@@ -655,6 +674,7 @@ LoadEvolutionMonIcon:
 
 LoadUnknownEvolutionIcon:
 	call EvolutionIconDestination
+CopyUnknownMonIconDuringVBlank:
 	ld h, d
 	ld l, e
 	ld de, UnknownEvolutionIcon

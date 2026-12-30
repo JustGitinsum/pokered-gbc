@@ -263,6 +263,11 @@ wIceCavernMenuRightTiles:: ds 4
 POPS
 
 PUSHS
+SECTION "Next Trainer Mon Animation", WRAM0
+wNextTrainerMonIconAnimationCounter:: db ; 0 = inactive, 1-10 = frame timer
+POPS
+
+PUSHS
 SECTION "PC Switch State", WRAM0
 ; 0 = inactive; otherwise bit 7 is the box side and bits 0-6 are index + 1.
 wPCSwitchSource:: db

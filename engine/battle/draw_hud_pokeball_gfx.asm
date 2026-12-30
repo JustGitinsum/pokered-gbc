@@ -10,6 +10,11 @@ DrawEnemyPokeballs:
 	call LoadPartyPokeballGfx
 	jp SetupEnemyPartyPokeballs
 
+; The switch preview has already placed the HUD alongside its text.
+DrawEnemyPokeballsTopRight:
+	call LoadPartyPokeballGfx
+	jr SetupEnemyPartyPokeballsTopRight
+
 LoadPartyPokeballGfx_orig: ; Name changed so color hack can hijack this
 	ld de, PokeballTileGraphics
 	ld hl, vSprites tile $31
@@ -36,13 +41,21 @@ ENDC
 
 SetupEnemyPartyPokeballs:
 	call PlaceEnemyHUDTiles
+	lb bc, $48, $20
+	jr SetupEnemyPartyPokeballsAt
+
+SetupEnemyPartyPokeballsTopRight:
+	lb bc, $98, $10
+SetupEnemyPartyPokeballsAt:
+	push bc
 	ld hl, wEnemyMons
 	ld de, wEnemyPartyCount
 	call SetupPokeballs
+	pop bc
 	ld hl, wBaseCoordX
-	ld a, $48
+	ld a, b
 	ld [hli], a
-	ld [hl], $20
+	ld [hl], c
 	ld a, -8
 	ld [wHUDPokeballGfxOffsetX], a
 	ld hl, wShadowOAMSprite06

@@ -258,6 +258,9 @@ INCLUDE "engine/battle/status_icons.asm"
 SECTION "Battle Info Screen", ROMX
 INCLUDE "engine/battle/battle_info.asm"
 
+SECTION "Next Trainer Mon Preview", ROMX
+INCLUDE "engine/battle/next_trainer_mon.asm"
+
 SECTION "Battle Menu Ball Graphics", ROMX
 
 BattleMenuBallGraphics:
