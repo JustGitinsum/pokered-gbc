@@ -988,6 +988,18 @@ UNION
 wBuffer:: ds 30
 
 NEXTU
+	ds 1 ; FarCopyData uses wBuffer
+wBagSortMode:: db
+wBagSortLeft:: db
+wBagSortRight:: db
+wBagSortLeftKey:: db
+wBagSortCount:: db
+wBagSortPass:: db
+wBagSortMoveEffect:: db
+wBagSortMovePower:: db
+wBagSortScratchEnd::
+
+NEXTU
 wEvoOldSpecies:: db
 wEvoNewSpecies:: db
 wEvoMonTileOffset:: db

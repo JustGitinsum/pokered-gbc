@@ -131,11 +131,11 @@ IF DEF(_DEBUG)
 	jr .key_items_loop
 .key_items_end
 
-	; Temporarily leave the Pokédex incomplete.
-	; ld hl, wPokedexOwned
-	; call DebugSetPokedexEntries
-	; ld hl, wPokedexSeen
-	; call DebugSetPokedexEntries
+	; Pokédex complete.
+	ld hl, wPokedexOwned
+	call DebugSetPokedexEntries
+	ld hl, wPokedexSeen
+	call DebugSetPokedexEntries
 	SetEvent EVENT_GOT_POKEDEX
 
 	; Rival chose Squirtle,

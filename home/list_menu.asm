@@ -255,7 +255,7 @@ DisplayListMenuIDLoop::
 	bit B_PAD_B, a
 	jp nz, ExitListMenu ; if so, exit the menu
 	bit B_PAD_START, a
-	jr nz, .switchPCList ; deposit screen only: shows the stats of the selected #MON
+	jr nz, .startPressed
 	bit B_PAD_SELECT, a
 	jp nz, HandleItemListSwapping ; if so, allow the player to swap menu entries
 	;;;;;;;;;; marcelnote - for bag pockets
@@ -299,6 +299,11 @@ DisplayListMenuIDLoop::
 	jp z, DisplayListMenuIDLoop
 	dec [hl]
 	jp DisplayListMenuIDLoop
+.startPressed
+	callfar TryBagSort
+	jr nc, .switchPCList
+	call ExitListMenu
+	jp DisplayListMenuID
 .switchBagPocketRight
 	; The banked cycling helper consumes this transient direction bit.
 	ld hl, wBagPocketsFlags

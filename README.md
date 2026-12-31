@@ -449,6 +449,14 @@ tutorial retain their original layouts.
 The 40x32 pocket graphic from `gfx/pack` appears below the selected-item icon,
 uses `PAL_PIKACHU`, and changes with the Items, Key Items, or TM/HM pocket.
 It remains visible on CANCEL and in empty pockets in both player Bags.
+START opens a sort menu in either Bag: Items can be sorted by type or name,
+Key Items by usability or name, and TM/HMs by number, move name, or power.
+Press B to cancel; Items and Key Items also have a Cancel option.
+Type sorting groups related items in a practical order; power sorting puts
+status and non-fixed-power moves last. Sorting rearranges the saved pocket
+entries without combining stacks, and newly acquired items are not auto-sorted.
+SELECT still rearranges entries manually; opening the sort menu cancels an
+in-progress manual swap.
 The registered key item displays the two-tile SELECT icon beside its name in
 the Bag; assigning another item moves the marker to that item.
 EXP ALL displays the ON or OFF badge from `gfx/gs/on_off.png` beside its name,
