@@ -1859,6 +1859,7 @@ BrunoData:
 	tr_mon 55, LUCARIO
 	tr_mon 55, HITMONLEE
 	tr_mon 56, ONIX
+	tr_mon 56, KOMMO_O
 	tr_mon 58, MACHAMP
 		tr_move 3, EARTH_POWER
 	end_trainer
@@ -2179,6 +2180,7 @@ LoreleiData:
 	tr_mon 53, CLOYSTER
 	tr_mon 54, AURORUS
 	tr_mon 56, JYNX
+	tr_mon 56, BAXCALIBUR
 	tr_mon 56, LAPRAS
 		tr_move 3, BLIZZARD
 	end_trainer
@@ -2285,6 +2287,7 @@ AgathaData:
 	tr_mon 56, ANNIHILAPE
 	tr_mon 55, ZOROARK
 	tr_mon 58, ARBOK
+	tr_mon 58, DRAGAPULT
 	tr_mon 60, GENGAR
 		tr_move 3, TOXIC
 	end_trainer

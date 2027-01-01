@@ -10,6 +10,7 @@ DEF DEX_NAV_FRAME_TILE EQU $63
 DEF DEX_NAV_FRAME_TILES EQU 13
 DEF DEX_NAV_OWNED_TILE EQU $E9 ; Battle HUD caught marker in the font.
 DEF PC_ITEM_CAPACITY  EQU 20
+DEF MAX_PRIZES EQU 4 ; per Celadon prize window
 
 ; text box IDs
 	const_def 1

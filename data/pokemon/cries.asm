@@ -216,6 +216,18 @@ CryData::
 	mon_cry SFX_CRY_06, $ED, $80 ; Varoom
 	mon_cry SFX_CRY_06, $A8, $90 ; Revavroom
 	mon_cry SFX_CRY_04, $20, $40 ; Cyclizar
+	mon_cry SFX_CRY_0F, $60, $40 ; Frigibax
+	mon_cry SFX_CRY_0F, $20, $80 ; Arctibax
+	mon_cry SFX_CRY_0F, $00, $C0 ; Baxcalibur
+	mon_cry SFX_CRY_04, $60, $40 ; Jangmo-o
+	mon_cry SFX_CRY_04, $20, $80 ; Hakamo-o
+	mon_cry SFX_CRY_04, $00, $C0 ; Kommo-o
+	mon_cry SFX_CRY_0F, $60, $40 ; Axew
+	mon_cry SFX_CRY_0F, $40, $80 ; Fraxure
+	mon_cry SFX_CRY_0F, $00, $C0 ; Haxorus
+	mon_cry SFX_CRY_1C, $60, $40 ; Dreepy
+	mon_cry SFX_CRY_1C, $30, $80 ; Drakloak
+	mon_cry SFX_CRY_1C, $00, $C0 ; Dragapult
 
 
 	assert_table_length NUM_POKEMON_INDEXES

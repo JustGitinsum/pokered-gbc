@@ -1737,11 +1737,7 @@ IF GEN_2_GRAPHICS
 ENDC
 
     ; Accent tiles, relative to the Pokédex picture area.
-	ld a, [wCurPartySpecies]
-	ld b, a
-	ld a, PIC_CONTEXT_POKEDEX
-	ld hl, PokemonPicPaletteRects
-	call ApplyPokemonPicPaletteRects
+    call ApplyPokedexPicAccents
 
 	CALL_INDIRECT ClearSpritePaletteMap
 
@@ -1753,6 +1749,14 @@ ENDC
 	;xor a
 	ldh [rWBK], a
 	ret
+
+; Applies the picture accents for wCurPartySpecies. Requires WRAM bank 2.
+ApplyPokedexPicAccents:
+	ld a, [wCurPartySpecies]
+	ld b, a
+	ld a, PIC_CONTEXT_POKEDEX
+	ld hl, PokemonPicPaletteRects
+	jp ApplyPokemonPicPaletteRects
 
 ; Slots
 SetPal_Slots:

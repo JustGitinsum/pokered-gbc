@@ -190,6 +190,9 @@ IF GEN_2_GRAPHICS
 	db PAL_GENGAR	  			;GLISCOR
 	db PAL_IVYSAUR              ;GALLADE
 	db PAL_VERMILION            ;ROTOM
+	db PAL_ODDISH               ;AXEW
+	db PAL_ODDISH               ;FRAXURE
+	db PAL_STARYU               ;HAXORUS
 	db PAL_BLUEMON				;FROAKIE
 	db PAL_POLIWRATH			;FROGADIER
 	db PAL_POLIWAG   			;GRENINJA
@@ -198,7 +201,13 @@ IF GEN_2_GRAPHICS
 	db PAL_ARTICUNO             ;AMAURA
 	db PAL_ARTICUNO             ;AURORUS
 	db PAL_PIKACHU              ;MIMIKYU
+	db PAL_DRAGONITE            ;JANGMO-O
+	db PAL_DRAGONITE            ;HAKAMO-O
+	db PAL_DRAGONITE            ;KOMMO-O
 	db PAL_SIRFETCHD
+	db PAL_BULBASAUR            ;DREEPY
+	db PAL_TENTACRUEL           ;DRAKLOAK
+	db PAL_TENTACRUEL           ;DRAGAPULT
 	db PAL_TAUROS               ;KLEAVOR
 	db PAL_ZOROARK              ;ZORUA
 	db PAL_ZOROARK
@@ -209,6 +218,9 @@ IF GEN_2_GRAPHICS
 	db PAL_MEWTWO               ;REVAVROOM
 	db PAL_ODDISH               ;CYCLIZAR
 	db PAL_VILEPLUME            ;PAL_ANNIHILAPE
+	db PAL_GOLDUCK				;FRIGIBAX
+	db PAL_GOLDUCK				;ARCTIBAX
+	db PAL_DRAGONITE   			;BAXCALIBURR
 TrainerPalettes: ; Gen II trainer sprites are given their own palettes
 	db PAL_HERO
 	db PAL_YOUNGSTER

@@ -221,6 +221,18 @@ EvosMovesPointerTable:
 	dw VaroomEvosMoves
 	dw RevavroomEvosMoves
 	dw CyclizarEvosMoves
+	dw FrigibaxEvosMoves
+	dw ArctibaxEvosMoves
+	dw BaxcaliburEvosMoves
+	dw JangmoOEvosMoves
+	dw HakamoOEvosMoves
+	dw KommoOEvosMoves
+	dw AxewEvosMoves
+	dw FraxureEvosMoves
+	dw HaxorusEvosMoves
+	dw DreepyEvosMoves
+	dw DrakloakEvosMoves
+	dw DragapultEvosMoves
 	assert_table_length NUM_POKEMON_INDEXES
 
 RhydonEvosMoves:
@@ -3478,4 +3490,199 @@ CyclizarEvosMoves:
 	db 51, DOUBLE_EDGE
 	db 55, DRAGON_DANCE
 	db 57, OUTRAGE
+	db 0
+
+FrigibaxEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 35, ARCTIBAX
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 6, AURORA_BEAM
+	db 12, DRAGONBREATH
+	db 18, FOCUS_ENERGY
+	db 24, BITE
+	db 29, ICE_FANG
+	db 32, DRAGON_CLAW
+	db 36, BODY_SLAM
+	db 40, ICE_BEAM
+	db 44, CRUNCH
+	db 48, GLACIAL_LANCE
+	db 0
+
+ArctibaxEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 54, BAXCALIBUR
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 6, AURORA_BEAM
+	db 12, DRAGONBREATH
+	db 18, FOCUS_ENERGY
+	db 24, BITE
+	db 29, ICE_FANG
+	db 40, BODY_SLAM
+	db 45, ICE_BEAM
+	db 50, CRUNCH
+	db 55, GLACIAL_LANCE
+	db 0
+
+BaxcaliburEvosMoves:
+; Evolutions
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 6, AURORA_BEAM
+	db 12, DRAGONBREATH
+	db 18, FOCUS_ENERGY
+	db 24, BITE
+	db 29, ICE_FANG
+	db 35, DRAGON_CLAW
+	db 42, BODY_SLAM
+	db 48, ICE_BEAM
+	db 55, CRUNCH
+	db 62, GLACIAL_LANCE
+	db EVOLUTION_MOVE, OUTRAGE
+	db 0
+
+JangmoOEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 35, HAKAMO_O
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 4, HARDEN
+	db 8, DRAGONBREATH
+	db 16, HEADBUTT
+	db 20, BULK_UP
+	db 24, SCREECH
+	db 28, BARRIER
+	db 32, DRAGON_CLAW
+	db 36, ROAR
+	db 40, DRAGON_DANCE
+	db 44, OUTRAGE
+	db 0
+
+HakamoOEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 45, KOMMO_O
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 4, HARDEN
+	db 8, DRAGONBREATH
+	db 16, HEADBUTT
+	db 20, BULK_UP
+	db 24, SCREECH
+	db 28, BARRIER
+	db 32, DRAGON_CLAW
+	db 38, ROAR
+	db 44, DRAGON_DANCE
+	db 50, OUTRAGE
+	db 56, CLOSE_COMBAT
+	db 0
+
+KommoOEvosMoves:
+; Evolutions
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 4, HARDEN
+	db 8, DRAGONBREATH
+	db 16, HEADBUTT
+	db 20, BULK_UP
+	db 24, SCREECH
+	db 28, BARRIER
+	db 32, DRAGON_CLAW
+	db 38, ROAR
+	db 44, DRAGON_DANCE
+	db 52, OUTRAGE
+	db 60, CLOSE_COMBAT
+	db 76, HYPER_VOICE
+	db EVOLUTION_MOVE, DRAGON_PULSE
+	db 0
+
+AxewEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 38, FRAXURE
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 3, BITE
+	db 6, FURY_SWIPES
+	db 15, SLASH
+	db 18, DRAGON_CLAW
+	db 24, CRUNCH
+	db 27, DRAGON_DANCE
+	db 33, FOCUS_ENERGY
+	db 36, DRAGON_PULSE
+	db 39, SWORDS_DANCE
+	db 42, OUTRAGE
+	db 48, HYPER_BEAM
+	db 0
+
+FraxureEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 48, HAXORUS
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 3, BITE
+	db 6, FURY_SWIPES
+	db 15, SLASH
+	db 18, DRAGON_CLAW
+	db 24, CRUNCH
+	db 27, DRAGON_DANCE
+	db 33, FOCUS_ENERGY
+	db 36, DRAGON_PULSE
+	db 41, SWORDS_DANCE
+	db 46, OUTRAGE
+	db 56, HYPER_BEAM
+	db 0
+
+HaxorusEvosMoves:
+; Evolutions
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 3, BITE
+	db 6, FURY_SWIPES
+	db 15, SLASH
+	db 18, DRAGON_CLAW
+	db 24, CRUNCH
+	db 27, DRAGON_DANCE
+	db 33, FOCUS_ENERGY
+	db 36, DRAGON_PULSE
+	db 41, SWORDS_DANCE
+	db 46, OUTRAGE
+	db 60, HYPER_BEAM
+	db 0
+
+DreepyEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 50, DRAKLOAK
+	db 0
+; Learnset
+	db 0
+
+DrakloakEvosMoves:
+; Evolutions
+	db EVOLVE_LEVEL, 60, DRAGAPULT
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 18, OMINOUS_WIND
+	db 24, AGILITY
+	db 42, DRAGON_DANCE
+	db 48, PHANTOMFORCE
+	db 54, BODY_SLAM
+	db 61, OUTRAGE
+	db 66, DOUBLE_EDGE
+	db 72, HYPER_BEAM
+	db EVOLUTION_MOVE, DRAGON_PULSE
+	db 0
+
+DragapultEvosMoves:
+; Evolutions
+	db 0
+; Learnset SV, substituting existing moves where necessary
+	db 18, OMINOUS_WIND
+	db 24, AGILITY
+	db 42, DRAGON_DANCE
+	db 48, PHANTOMFORCE
+	db 54, BODY_SLAM
+	db 63, OUTRAGE
+	db 70, DOUBLE_EDGE
+	db 78, HYPER_BEAM
+	db EVOLUTION_MOVE, DRAGON_CLAW
 	db 0

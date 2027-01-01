@@ -175,16 +175,14 @@ HandlePokedexListMenu:
 	ldh [hAutoBGTransferEnabled], a
 	call DrawPokedexMenuFrame
 	call SetPokedexFramePaletteMap
-	ld hl, wPokedexSeen
-	ld b, wPokedexSeenEnd - wPokedexSeen
-	call CountSetBits
+	ld de, wPokedexSeen
+	farcall CountDexMenuEntries
 	ld de, wNumSetBits
 	hlcoord 16, 3
 	lb bc, 1, 3
 	call PrintNumber ; print number of seen pokemon
-	ld hl, wPokedexOwned
-	ld b, wPokedexOwnedEnd - wPokedexOwned
-	call CountSetBits
+	ld de, wPokedexOwned
+	farcall CountDexMenuEntries
 	ld de, wNumSetBits
 	hlcoord 16, 6
 	lb bc, 1, 3
@@ -201,16 +199,27 @@ HandlePokedexListMenu:
 	hlcoord 16, 9
 	ld de, PokedexMenuItemsText
 	call PlaceString
+	call .findMaxSeenPokemon
+	jr .loop
+
 ; find the highest pokedex number among the pokemon the player has seen
+.findMaxSeenPokemon
 	ld hl, wPokedexSeenEnd - 1
-	ld b, (wPokedexSeenEnd - wPokedexSeen) * 8 + 1
+	ld b, ((wPokedexSeenEnd - wPokedexSeen) * 8) & $ff
+	ld a, [hld]
+IF NUM_POKEMON % 8
+	and (1 << (NUM_POKEMON % 8)) - 1
+ENDC
+	jr .maxSeenPokemonByte
 .maxSeenPokemonLoop
 	ld a, [hld]
+.maxSeenPokemonByte
 	ld c, 8
 .maxSeenPokemonInnerLoop
-	dec b
 	sla a
 	jr c, .storeMaxSeenPokemon
+	dec b
+	jr z, .storeMaxSeenPokemon
 	dec c
 	jr nz, .maxSeenPokemonInnerLoop
 	jr .maxSeenPokemonLoop
@@ -218,6 +227,8 @@ HandlePokedexListMenu:
 .storeMaxSeenPokemon
 	ld a, b
 	ld [wDexMaxSeenMon], a
+	ret
+
 .loop
 	xor a
 	ldh [hAutoBGTransferEnabled], a
@@ -229,6 +240,11 @@ HandlePokedexListMenu:
 	ld [wPokedexNum], a
 	ld d, 7
 	ld a, [wDexMaxSeenMon]
+	and a
+	jr nz, .hasSeenPokemon
+	ld [wMaxMenuItem], a
+	jp .finishedPokemonList
+.hasSeenPokemon
 	cp 7
 	jr nc, .printPokemonLoop
 	ld d, a
@@ -284,6 +300,7 @@ HandlePokedexListMenu:
 	ld [wPokedexNum], a
 	dec d
 	jr nz, .printPokemonLoop
+.finishedPokemonList
 	ld a, 01
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -717,8 +734,22 @@ ShowPokedexDataInternal:
 .dataReady
 	call Delay3
 	farcall PlayCryNoWait
+	ld e, 0 ; showing the front sprite
 .waitForButtonPress
+	push de
 	call JoypadLowSensitivity
+	pop de
+	ldh a, [hJoyPressed]
+	bit B_PAD_SELECT, a
+	jr z, .checkExit
+	ld a, e
+	xor 1
+	ld e, a
+	push de
+	farcall TogglePokedexPic
+	pop de
+	jr .waitForButtonPress
+.checkExit
 	ldh a, [hJoy5]
 	and PAD_A | PAD_B
 	jr z, .waitForButtonPress

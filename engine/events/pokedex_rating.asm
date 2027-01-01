@@ -48,6 +48,11 @@ DisplayDexRating:
 	ret
 
 ; Ignore unused bits in the last byte, including those set by older debug saves.
+; The Pokédex menu passes its flag array in de across the bank switch.
+CountDexMenuEntries:
+	ld h, d
+	ld l, e
+
 CountDexRatingEntries:
 	ld b, NUM_POKEMON / 8
 	call CountSetBits
@@ -60,6 +65,7 @@ IF NUM_POKEMON % 8
 	dec b
 	jr nz, .remainingBits
 ENDC
+	ld [wNumSetBits], a
 	ret
 
 DexCompletionText:

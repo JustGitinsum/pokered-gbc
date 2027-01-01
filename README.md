@@ -126,6 +126,8 @@ RIGHT (or A) opens the moves page; LEFT returns to stats from the moves page.
 Returning with LEFT redraws the page without fading or replaying the cry.
 The Pokedex shows compact four-tile type badges below the name, with base
 stats in two columns and the six-stat total beside the Base Stats heading.
+On the data screen, SELECT swaps between the front and back sprites; A or B
+still closes the screen.
 Pokemon base data stores HP, Attack, Defense, Speed, Special Attack, and
 Special Defence, in that order. All six base stats use current main-series
 (Gen IX) values, including Hisuian values for Hisuian Zorua and Zoroark.

@@ -310,6 +310,10 @@ SECTION "Pokédex Rating", ROMX
 
 INCLUDE "engine/events/pokedex_rating.asm"
 
+PUSHS
+INCLUDE "engine/menus/pokedex_pic.asm"
+POPS
+
 
 SECTION "Hidden Objects Core", ROMX
 

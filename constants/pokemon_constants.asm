@@ -218,6 +218,18 @@
 	const VAROOM
 	const REVAVROOM
 	const CYCLIZAR
+	const FRIGIBAX
+	const ARCTIBAX
+	const BAXCALIBUR
+	const JANGMO_O
+	const HAKAMO_O
+	const KOMMO_O
+	const AXEW
+	const FRAXURE
+	const HAXORUS
+	const DREEPY
+	const DRAKLOAK
+	const DRAGAPULT
 
 DEF NUM_POKEMON_INDEXES EQU const_value - 1
 

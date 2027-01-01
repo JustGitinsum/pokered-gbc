@@ -210,6 +210,18 @@ PokedexEntryPointers:
 	dw VaroomDexEntry
 	dw RevavroomDexEntry
 	dw CyclizarDexEntry
+	dw FrigibaxDexEntry
+	dw ArctibaxDexEntry
+	dw BaxcaliburDexEntry
+	dw JangmoODexEntry
+	dw HakamoODexEntry
+	dw KommoODexEntry
+	dw AxewDexEntry
+	dw FraxureDexEntry
+	dw HaxorusDexEntry
+	dw DreepyDexEntry
+	dw DrakloakDexEntry
+	dw DragapultDexEntry
 	assert_table_length NUM_POKEMON_INDEXES
 
 ; string: species name
@@ -1661,6 +1673,78 @@ AnnihilapeDexEntry:
 	db 3,11
 	dw 1235
 	; ;text_far _AnnihilapeDexEntry
+	text_end
+
+FrigibaxDexEntry:
+	db "Ice Fin@"
+	db 1,08
+	dw 375
+	text_end
+
+ArctibaxDexEntry:
+	db "Ice Fin@"
+	db 2,07
+	dw 661
+	text_end
+
+BaxcaliburDexEntry:
+	db "Ice Dragon@"
+	db 6,11
+	dw 4630
+	text_end
+
+JangmoODexEntry:
+	db "Scaly@"
+	db 2,0
+	dw 655
+	text_end
+
+HakamoODexEntry:
+	db "Scaly@"
+	db 3,11
+	dw 1036
+	text_end
+
+KommoODexEntry:
+	db "Scaly@"
+	db 5,3
+	dw 1724
+	text_end
+
+AxewDexEntry:
+	db "Tusk@"
+	db 2,0
+	dw 397
+	text_end
+
+FraxureDexEntry:
+	db "Axe Jaw@"
+	db 3,3
+	dw 794
+	text_end
+
+HaxorusDexEntry:
+	db "Axe Jaw@"
+	db 5,11
+	dw 2326
+	text_end
+
+DreepyDexEntry:
+	db "Lingering@"
+	db 1,8
+	dw 44
+	text_end
+
+DrakloakDexEntry:
+	db "Caretaker@"
+	db 4,7
+	dw 243
+	text_end
+
+DragapultDexEntry:
+	db "Stealth@"
+	db 9,10
+	dw 1102
 	text_end
 
 

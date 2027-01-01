@@ -15,18 +15,22 @@ CeladonPrizeMenu::
 	ld [wLastMenuItem], a
 	ld a, PAD_A | PAD_B
 	ld [wMenuWatchedKeys], a
-	ld a, $03
-	ld [wMaxMenuItem], a
-	ld a, $04
-	ld [wTopMenuItemY], a
 	ld a, $01
 	ld [wTopMenuItemX], a
+	call LoadPrizes
+; a fourth prize moves the list up a row and makes the box one row taller
+	ld hl, wMaxMenuItem
+	ld a, 7
+	sub [hl]
+	ld [wTopMenuItemY], a
 	call PrintPrizePrice
 	hlcoord 0, 2
-	ld b, 8
+	ld a, [wMaxMenuItem]
+	add 5
+	ld b, a
 	ld c, 16
 	call TextBoxBorder
-	call GetPrizeMenuId
+	call PrintPrizeList
 	call UpdateSprites
 	ld hl, WhichPrizeTextPtr
 	call PrintText
@@ -34,7 +38,8 @@ CeladonPrizeMenu::
 	bit B_PAD_B, a
 	jr nz, .noChoice
 	ld a, [wCurrentMenuItem]
-	cp 3 ; "NO,THANKS" choice
+	ld hl, wMaxMenuItem
+	cp [hl] ; "NO,THANKS" choice
 	jr z, .noChoice
 	call HandlePrizeChoice
 .noChoice
@@ -55,12 +60,11 @@ WhichPrizeTextPtr:
 	text_far _WhichPrizeText
 	text_end
 
-GetPrizeMenuId:
+LoadPrizes:
 ; determine which one among the three prize texts has been selected using the text ID (stored in [hTextID])
 ; prize texts' IDs are TEXT_GAMECORNERPRIZEROOM_PRIZE_VENDOR_1-TEXT_GAMECORNERPRIZEROOM_PRIZE_VENDOR_3
-; load the three prizes at wPrize1-wPrice3
-; load the three prices at wPrize1Price-wPrize3Price
-; display the three prizes' names, distinguishing between Pokemon names and item names (specifically TMs)
+; load the prizes at wPrizes and their prices at wPrizePrices,
+; and set wMaxMenuItem to the number of prizes
 	ldh a, [hTextID]
 	sub TEXT_GAMECORNERPRIZEROOM_PRIZE_VENDOR_1
 	ld [wWhichPrizeWindow], a ; prize texts' relative ID (i.e. 0-2)
@@ -75,67 +79,81 @@ GetPrizeMenuId:
 	ld e, a
 	inc hl
 	push hl
-	ld hl, wPrize1
+	ld hl, wPrizes
 	call CopyString
 	pop hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, wPrize1Price
-	ld bc, 6
+	ld de, wPrizePrices
+	ld bc, MAX_PRIZES * 2
 	call CopyData
+	ld hl, wPrizes
+	ld b, -1
+.countPrizes
+	inc b
+	ld a, [hli]
+	cp "@"
+	jr nz, .countPrizes
+	ld a, b
+	ld [wMaxMenuItem], a
+	ret
+
+PrintPrizeList:
+; print each prize's name, with its price on the row below, followed by "NO THANKS"
+	ld a, [wTopMenuItemY]
+	ld bc, SCREEN_WIDTH
+	hlcoord 2, 0
+	call AddNTimes
+	ld c, 0 ; prize index
+.loop
+	push hl
+	ld hl, wPrizes
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	pop hl
+	cp "@"
+	jr z, .done
+	ld [wNamedObjectIndex], a
+	push bc
+	push hl
 	ld a, [wWhichPrizeWindow]
 	cp 2 ; is TM_menu?
-	jr nz, .putMonName
-	ld a, [wPrize1]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	hlcoord 2, 4
-	call PlaceString
-	ld a, [wPrize2]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	hlcoord 2, 6
-	call PlaceString
-	ld a, [wPrize3]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	hlcoord 2, 8
-	call PlaceString
-	jr .putNoThanksText
-.putMonName
-	ld a, [wPrize1]
-	ld [wNamedObjectIndex], a
+	jr z, .itemName
 	call GetMonName
-	hlcoord 2, 4
+	jr .placeName
+.itemName
+	call GetItemName
+.placeName
+	pop hl
+	push hl
 	call PlaceString
-	ld a, [wPrize2]
-	ld [wNamedObjectIndex], a
-	call GetMonName
-	hlcoord 2, 6
-	call PlaceString
-	ld a, [wPrize3]
-	ld [wNamedObjectIndex], a
-	call GetMonName
-	hlcoord 2, 8
-	call PlaceString
-.putNoThanksText
-	hlcoord 2, 10
+	pop hl
+	pop bc
+	push bc
+	push hl
+	ld de, SCREEN_WIDTH + 11
+	add hl, de
+	push hl
+	ld hl, wPrizePrices
+	ld b, 0
+	add hl, bc
+	add hl, bc
+	ld d, h
+	ld e, l
+	pop hl
+	ld c, 2 | LEADING_ZEROES
+	call PrintBCDNumber
+	pop hl
+	ld bc, 2 * SCREEN_WIDTH
+	add hl, bc
+	pop bc
+	inc c
+	jr .loop
+.done
 	ld de, NoThanksText
-	call PlaceString
-; put prices on the right side of the textbox
-	ld de, wPrize1Price
-	hlcoord 13, 5
-	ld c, 2 | LEADING_ZEROES
-	call PrintBCDNumber
-	ld de, wPrize2Price
-	hlcoord 13, 7
-	ld c, 2 | LEADING_ZEROES
-	call PrintBCDNumber
-	ld de, wPrize3Price
-	hlcoord 13, 9
-	ld c, 2 | LEADING_ZEROES
-	jp PrintBCDNumber
+	jp PlaceString
 
 INCLUDE "data/events/prizes.asm"
 
@@ -168,7 +186,7 @@ LoadCoinsToSubtract:
 	add a
 	ld d, 0
 	ld e, a
-	ld hl, wPrize1Price
+	ld hl, wPrizePrices
 	add hl, de ; get selected prize's price
 	xor a
 	ldh [hUnusedCoinsByte], a
@@ -183,7 +201,7 @@ HandlePrizeChoice:
 	ld [wWhichPrize], a
 	ld d, 0
 	ld e, a
-	ld hl, wPrize1
+	ld hl, wPrizes
 	add hl, de
 	ld a, [hl]
 	ld [wNamedObjectIndex], a

@@ -235,7 +235,30 @@ CyclizarPicBack::       INCBIN "gfx/pokemon/gsback/cyclizarb.pic"
 
 SECTION "Pics 5", ROMX
 
-; Removed 'mon sprites from here
+FrigibaxPicFront::   INCBIN "gfx/pokemon/gsfront/frigibax.pic"
+FrigibaxPicBack::    INCBIN "gfx/pokemon/gsback/frigibaxb.pic"
+ArctibaxPicFront::   INCBIN "gfx/pokemon/gsfront/arctibax.pic"
+ArctibaxPicBack::    INCBIN "gfx/pokemon/gsback/arctibaxb.pic"
+BaxcaliburPicFront:: INCBIN "gfx/pokemon/gsfront/baxcalibur.pic"
+BaxcaliburPicBack::  INCBIN "gfx/pokemon/gsback/baxcaliburb.pic"
+JangmoOPicFront::    INCBIN "gfx/pokemon/gsfront/jangmo-o.pic"
+JangmoOPicBack::     INCBIN "gfx/pokemon/gsback/jangmo-ob.pic"
+HakamoOPicFront::    INCBIN "gfx/pokemon/gsfront/hakamo-o.pic"
+HakamoOPicBack::     INCBIN "gfx/pokemon/gsback/hakamo-ob.pic"
+KommoOPicFront::     INCBIN "gfx/pokemon/gsfront/kommo-o.pic"
+KommoOPicBack::      INCBIN "gfx/pokemon/gsback/kommo-ob.pic"
+AxewPicFront::       INCBIN "gfx/pokemon/gsfront/axew.pic"
+AxewPicBack::        INCBIN "gfx/pokemon/gsback/axewb.pic"
+FraxurePicFront::    INCBIN "gfx/pokemon/gsfront/fraxure.pic"
+FraxurePicBack::     INCBIN "gfx/pokemon/gsback/fraxureb.pic"
+HaxorusPicFront::    INCBIN "gfx/pokemon/gsfront/haxorus.pic"
+HaxorusPicBack::     INCBIN "gfx/pokemon/gsback/haxorusb.pic"
+DreepyPicFront::     INCBIN "gfx/pokemon/gsfront/dreepy.pic"
+DreepyPicBack::      INCBIN "gfx/pokemon/gsback/dreepyb.pic"
+DrakloakPicFront::   INCBIN "gfx/pokemon/gsfront/drakloak.pic"
+DrakloakPicBack::    INCBIN "gfx/pokemon/gsback/drakloakb.pic"
+DragapultPicFront::  INCBIN "gfx/pokemon/gsfront/dragapult.pic"
+DragapultPicBack::   INCBIN "gfx/pokemon/gsback/dragapultb.pic"
 
 
 SECTION "Trainer Pics", ROMX

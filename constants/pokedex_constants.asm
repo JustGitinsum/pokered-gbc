@@ -191,6 +191,9 @@
 	const DEX_GLISCOR     ; $A7
 	const DEX_GALLADE               ; $A7
 	const DEX_ROTOM                ; $A7
+	const DEX_AXEW
+	const DEX_FRAXURE
+	const DEX_HAXORUS
 	const DEX_FROAKIE              ; $A7
 	const DEX_FROGADIER            ; $A7
 	const DEX_GRENINJA             ; $A7
@@ -199,7 +202,13 @@
 	const DEX_AMAURA               ; $AA
 	const DEX_AURORUS              ; $AB
 	const DEX_MIMIKYU    ; $AC
+	const DEX_JANGMO_O
+	const DEX_HAKAMO_O
+	const DEX_KOMMO_O
 	const DEX_SIRFETCHD
+	const DEX_DREEPY
+	const DEX_DRAKLOAK
+	const DEX_DRAGAPULT
 	const DEX_KLEAVOR   ; $AC
 	const DEX_ZORUA       ; $AD
 	const DEX_ZOROARK     ; $AE
@@ -210,5 +219,8 @@
 	const DEX_REVAVROOM
 	const DEX_CYCLIZAR               ; $B2
 	const DEX_ANNIHILAPE             ; $B3
+	const DEX_FRIGIBAX
+	const DEX_ARCTIBAX
+	const DEX_BAXCALIBUR
 	
 DEF NUM_POKEMON EQU const_value - 1

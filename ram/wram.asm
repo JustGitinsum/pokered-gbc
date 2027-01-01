@@ -1785,11 +1785,9 @@ wStepCounter:: db
 ; after a battle, you have at least 3 steps before a random battle can occur
 wNumberOfNoRandomBattleStepsLeft:: db
 
-wLearnsetIndex::
-wPrize1:: db
-wLearnsetPage::
-wPrize2:: db
-wPrize3:: db
+wLearnsetIndex:: db
+wLearnsetPage:: db
+	ds 1
 
 ; Low bits: 0 = not shown, 1 = selected, 2 = cancelled, 3 = redraw.
 ; Bits 6-7: icon pending, repeating bag use.
@@ -1799,11 +1797,12 @@ UNION
 wSerialRandomNumberListBlock:: ds $11
 
 NEXTU
-wPrize1Price:: dw
-wPrize2Price:: dw
-wPrize3Price:: dw
+; Celadon prize menu
+wPrizePrices:: ds MAX_PRIZES * 2
+wPrizes:: ds MAX_PRIZES + 1 ; "@"-terminated
 
-	ds 1
+NEXTU
+	ds 7 ; keeps the list below at its link-compatible offset
 
 ; shared list of 9 random numbers, indexed by wLinkBattleRandomNumberListIndex
 wLinkBattleRandomNumberList:: ds 10
